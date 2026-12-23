@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- This is the only HTML page of the site. It holds the menu and an empty <main>.
+     JavaScript fills <main> with the page you open (see js/core/router.js). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mountain Builders Academy</title>
+  <meta name="description" content="Learn programming, AI, web development, animation, design, editing, speaking and business with step-by-step lessons, exercises you solve yourself and projects you build.">
+  <meta name="theme-color" content="#0b2a40">
+  <link rel="icon" type="image/png" href="images/logo-64.png">
+  <link rel="apple-touch-icon" href="images/logo-192.png">
+
+  <!-- How the site looks -->
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/scene.css">
+
+  <!-- How the site works. "defer" loads the files in this order, after the page is ready.
+       The order matters: a file can only use what was loaded above it. -->
+
+  <!-- The code editor (made by others, see vendor/codemirror/LICENSE.txt) -->
+  <script defer src="vendor/codemirror/codemirror.js"></script>
+  <script defer src="vendor/codemirror/runmode.js"></script>
+  <script defer src="vendor/codemirror/xml.js"></script>
+  <script defer src="vendor/codemirror/javascript.js"></script>
+  <script defer src="vendor/codemirror/css.js"></script>
+  <script defer src="vendor/codemirror/htmlmixed.js"></script>
+  <script defer src="vendor/codemirror/python.js"></script>
+  <script defer src="vendor/codemirror/xml-fold.js"></script>
+  <script defer src="vendor/codemirror/closetag.js"></script>
+  <script defer src="vendor/codemirror/closebrackets.js"></script>
+  <script defer src="vendor/codemirror/matchbrackets.js"></script>
+  <script defer src="vendor/codemirror/comment.js"></script>
+  <script defer src="vendor/codemirror/active-line.js"></script>
+
+  <!-- Core: small helpers everything else needs -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/core/dom.js"></script>
+  <script defer src="js/core/icons.js"></script>
+  <script defer src="js/core/store.js"></script>
+  <script defer src="js/core/catalog.js"></script>
+  <script defer src="js/core/router.js"></script>
+  <script defer src="js/core/markdown.js"></script>
+  <script defer src="js/content/terrain.js"></script>
+  <script defer src="js/content/prompt-library.js"></script>
+  <script defer src="js/content/ai-tools.js"></script>
+  <script defer src="js/content/course-extras.js"></script>
+  <script defer src="js/content/logo-data.js"></script>
+  <script defer src="js/content/mountain-art.js"></script>
+  <script defer src="js/content/challenges.js"></script>
+  <script defer src="js/content/lesson-videos.js"></script>
+  <script defer src="js/content/showcase.js"></script>
+
+  <!-- Services: running code, saving progress, talking to an AI -->
+  <script defer src="js/services/code-runner.js"></script>
+  <script defer src="js/services/error-help.js"></script>
+  <script defer src="js/services/progress.js"></script>
+  <script defer src="js/services/practice-helper.js"></script>
+  <script defer src="js/services/ai-service.js"></script>
+  <script defer src="js/services/projects.js"></script>
+  <script defer src="js/services/challenges.js"></script>
+  <script defer src="js/services/grading.js"></script>
+  <script defer src="js/services/certificate-file.js"></script>
+  <script defer src="js/services/backgrounds.js"></script>
+  <script defer src="js/services/toolkit.js"></script>
+
+  <!-- Components: pieces that several pages use -->
+  <script defer src="js/components/ui.js"></script>
+  <script defer src="js/components/mountain.js"></script>
+  <script defer src="js/components/code-editor.js"></script>
+  <script defer src="js/components/output-panel.js"></script>
+  <script defer src="js/components/code-lab.js"></script>
+  <script defer src="js/components/trail-map.js"></script>
+  <script defer src="js/components/lesson-extras.js"></script>
+
+  <!-- Courses: all the lessons. To add a course, make a new file and add a line here. -->
+  <script defer src="js/courses/python-foundations.js"></script>
+  <script defer src="js/courses/ai-basics.js"></script>
+  <script defer src="js/courses/first-web-page.js"></script>
+  <script defer src="js/courses/animation-basics.js"></script>
+  <script defer src="js/courses/design-fundamentals.js"></script>
+  <script defer src="js/courses/speak-so-people-listen.js"></script>
+  <script defer src="js/courses/business-basics.js"></script>
+  <script defer src="js/courses/content-production.js"></script>
+
+  <!-- Pages: one file for each place in the menu -->
+  <script defer src="js/pages/dashboard.js"></script>
+  <script defer src="js/pages/courses.js"></script>
+  <script defer src="js/pages/lesson.js"></script>
+  <script defer src="js/pages/coding.js"></script>
+  <script defer src="js/pages/chat.js"></script>
+  <script defer src="js/pages/toolkit.js"></script>
+  <script defer src="js/pages/tools.js"></script>
+  <script defer src="js/pages/background.js"></script>
+  <script defer src="js/pages/projects.js"></script>
+  <script defer src="js/pages/community.js"></script>
+  <script defer src="js/pages/progress.js"></script>
+  <script defer src="js/pages/profile.js"></script>
+  <script defer src="js/pages/certificates.js"></script>
+  <script defer src="js/pages/settings.js"></script>
+  <script defer src="js/pages/check.js"></script>
+
+  <!-- Starts everything -->
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <!-- The mountain, or the student's own background. js/services/backgrounds.js paints it. -->
+  <div id="background" aria-hidden="true"></div>
+
+  <button id="skip" class="skip" type="button">Skip the menu</button>
+
+  <!-- Only on phones: a bar with the menu button -->
+  <header class="top-bar">
+    <a class="brand" href="#/"><img src="images/logo-64.png" width="36" height="36" alt=""><span>Mountain Builders <b>Academy</b></span></a>
+    <button id="menu-button" class="menu-button" type="button" aria-controls="menu" aria-expanded="false"></button>
+  </header>
+  <div id="menu-shade" class="menu-shade"></div>
+
+  <nav id="menu" class="menu" aria-label="Main menu">
+    <a class="brand" href="#/"><img src="images/logo-192.png" width="52" height="52" alt=""><span>Mountain Builders <b>Academy</b></span></a>
+    <ul id="menu-links"></ul>
+    <p class="menu-motto">Learn. Build. Improve.</p>
+  </nav>
+
+  <main id="page" tabindex="-1">
+    <div class="panel loading"><p>Loading the academy...</p></div>
+    <noscript><div class="panel"><h1>Please switch on JavaScript</h1><p>The lessons, code editor and exercises need JavaScript to work. You can switch it on in your browser's settings.</p></div></noscript>
+  </main>
+
+  <!-- Short messages such as "Project saved" appear here -->
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
