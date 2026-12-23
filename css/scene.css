@@ -1,0 +1,69 @@
+/* scene.css = the mountain behind the pages, and the open places where you can see it.
+   js/components/mountain.js draws and moves it. Everything that starts with [data-scene="mountain"]
+   only counts while the mountain is on. With another background, the pages close up again. */
+
+.mountain { --peak: 70%; position: absolute; inset: 0; overflow: hidden; } /* --peak = where the summit is, from left to right */
+.mountain-layer { position: absolute; left: var(--peak); transform-origin: 50% 0; will-change: transform; }
+.mountain-layer:not(.mountain-peak) { min-width: 150%; } /* wide enough for very wide screens */
+.mountain-layer svg { display: block; width: 100%; height: 100%; }
+.mountain-far svg { overflow: visible; }
+
+/* ---------- THE START OF THE DASHBOARD ---------- */
+/* The words stand in the sky, and the map with your trail lies in front of the mountain */
+[data-scene="mountain"] .hero { align-items: start; min-height: clamp(480px, calc(100vh - 128px), 720px); background: none; border: 0; box-shadow: none; color: var(--white); overflow: visible; }
+[data-scene="mountain"] .hero-words { padding: clamp(6px, 4vh, 48px) 0 0 8px; }
+[data-scene="mountain"] .hero-words > *, [data-scene="mountain"] .hero-count { background: none; box-shadow: none; }
+[data-scene="mountain"] .hero .lead, [data-scene="mountain"] .hero .lead strong, [data-scene="mountain"] .hero-count { color: var(--white); }
+[data-scene="mountain"] .hero .hero-count { padding: 5px 12px; background: var(--black); border-radius: var(--corner); }
+/* The sky gets darker towards the left, from the menu to the end of the words. That keeps the words readable
+   when snow or clouds are behind them. It starts far outside the screen, so no edge can be seen. */
+[data-scene="mountain"] .hero-words::before {
+  content: ""; position: absolute; z-index: -1; inset: -120px -22% -210px -100vw;
+  background: linear-gradient(270deg, transparent, rgb(11 42 64 / .08) 90px, rgb(11 42 64 / .36) 300px, rgb(11 42 64 / .52) 560px);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 200px), transparent); mask-image: linear-gradient(#000 calc(100% - 200px), transparent);
+}
+[data-scene="mountain"] .hero .button-main { background: var(--white); color: var(--black); }
+[data-scene="mountain"] .hero .button-main:hover { background: var(--grey-2); }
+[data-scene="mountain"] .hero .button-main .icon:last-child { color: var(--gold-deep); }
+[data-scene="mountain"] .hero :focus-visible { outline-color: var(--white); }
+[data-scene="mountain"] .trail-map { inset: auto 0 14px auto; width: 316px; height: 196px; background: var(--white); border: 1px solid var(--line); border-radius: var(--corner); box-shadow: var(--sheet); overflow: hidden; }
+[data-scene="mountain"] .trail-map svg { width: calc(100% + 170px); margin-left: -170px; } /* moves the trail to the middle */
+
+/* Only shown when the device asks for less movement */
+.movement-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px; font-size: .9375rem; }
+[data-scene="mountain"] .hero .movement-offer { padding: 9px 9px 9px 16px; background: var(--black); border-radius: var(--corner); color: var(--white); }
+.movement-offer .button { color: var(--ink); }
+
+/* ---------- OPEN PLACES ---------- */
+.lookout, .base-camp { display: none; }
+[data-scene="mountain"] .lookout { display: block; height: 44vh; }
+[data-scene="mountain"] .base-camp { display: grid; align-items: start; justify-items: center; height: 72vh; padding-top: 26px; }
+/* Every other page ends with a look at the valley */
+[data-scene="mountain"] main::after { content: ""; height: 40vh; }
+[data-scene="mountain"]:is([data-page="dashboard"], [data-page="code"], [data-page="chat"]) main::after { content: none; }
+
+/* Not much room between the words and the summit: it moves to the right */
+@media (max-width: 1360px) { .mountain { --peak: 81%; } }
+@media (max-width: 1200px) { .mountain { --peak: 88%; } }
+@media (max-width: 960px) {
+  .mountain { --peak: 60%; }
+  /* Small screens: first the view, then the words and the map on a solid panel */
+  [data-scene="mountain"] .hero { display: block; min-height: 0; padding-top: 44vh; padding-top: 44svh; }
+  [data-scene="mountain"] .hero-words { max-width: none; padding: clamp(20px, 4vw, 36px); background: var(--white); border: 1px solid var(--line); border-radius: 0 0 var(--corner) var(--corner); box-shadow: var(--sheet); color: var(--ink); }
+  [data-scene="mountain"] .hero-words::before { content: none; }
+  [data-scene="mountain"] .hero .lead, [data-scene="mountain"] .hero .hero-count { padding: 0; background: none; color: var(--ink-soft); }
+  [data-scene="mountain"] .hero .lead strong { color: var(--ink); }
+  [data-scene="mountain"] .hero .button-main { background: var(--black); color: var(--white); }
+  [data-scene="mountain"] .hero .button-main:hover { background: var(--black-hover); }
+  [data-scene="mountain"] .hero .button-main .icon:last-child { color: var(--gold); }
+  [data-scene="mountain"] .hero :focus-visible { outline-color: var(--black); }
+  [data-scene="mountain"] .trail-map { position: relative; inset: auto; width: auto; height: 190px; border-bottom: 0; border-radius: var(--corner) var(--corner) 0 0; box-shadow: none; }
+}
+@media (max-width: 720px) {
+  .mountain { --peak: 50%; }
+  [data-scene="mountain"] .hero { padding-top: 31vh; padding-top: 31svh; }
+  [data-scene="mountain"] .trail-map { height: 138px; }
+  [data-scene="mountain"] .lookout { height: 34vh; }
+  [data-scene="mountain"] .base-camp { height: 60vh; }
+}
+@media print { #background { display: none; } }

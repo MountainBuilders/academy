@@ -1,0 +1,228 @@
+// check.js = a page for people who write courses. It isn't in the menu: open index.html#/check
+// It reads every lesson, runs all the code in it and lists what needs fixing.
+window.MB = window.MB || {};
+
+(() => {
+  const { el, icon } = MB;
+
+  // ---------- READING A COURSE ----------
+  const isText = (value) => (Array.isArray(value) ? value.length > 0 && value.every(isText) : /\S/.test(value || ""));
+  const isId = (value) => /^[a-z0-9-]+$/.test(value || "");
+  const isOnlyOne = (id, list) => list.filter((one) => one.id === id).length === 1;
+  const hasMainFile = ({ kind, files }) => MB.mainFile[kind] in files;
+  const lessonsIn = (course) => (course.modules || []).flatMap((module) => module.lessons || []);
+
+  // Every rule is a line with: [step of the lesson, what must be true, what to say if it isn't].
+  // If a part is missing completely, the rule can't be checked. That counts as "not true".
+  const findBroken = (rules) => rules.filter(([, mustBeTrue]) => {
+    try { return !mustBeTrue(); } catch { return true; }
+  }).map(([step, , message]) => ({ step, message }));
+
+  const courseRules = (course) => [
+    [0, () => isId(course.id), "The id may only contain small letters, numbers and dashes."],
+    [0, () => isOnlyOne(course.id, MB.courses), "Another course has the same id."],
+    [0, () => MB.findCategory(course.category), `There is no subject called "${course.category}". The list is in js/core/catalog.js.`],
+    [0, () => isText(course.title) && isText(course.summary) && isText(course.level) && isText(course.objectives), "It needs a title, a summary, a level and objectives."],
+    [0, () => course.modules.every((module) => isText(module.title) && module.lessons.length > 0), "It needs modules, each with a title and lessons."]
+  ];
+
+  const exerciseRules = {
+    written: ({ minWords, checklist, sample }) => [
+      [4, () => minWords > 0 && isText(checklist), "A written exercise needs minWords and a checklist."],
+      [4, () => [sample].flat().join(" ").match(/\S+/g).length >= minWords, "The sample answer has fewer words than minWords asks for."]
+    ],
+    numbers: ({ fields, solution }) => [
+      [4, () => fields.length > 0 && fields.every((field) => isText(field.label) && isText(field.help) && Number.isFinite(field.answer)), "Each field needs a label, a help text and an answer that is a number."],
+      [4, () => isText(solution), "It needs a solution that explains the sums."]
+    ],
+    code: (exercise) => [
+      [4, () => hasMainFile(exercise), `The files need one called ${MB.mainFile[exercise.kind]}.`],
+      [4, () => isText(exercise.tests), "It needs tests, because they decide whether the exercise is solved."],
+      [4, () => Object.keys(exercise.solution).every((name) => name in exercise.files), "The solution changes a file that the exercise doesn't have."]
+    ]
+  };
+
+  const lessonRules = (course, lesson) => {
+    const { demo, practice, exercise, quiz, project } = lesson;
+    const makeExerciseRules = exerciseRules[exercise?.kind in MB.mainFile ? "code" : exercise?.kind];
+    return [
+      [1, () => isId(lesson.id), "The id may only contain small letters, numbers and dashes."],
+      [1, () => isOnlyOne(lesson.id, lessonsIn(course)), "Another lesson of this course has the same id."],
+      [1, () => isText(lesson.title) && isText(lesson.goal) && lesson.minutes > 0, "It needs a title, a goal and minutes."],
+      [1, () => isText(lesson.explain), "explain is empty."],
+      [2, () => demo.text || demo.before || demo.files, "The demo needs text, files, or before and after."],
+      [2, () => !demo?.before || [demo.before, demo.after].every((side) => isText(side.title) && isText(side.text)), "before and after both need a title and a text."],
+      [2, () => !demo?.files || (hasMainFile(demo) && (!demo.open || demo.open in demo.files)), "The demo needs a kind and its main file, and open must be the name of one of its files."],
+      [3, () => practice.steps.length > 0 && practice.steps.every((step) => isText(step.task)), "The practice needs steps, each with a task."],
+      [3, () => !practice?.files || hasMainFile(practice), "The practice needs a kind and its main file."],
+      [4, () => makeExerciseRules, "The kind of the exercise must be python, javascript, web, written or numbers."],
+      [4, () => isText(exercise.task) && isText(exercise.hints), "The exercise needs a task and at least one hint."],
+      ...(makeExerciseRules?.(exercise) || []),
+      [5, () => quiz.length > 0, "The quiz has no questions."],
+      ...(quiz || []).flatMap(({ ask, options }, i) => [
+        [5, () => isText(ask) && options.length > 1 && options.every((option) => isText(option.text) && isText(option.why)), `Question ${i + 1} needs ask and at least two options, each with text and why.`],
+        [5, () => options.filter((option) => option.right).length === 1, `Question ${i + 1} needs exactly one option with right: true.`]
+      ]),
+      [5, () => !(quiz?.length > 2) || new Set(quiz.map(({ options }) => options.findIndex((option) => option.right))).size > 1, "The right answer is always in the same place. Mix them up."],
+      [6, () => isText(project.title) && Array.isArray(project.brief) && isText(project.brief) && isText(project.steps), "The project needs a title, a brief (a list of paragraphs) and steps."],
+      [6, () => !project?.files || hasMainFile(project), "The project has files, so it needs a kind and its main file."],
+      ...linkRules([lesson.explain, demo, practice, exercise, quiz, project])
+    ];
+  };
+
+  // Links to other pages of this site, such as [Loops](#/lesson/python-foundations/loops)
+  const leadsSomewhere = (address) => {
+    const [page, first, second] = address.replace("#/", "").split("/");
+    if (page === "lesson") return MB.findLesson(first, second);
+    if (page === "course") return MB.findCourse(first);
+    if (page === "courses" && first) return MB.findCategory(first);
+    return page in MB.pages || page === "";
+  };
+  const linkRules = (steps) => steps.flatMap((part, i) =>
+    [...(JSON.stringify(part) || "").matchAll(/\]\((#\/[^)\s]*)\)/g)].map(([, address]) => [i + 1, () => leadsSomewhere(address), `The link ${address} leads nowhere.`]));
+
+  // ---------- CHALLENGES, VIDEOS AND SHOWCASE ----------
+  // These are typed in by hand, so this finds the usual mistakes. Gives back a list of sentences.
+  const contentProblems = () => {
+    const problems = [];
+    const [year, month, day] = MB.challengeStart.split("-").map(Number);
+    if (new Date(year, month - 1, day).getDay() !== 1) problems.push(`challenges.js: ${MB.challengeStart} isn't a Monday.`);
+    MB.challengeList.forEach((one) => {
+      if (!isId(one.id) || !isOnlyOne(one.id, MB.challengeList)) problems.push(`challenges.js: the id "${one.id}" needs small letters and dashes, and may only be used once.`);
+      if (!MB.findCategory(one.category)) problems.push(`challenges.js: there is no subject called "${one.category}" (${one.title}).`);
+      if (![one.title, one.goal, one.steps, one.rule, one.more].every(isText) || !(one.minutes > 0)) problems.push(`challenges.js: "${one.title || one.id}" needs a title, minutes, a goal, steps, a rule and more.`);
+    });
+    Object.entries(MB.lessonVideos).forEach(([place, video]) => {
+      if (!MB.findLesson(...place.split("/"))) problems.push(`lesson-videos.js: there is no lesson called "${place}".`);
+      else if (!MB.lessonVideo(...place.split("/"))) problems.push(`lesson-videos.js: the link for "${place}" isn't a YouTube link or an mp4 or webm file: ${video?.link || "nothing"}`);
+    });
+    MB.showcase.forEach((one) => {
+      if (one.permission !== true) problems.push(`showcase.js: "${one.title}" is hidden, because it doesn't say  permission: true .`);
+      if (![one.title, one.maker, one.text].every(isText)) problems.push(`showcase.js: "${one.title || "a project without a title"}" needs a title, a maker and a text.`);
+    });
+    return problems;
+  };
+
+  // ---------- RUNNING THE CODE ----------
+  // Each judge looks at what a program did and says what is wrong with it, if anything
+  const mustWork = ({ problem, output }) => (problem ? `It stops with an error: ${problem.message}`
+    : output.split("\n").find((line) => /^(I can't find a|Could not load)/.test(line)));
+  const mustNotPass = ({ problem, tests }) => !problem && tests.length > 0 && tests.every((test) => test.passed) &&
+    "The code that students start with already passes every check, so there is nothing to solve.";
+  const mustPass = ({ problem, tests }) => {
+    if (problem) return `The solution stops with an error: ${problem.message}`;
+    if (!tests.length) return "No checks were found in tests.";
+    return tests.filter((test) => !test.passed).map((test) => `The solution fails "${test.name}": ${test.message}`).join(" ");
+  };
+
+  // Everything in a lesson that can run
+  const programsOf = ({ demo, practice, exercise }) => {
+    const canRun = (part) => part?.files && part.kind in MB.mainFile;
+    return [
+      canRun(demo) && { ...demo, step: 2, name: "example", judge: mustWork },
+      canRun(practice) && { ...practice, step: 3, name: "practice code", judge: mustWork },
+      canRun(exercise) && { ...exercise, step: 4, name: "code to start with", judge: mustNotPass },
+      canRun(exercise) && { ...exercise, step: 4, name: "solution", files: { ...exercise.files, ...exercise.solution }, judge: mustPass }
+    ].filter(Boolean);
+  };
+
+  // ---------- THE PAGE ----------
+  MB.pages.check = () => {
+    const choice = MB.input({ type: "select", options: [["", "All courses"], ...MB.courses.map((course) => [course.id, course.title])] });
+    const status = el("p", { role: "status" });
+    const bar = el("div");
+    const stage = el("div", { class: "preview-stage check-stage" });
+    const results = el("div", { class: "stack" });
+    let job = null; // the program that is running now
+
+    const setRunning = (isRunning) => { startButton.disabled = isRunning; choice.disabled = isRunning; stopButton.hidden = !isRunning; };
+    const stop = () => { job?.stop(); job = null; };
+
+    // Runs one program and waits for it. After Stop the wait never ends, so nothing below it goes on.
+    const run = async ({ kind, files, tests, answers }) => {
+      const result = { output: "", problem: null, tests: [] };
+      await new Promise((resolve) => {
+        job = MB.runner.start({
+          kind, files, tests, answers, entry: MB.mainFile[kind], holder: stage,
+          on: {
+            status() {},
+            output(piece) { result.output += piece.text; },
+            failure(problem) { result.problem ||= problem; },
+            tests(list) { result.tests = list; },
+            done: resolve
+          }
+        });
+      });
+      stop();
+      return result;
+    };
+
+    // One box for each course: green if all is well, otherwise with a list of what to fix
+    const drawResults = (courses, found, isOver) => MB.fill(results, courses.map((course) => {
+      const mine = found.filter((one) => one.course === course);
+      if (!mine.length && !isOver) return null;
+      return el("div", { class: mine.length ? "tests" : "tests tests-passed" },
+        el("h3", null, `${course.title || course.id}: ${mine.length ? `${MB.plural(mine.length, "thing")} to fix` : "nothing to fix"}`),
+        mine.length > 0 && el("ul", null, mine.map(({ lesson, step, message }) => el("li", { class: "test-bad" }, icon("x", 17), el("div", null,
+          lesson ? el("a", { href: `#/lesson/${course.id}/${lesson.id}/${step}` }, `${lesson.title}: ${MB.steps[step - 1]}`) : el("strong", null, "The course itself"),
+          el("p", { class: "test-message" }, message))))));
+    }));
+
+    const start = async () => {
+      const courses = choice.value ? [MB.findCourse(choice.value)] : MB.courses;
+      const lessons = courses.flatMap((course) => lessonsIn(course).map((lesson) => ({ course, lesson })));
+      const found = [
+        ...courses.flatMap((course) => findBroken(courseRules(course)).map((one) => ({ ...one, course }))),
+        ...lessons.flatMap(({ course, lesson }) => findBroken(lessonRules(course, lesson)).map((one) => ({ ...one, course, lesson })))
+      ];
+      const programs = lessons.flatMap(({ course, lesson }) => programsOf(lesson).map((program) => ({ ...program, course, lesson })));
+      let pythonIsMissing = false;
+
+      setRunning(true);
+      drawResults(courses, found, false);
+      for (const [index, program] of programs.entries()) {
+        const { course, lesson, step, name, kind, judge } = program;
+        MB.fill(bar, MB.progressBar({ done: index, total: programs.length, label: "Programs checked" }));
+        status.textContent = `Running program ${index + 1} of ${programs.length}. ${lesson.title}: ${name}`;
+        if (kind === "python" && pythonIsMissing) continue;
+        const result = await run(program);
+        pythonIsMissing = /^PythonMissing/.test(result.problem?.message);
+        const message = pythonIsMissing ? "Python could not be downloaded, so the Python code was not checked. It needs the internet." : judge(result);
+        if (message) {
+          found.push({ course, lesson, step, message });
+          drawResults(courses, found, false);
+        }
+      }
+      setRunning(false);
+      MB.fill(bar, MB.progressBar({ done: 1, total: 1, label: "Programs checked" }));
+      status.textContent = `Finished. ${MB.plural(lessons.length, "lesson")} read, ${MB.plural(programs.length, "program")} run, ${found.length ? `${MB.plural(found.length, "thing")} to fix.` : "nothing to fix."}`;
+      drawResults(courses, found, true);
+    };
+
+    const startButton = MB.button({ label: "Start checking", icon: "list-checks", onclick: start });
+    const stopButton = MB.button({ label: "Stop", icon: "square", kind: "plain", hidden: true, onclick: () => { stop(); setRunning(false); status.textContent = "Stopped."; } });
+
+    // A file with a typing mistake doesn't load, so its course never arrives
+    const lost = [...document.querySelectorAll('script[src^="js/courses/"]')].map((script) => script.getAttribute("src"))
+      .filter((file) => !MB.courses.some((course) => course.file === file));
+    const mistakes = contentProblems();
+
+    return {
+      title: "Check the courses",
+      content: [
+        MB.pageHeader({ title: "Check the courses", text: "For people who write courses. This page reads every lesson, runs all the code in it and lists what needs fixing." }),
+        lost.length > 0 && el("section", { class: "panel stack", role: "alert" }, el("h2", null, "Files that didn't load"),
+          el("ul", { class: "stack" }, lost.map((file) => el("li", null, el("code", null, file)))),
+          el("p", null, "There is probably a typing mistake inside, such as a missing comma or bracket. Press F12, open Console and reload the page. The red line names the file and the line number.")),
+        el("section", { class: "panel stack" }, el("h2", null, "Challenges, videos and showcase"),
+          mistakes.length ? el("ul", { class: "why-list" }, mistakes.map((words) => el("li", null, words)))
+            : el("p", null, `${MB.plural(MB.challengeList.length, "challenge")}, ${MB.plural(Object.keys(MB.lessonVideos).length, "video")} and ${MB.plural(MB.showcase.length, "showcase project")}. Nothing to fix.`)),
+        el("section", { class: "panel stack" }, el("h2", null, "Courses"),
+          el("div", { class: "check-form" }, MB.field({ label: "What to check", input: choice }), startButton, stopButton),
+          el("p", { class: "hint" }, "Keep this page in view until it's finished, because browsers slow down pages you can't see. Python code needs the internet."),
+          status, bar, stage, results)
+      ],
+      leave: stop
+    };
+  };
+})();

@@ -1,0 +1,305 @@
+// lesson.js = one lesson, always taught in the same six steps:
+//   1 Explain  2 Demonstrate  3 Practice together  4 Your turn  5 Evaluate  6 Build
+// The words, code and questions come from js/courses/. This file only decides how they look and work.
+window.MB = window.MB || {};
+
+(() => {
+  const { el, icon } = MB;
+
+  // What each step is for, shown under its title
+  const purpose = [
+    "The idea in plain words.",
+    "See it working before you try it.",
+    "Follow along. Do each step yourself before you open the answer.",
+    "Now solve one without help. You can ask for a hint.",
+    "Check what you understood. You can try again as often as you like.",
+    "Use what you learned in something of your own."
+  ];
+
+  MB.pages.lesson = ({ courseId, lessonId, step }) => {
+    const found = MB.findLesson(courseId, lessonId);
+    if (!found) return MB.pages.missing();
+    const { course, lesson, number, total, next } = found;
+    const now = Math.min(6, Math.max(1, Number.parseInt(step, 10) || 1));
+    const link = (stepNumber) => `#/lesson/${courseId}/${lessonId}/${stepNumber}`;
+    const record = () => MB.progress.record(courseId, lessonId);
+    const save = (changes) => MB.progress.update(courseId, lessonId, changes);
+    const about = { courseId, lessonId }; // sent along when the student asks the chat
+
+    MB.progress.start(course);
+    save({ seenAt: Date.now(), step: now, seen: { ...record().seen, [now]: true } });
+
+    // ---------- THE ROW OF SIX STEPS ----------
+    const isStepDone = (stepNumber) => {
+      if (stepNumber === 4) return Boolean(record().exerciseDone);
+      if (stepNumber === 5) return Boolean(record().quizDone);
+      if (stepNumber === 6) return Boolean(MB.projects.forLesson(courseId, lessonId)?.completedAt);
+      return Boolean(record().seen?.[stepNumber]) && stepNumber !== now;
+    };
+    const stepBar = el("nav", { class: "steps", "aria-label": "Steps of this lesson", "data-start": true });
+    const outline = el("div");
+    const drawProgress = () => {
+      MB.fill(stepBar, el("ol", null, MB.steps.map((name, i) => {
+        const done = isStepDone(i + 1);
+        return el("li", null, el("a", { href: link(i + 1), class: done ? "step step-done" : "step", "aria-current": i + 1 === now ? "step" : null },
+          el("span", { class: "step-number" }, done ? icon("check", 15) : i + 1),
+          el("span", null, name), done && el("span", { class: "only-for-screen-readers" }, "(done)")));
+      })));
+      MB.fill(outline, course.modules.map((module) => el("div", { class: "outline-module" },
+        el("h3", null, module.title),
+        el("ul", null, module.lessons.map((one) => el("li", null, el("a", { href: `#/lesson/${courseId}/${one.id}`, "aria-current": one === lesson ? "page" : null },
+          MB.tick(MB.progress.isDone(courseId, one.id)), el("span", null, one.title))))))));
+    };
+
+    // The message after something is solved. It also updates the ticks on the page.
+    const solved = (words) => el("div", { class: "solved", role: "status" }, icon("circle-check", 22), el("div", null, el("strong", null, words),
+      record().doneAt ? el("p", null, "This lesson is finished. It counts in My Progress.")
+        : el("p", null, record().exerciseDone ? "Next, answer the questions in step 5 to finish the lesson." : "Solve the exercise in step 4 to finish the lesson.")));
+
+    // ---------- STEP 1 ----------
+    // Your own video comes first, if there is one for this lesson (js/content/lesson-videos.js)
+    const explain = () => [MB.lessonVideo(courseId, lessonId), MB.markdown(lesson.explain)];
+
+    // ---------- STEP 2 ----------
+    const demonstrate = () => {
+      const { demo } = lesson;
+      return [
+        demo.text && MB.markdown(demo.text),
+        demo.before && el("div", { class: "compare" }, [demo.before, demo.after].map((side, i) =>
+          el("section", { class: i ? "panel-grey compare-good" : "panel-grey" }, el("h3", null, icon(i ? "check" : "x", 18), side.title), MB.markdown(side.text)))),
+        demo.files && MB.codeLab({ kind: demo.kind, files: demo.files, answers: demo.answers, readOnly: true, hideCode: demo.hideCode, openFile: demo.open, autoRun: demo.kind === "web", label: "Example code", about }).node,
+        demo.notes && el("div", { class: "notes" }, el("h3", null, "What to notice"), el("ul", null, demo.notes.map((note) => el("li", null, MB.inline(note)))))
+      ];
+    };
+
+    // ---------- STEP 3 ----------
+    // Shows one step at a time, so nobody has to face the whole list at once
+    const practice = () => {
+      const { practice: plan } = lesson;
+      const list = el("ol", { class: "guided" });
+      const end = el("div");
+      const reveal = (index) => {
+        const { task, answer, code, language = plan.kind === "web" ? "html" : plan.kind || "python" } = plan.steps[index];
+        const last = index === plan.steps.length - 1;
+        const item = el("li", null, MB.markdown(task),
+          (answer || code) && el("details", null, el("summary", null, "Show me"), answer && MB.markdown(answer), code && MB.codeBlock({ code, language })),
+          !last && MB.button({
+            label: "Done, next step", kind: "plain", small: true,
+            onclick: (event) => { event.currentTarget.remove(); reveal(index + 1).querySelector("p")?.focus(); }
+          }));
+        item.querySelector("p")?.setAttribute("tabindex", "-1"); // so the keyboard can land on the new step
+        list.append(item);
+        if (last) MB.fill(end, el("p", { class: "guided-end" }, "That's every step. Next, solve one on your own."));
+        return item;
+      };
+      reveal(0);
+      return [
+        plan.text && MB.markdown(plan.text), list, end,
+        plan.files && MB.codeLab({ kind: plan.kind, files: plan.files, answers: plan.answers, saved: record().practice, autoRun: plan.kind === "web", label: "Practice code", about, onedit: (files) => save({ practice: files }) }).node
+      ];
+    };
+
+    // ---------- STEP 4 ----------
+    const yourTurn = () => {
+      const { exercise } = lesson;
+      const result = el("div");
+      const help = el("div", { class: "help" });
+
+      const finish = () => {
+        const isFirst = !record().exerciseDone;
+        save({ exerciseDone: true });
+        MB.progress.checkFinished(courseId, lessonId);
+        drawProgress();
+        MB.fill(result, solved("Exercise solved."));
+        if (isFirst) result.scrollIntoView({ block: "nearest" });
+      };
+
+      // Hints appear one at a time. After three failed checks, one possible solution can be opened.
+      let hintsShown = 0;
+      const drawHelp = () => {
+        const { hints = [], solution } = exercise;
+        const failed = record().failed || 0;
+        MB.fill(help,
+          hints.slice(0, hintsShown).map((hint, i) => el("div", { class: "hint-box" }, icon("lightbulb", 18), el("div", null, el("strong", null, `Hint ${i + 1}`), el("p", null, MB.inline(hint))))),
+          el("div", { class: "row" },
+            hintsShown < hints.length && MB.button({ label: hintsShown ? "Show another hint" : "Show a hint", icon: "lightbulb", kind: "plain", small: true, onclick: () => { hintsShown += 1; drawHelp(); } }),
+            MB.button({ label: "Ask about this exercise", icon: "message-square", kind: "quiet", small: true, onclick: () => MB.chat.askAbout({ ...about, ...workSoFar() }) })),
+          solution && failed >= 3 && el("details", { class: "solution" }, el("summary", null, "See one way to solve it"),
+            typeof solution === "string" && exercise.kind === "numbers" ? MB.markdown(solution)
+              : Object.entries(solution).map(([name, code]) => MB.codeBlock({ code, language: name, title: name }))));
+      };
+      const countFailure = () => { save({ failed: (record().failed || 0) + 1 }); drawHelp(); };
+
+      let workSoFar = () => ({});
+      let work;
+
+      if (exercise.kind === "written") {
+        // Written work can't be marked by a computer without AI, so students check it against a list
+        const box = MB.input({ type: "textarea", rows: 9, value: record().answer || "", class: "writing" });
+        const counter = el("p", { class: "hint" });
+        const boxes = exercise.checklist.map((point) => MB.input({ type: "checkbox", value: point }));
+        const words = () => (box.value.match(/\S+/g) || []).length;
+        const button = MB.button({ label: "Finish exercise", icon: "check", onclick: () => { finish(); sample.hidden = false; } });
+        const sample = el("details", { class: "solution", hidden: !record().exerciseDone }, el("summary", null, "Compare with an example answer"), MB.markdown(exercise.sample));
+        const update = () => {
+          const enough = words() >= exercise.minWords;
+          const checked = boxes.every((one) => one.checked);
+          button.disabled = !(enough && checked);
+          counter.textContent = `${MB.plural(words(), "word")}${exercise.speaking ? `, about ${Math.round((words() / 130) * 60)} seconds when spoken` : ""}. ` +
+            (enough ? (checked ? "Ready to finish." : "Now check each point below.") : `Write at least ${exercise.minWords} words.`);
+        };
+        if (record().exerciseDone) boxes.forEach((one) => { one.checked = true; });
+        box.addEventListener("input", () => { save({ answer: box.value }); update(); });
+        boxes.forEach((one) => one.addEventListener("change", update));
+        update();
+        workSoFar = () => ({ answer: box.value });
+        work = [
+          MB.field({ label: "Your answer", input: box }), counter,
+          el("fieldset", { class: "checklist" }, el("legend", null, "Read your answer again. Tick a point only if it's true."),
+            exercise.checklist.map((point, i) => el("label", null, boxes[i], el("span", null, MB.inline(point))))),
+          button, sample
+        ];
+      } else if (exercise.kind === "numbers") {
+        const saved = record().answer || [];
+        const fields = exercise.fields.map((field, i) => {
+          const input = MB.input({ value: saved[i] || "", inputmode: "decimal" });
+          const note = el("p", { class: "hint", role: "status" });
+          return { ...field, input, note, node: el("div", { class: "number-field" }, MB.field({ label: field.label, input }), field.unit && el("span", null, field.unit), note) };
+        });
+        // Accepts "$1,200", "1200" and "12,50"
+        const read = (text) => {
+          const clean = text.replace(/[^\d.,-]/g, "");
+          return clean === "" ? NaN : Number(/,\d{1,2}$/.test(clean) && !clean.includes(".") ? clean.replace(",", ".") : clean.replace(/,/g, ""));
+        };
+        const check = () => {
+          save({ answer: fields.map((field) => field.input.value) });
+          const right = fields.map((field) => {
+            const good = Math.abs(read(field.input.value) - field.answer) <= (field.margin || 0.005);
+            MB.fill(field.note, icon(good ? "check" : "x", 16), good ? "Correct" : field.help);
+            field.node.className = `number-field ${good ? "is-right" : "is-wrong"}`;
+            return good;
+          });
+          if (right.every(Boolean)) finish();
+          else countFailure();
+        };
+        workSoFar = () => ({ answer: fields.map((field) => `${field.label}: ${field.input.value}`).join("\n") });
+        work = el("form", { class: "numbers", onsubmit: (event) => { event.preventDefault(); check(); } },
+          fields.map((field) => field.node), MB.button({ label: "Check my answers", icon: "list-checks", type: "submit" }));
+      } else {
+        // Code: the tests from the course file decide whether it is solved
+        let files = { ...exercise.files, ...record().answer };
+        workSoFar = () => ({ code: Object.entries(files).map(([name, code]) => (Object.keys(files).length > 1 ? `--- ${name}\n${code}` : code)).join("\n"), language: exercise.kind });
+        work = MB.codeLab({
+          kind: exercise.kind, files: exercise.files, saved: record().answer, tests: exercise.tests, answers: exercise.answers, label: "Your code", about,
+          onedit(changed) { files = changed; save({ answer: changed }); },
+          onresult({ problem, tests }) {
+            if (!problem && tests?.length && tests.every((test) => test.passed)) finish();
+            else if (!/^PythonMissing/.test(problem?.message)) countFailure(); // no internet is not a mistake
+          }
+        }).node;
+      }
+      if (record().exerciseDone) MB.fill(result, solved("You've solved this exercise."));
+      drawHelp();
+      return [MB.markdown(exercise.task), work, result, help];
+    };
+
+    // ---------- STEP 5 ----------
+    const evaluate = () => {
+      const chosen = [...(record().choices || [])]; // the option picked for each question
+      const firsts = [...(record().firsts || [])];   // the very first pick, which counts for the result
+      const result = el("div");
+      const isRight = (question, i) => question.options[chosen[i]]?.right === true;
+      const checkAll = () => {
+        if (!lesson.quiz.every(isRight)) return;
+        save({ quizDone: true });
+        MB.progress.checkFinished(courseId, lessonId);
+        drawProgress();
+        MB.fill(result, solved("Every answer is correct."));
+      };
+      const questions = lesson.quiz.map((question, i) => {
+        const feedback = el("p", { class: "feedback", role: "status" });
+        const buttons = question.options.map((option, n) => el("button", {
+          type: "button", class: "option",
+          onclick: () => { chosen[i] = n; if (!Number.isInteger(firsts[i])) firsts[i] = n; save({ choices: chosen, firsts }); draw(); checkAll(); }
+        }, el("span", { class: "option-mark" }), el("span", null, MB.inline(option.text))));
+        const draw = () => {
+          const picked = question.options[chosen[i]];
+          buttons.forEach((button, n) => {
+            const isPicked = n === chosen[i];
+            button.setAttribute("aria-pressed", String(isPicked));
+            button.className = `option${isPicked ? (picked.right ? " option-right" : " option-wrong") : ""}`;
+            MB.fill(button.firstChild, isPicked && icon(picked.right ? "check" : "x", 15));
+          });
+          MB.fill(feedback, picked && [el("strong", null, picked.right ? "Correct. " : "Not quite. "), MB.inline(picked.why)]);
+        };
+        draw();
+        return el("section", { class: "question", role: "group", "aria-label": `Question ${i + 1}` },
+          el("h3", null, el("span", null, `${i + 1}.`), el("span", null, MB.inline(question.ask))), el("div", { class: "options" }, buttons), feedback);
+      });
+      if (record().quizDone) MB.fill(result, solved("You've answered every question correctly."));
+      return [questions, result];
+    };
+
+    // ---------- STEP 6 ----------
+    const build = () => {
+      const { project } = lesson;
+      const mine = MB.projects.forLesson(courseId, lessonId);
+      return [
+        el("h3", { class: "build-title" }, icon("hammer", 22), project.title),
+        MB.markdown(project.brief),
+        el("h3", null, "Steps"),
+        el("ol", { class: "build-steps" }, project.steps.map((text) => el("li", null, MB.inline(text)))),
+        mine
+          ? el("div", { class: "build-mine panel-grey" },
+            el("p", null, el("strong", null, mine.completedAt ? "You completed this project." : "You've started this project."), ` ${MB.projects.stepsDone(mine)} of ${MB.plural(mine.steps.length, "step")} done.`),
+            el("div", { class: "row" },
+              MB.button({ label: "Open project", href: `#/projects/${mine.id}` }),
+              MB.projects.hasCode(mine) && MB.button({ label: "Open code", icon: "square-terminal", kind: "plain", href: `#/code/${mine.id}` })))
+          : MB.button({
+            label: "Start this project", icon: "plus",
+            onclick() {
+              const created = MB.projects.create({
+                name: project.title, description: project.brief.join("\n\n"), category: course.category,
+                kind: project.kind || "general", steps: project.steps, files: project.files, lesson: { courseId, lessonId }
+              });
+              MB.go(`#/projects/${created.id}`);
+            }
+          })
+      ];
+    };
+
+    // ---------- PUTTING THE PAGE TOGETHER ----------
+    const body = [explain, demonstrate, practice, yourTurn, evaluate, build][now - 1]();
+    drawProgress();
+
+    const back = now > 1 && MB.button({ label: MB.steps[now - 2], icon: "arrow-left", kind: "plain", href: link(now - 1) });
+    const forward = now < 6
+      ? MB.button({ label: `Next: ${MB.steps[now]}`, after: "arrow-right", href: link(now + 1) })
+      : next
+        ? MB.button({ label: `Next lesson: ${next.title}`, after: "arrow-right", href: `#/lesson/${courseId}/${next.id}` })
+        : MB.button({ label: "Back to the course", after: "arrow-right", href: `#/course/${courseId}` });
+
+    return {
+      title: `${lesson.title}: ${MB.steps[now - 1]}`,
+      content: [
+        MB.pageHeader({
+          title: lesson.title, text: lesson.goal,
+          crumbs: [["Courses", "#/courses"], [MB.findCategory(course.category).title, `#/courses/${course.category}`], [course.title, `#/course/${courseId}`], [`Lesson ${number} of ${total}`]],
+          actions: MB.button({ label: "Ask about this lesson", icon: "message-square", kind: "plain", small: true, onclick: () => MB.chat.askAbout(about) })
+        }),
+        el("div", { class: "columns columns-lesson" },
+          el("div", { class: "stack-wide" },
+            stepBar,
+            el("section", { class: "panel lesson-body" },
+              el("h2", { "data-focus": true }, `${now}. ${MB.steps[now - 1]}`),
+              el("p", { class: "purpose" }, purpose[now - 1]),
+              body),
+            el("div", { class: "row row-spread" }, back || el("span"), forward),
+            MB.lessonFeedback({ course, lesson, step: `${now} ${MB.steps[now - 1]}` })),
+          el("aside", { class: "panel panel-grey outline", "aria-label": "Lessons in this course" }, el("h2", null, course.title), outline,
+            MB.courseExtras[courseId] && el("p", { class: "outline-more" }, el("a", { href: `#/final/${courseId}` }, "Final project"), el("a", { href: `#/course/${courseId}` }, "Results and AI in this field"))))
+      ],
+      leave: MB.closeLabs
+    };
+  };
+})();

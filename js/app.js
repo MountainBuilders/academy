@@ -1,0 +1,70 @@
+// app.js = starts everything. It is the last file to load, so all the pieces are ready.
+window.MB = window.MB || {};
+
+(() => {
+  const { el, icon } = MB;
+
+  // ---------- THE MENU ----------
+  // To add a page: write it in js/pages/, give it an address in js/core/router.js,
+  // load the file in index.html, and add a line here.
+  const menu = [
+    ["dashboard", "#/", "layout-dashboard", "Dashboard"],
+    ["courses", "#/courses", "book-open", "Courses"],
+    ["challenge", "#/challenge", "target", "Weekly Challenge"],
+    ["code", "#/code", "square-terminal", "Coding"],
+    ["chat", "#/chat", "message-square", "AI Chat"],
+    ["toolkit", "#/toolkit", "layers", "Prompt Toolkit"],
+    ["tools", "#/tools", "compass", "AI Tools"],
+    ["projects", "#/projects", "folder-kanban", "Projects"],
+    ["showcase", "#/showcase", "star", "Showcase"],
+    ["yes-work", "#/yes-work", "hammer", "No Homework, Yes Work"],
+    ["progress", "#/progress", "mountain", "Progress"],
+    ["profile", "#/profile", "user", "Skill Profile"],
+    ["background", "#/background", "wallpaper", "Background Editor"],
+    ["settings", "#/settings", "settings", "Settings"]
+  ];
+  const links = menu.map(([page, href, picture, label]) => el("a", { href, "data-page": page }, icon(picture, 20), el("span", null, label)));
+  MB.fill(document.getElementById("menu-links"), links.map((link) => el("li", null, link)));
+
+  // The router calls this every time a page opens
+  MB.markMenu = (page) => links.forEach((link) => {
+    if (link.dataset.page === page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+
+  // ---------- THE MENU ON PHONES ----------
+  const menuButton = document.getElementById("menu-button");
+  const setMenu = (open) => {
+    document.body.classList.toggle("menu-open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+    MB.fill(menuButton, icon(open ? "x" : "menu", 24), el("span", { class: "only-for-screen-readers" }, open ? "Close menu" : "Open menu"));
+  };
+  setMenu(false);
+  menuButton.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+  document.getElementById("menu-shade").addEventListener("click", () => setMenu(false));
+  document.getElementById("menu").addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !document.body.classList.contains("menu-open")) return;
+    setMenu(false);
+    menuButton.focus();
+  });
+
+  // For people who use a keyboard: jump over the menu
+  document.getElementById("skip").addEventListener("click", () => document.getElementById("page").focus());
+
+  // ---------- TWO TABS AT ONCE ----------
+  // If another tab saved something, show the newest version when this tab is used again
+  let outdated = false;
+  window.addEventListener("storage", () => { outdated = true; });
+  window.addEventListener("focus", () => {
+    if (!outdated || document.querySelector("dialog[open]")) return; // don't change the page behind an open window
+    outdated = false;
+    MB.backgrounds.show();
+    MB.refresh();
+  });
+
+  // ---------- GO ----------
+  MB.backgrounds.show();
+  MB.ai.check();
+  MB.startRouter();
+})();

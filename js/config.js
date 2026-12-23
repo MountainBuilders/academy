@@ -1,0 +1,78 @@
+// config.js = the few settings the person running the site may want to change.
+
+// MB is one shared box ("Mountain Builders") that holds everything we make, so our
+// names never clash with names from the browser. Every file starts with this line.
+window.MB = window.MB || {};
+
+MB.config = {
+  name: "Mountain Builders Academy",
+
+  // The color behind the panels on every page. To try another one, change the number
+  // in "background" and refresh the page. A color that a student picks in the
+  // Background Editor still wins over this one.
+  background: 5,
+  backgroundChoices: {
+    0: "#ffffff",  // white (the original)
+    1: "#b9dcff",  // light sky
+    2: "#7cc0ff",  // sky
+    3: "#3b9bff",  // bright blue
+    4: "#1f5fe0",  // royal blue
+    5: "#1b7fa6",  // ocean
+    6: "#6f95b8",  // steel blue
+    7: "#12305e",  // navy
+    8: "#0b1b38",  // midnight
+    9: "#00b4f0",  // electric blue
+    10: "#8fa8ff", // periwinkle
+    11: "#0a3fa8", // cobalt
+    12: "#a8e4f0", // ice blue
+    13: "#e9e1d1", // warm sand
+    14: "#2f7a59"  // mountain green
+  },
+
+  // The photo in "Meet the founder" at the bottom of the dashboard.
+  // Save the photo in the images folder and write its place here: "images/founder.jpg"
+  // While this is empty, the section shows only the words.
+  founderPhoto: "images/founder.jpg",
+
+  // ---------- WHY WE BUILD (on the dashboard) ----------
+  mission: "Build the future with God's Word, while promoting skills.",
+  values: ["Christian faith", "Skills", "Teamwork and responsibility", "Creativity", "Action over talk"],
+  // The Bible verse. This one is only a suggestion, so choose the one that fits you best and change both lines.
+  // Three others, all from the King James Version:
+  //   "Except the LORD build the house, they labour in vain that build it."       Psalm 127:1
+  //   "And whatsoever ye do, do it heartily, as to the Lord, and not unto men."   Colossians 3:23
+  //   "I will lift up mine eyes unto the hills, from whence cometh my help."      Psalm 121:1
+  verse: {
+    words: "And they said, Let us rise up and build. So they strengthened their hands for this good work.",
+    place: "Nehemiah 2:18 (KJV)"
+  },
+
+  // ---------- YOUR LINKS ----------
+  // Paste a link between the quotes. While one is empty, the site explains what to do without it.
+  links: {
+    // Where people join Mountain Builders, for example your Discord or Facebook group
+    join: "",
+    // A form for "Was this lesson helpful?". In Google Forms: make three questions, open the menu,
+    // choose "Get pre-filled link", type {lesson}, {helpful} and {note} as the answers, and copy the link.
+    // The site then fills in the lesson and the answer by itself.
+    feedback: "",
+    // A form where students send in a project for the Showcase
+    showcase: ""
+  },
+
+  // Where the real AI helper lives. "/api" means "on the same address as this site".
+  // It only answers when the site is started with server/start-with-ai.bat (see README.md).
+  // Until then the chat uses the built-in practice helper and says so.
+  aiAddress: "/api",
+
+  // Where Python comes from. It is a full copy of Python made for browsers, called Pyodide.
+  // About 6 MB, downloaded the first time someone runs Python. The browser keeps nearly all of it.
+  pythonAddress: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+
+  // A program that runs longer than this many seconds is stopped (it is probably stuck in a loop)
+  pythonSeconds: 20,
+  javascriptSeconds: 10,
+
+  // The most text one run may print before it is stopped
+  printLimit: 60000
+};

@@ -1,0 +1,135 @@
+// router.js = decides which page to show.
+// The site is one HTML file. The part of the address after # says which page is open:
+//   index.html#/courses            the course list
+//   index.html#/lesson/ai/prompts  one lesson
+// Links are normal links, so the browser's Back button works.
+window.MB = window.MB || {};
+
+(() => {
+  const { el } = MB;
+  MB.pages = {}; // every file in js/pages/ adds itself here
+
+  // Words that start with : are blanks. "projects/:projectId" matches "projects/abc"
+  // and hands { projectId: "abc" } to the page.
+  const routes = [
+    ["", "dashboard"],
+    ["courses", "courses"],
+    ["courses/:categoryId", "category"],
+    ["course/:courseId", "course"],
+    ["final/:courseId", "final"],
+    ["certificate/:certificateId", "certificate"],
+    ["verify", "verify"],
+    ["verify/:certificateId", "verify"],
+    ["lesson/:courseId/:lessonId", "lesson"],
+    ["lesson/:courseId/:lessonId/:step", "lesson"],
+    ["challenge", "challenge"],
+    ["challenge/:challengeId", "challenge"],
+    ["showcase", "showcase"],
+    ["yes-work", "yes-work"],
+    ["code", "code"],
+    ["code/:projectId", "code"],
+    ["chat", "chat"],
+    ["chat/:chatId", "chat"],
+    ["toolkit", "toolkit"],
+    ["toolkit/:promptId", "prompt"],
+    ["tools", "tools"],
+    ["tools/:part", "tools"],
+    ["background", "background"],
+    ["projects", "projects"],
+    ["projects/:projectId", "project"],
+    ["teams", "teams"],
+    ["teams/:teamId", "team"],
+    ["progress", "progress"],
+    ["profile", "profile"],
+    ["settings", "settings"],
+    ["check", "check"] // only for people who write courses, so it isn't in the menu
+  ];
+
+  // Which menu button is lit for each page
+  const menuFor = { category: "courses", course: "courses", lesson: "courses", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
+
+  const readAddress = () => {
+    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map((part) => {
+      try { return decodeURIComponent(part); } catch { return part; }
+    });
+    for (const [pattern, page] of routes) {
+      const wanted = pattern.split("/").filter(Boolean);
+      if (wanted.length !== parts.length) continue;
+      const blanks = {};
+      const fits = wanted.every((word, i) => (word.startsWith(":") ? (blanks[word.slice(1)] = parts[i], true) : word === parts[i]));
+      if (fits) return { page, blanks };
+    }
+    return { page: "missing", blanks: {} };
+  };
+
+  let leavePage = null; // clean-up work of the page that is open now
+
+  const show = ({ moved }) => {
+    const { page, blanks } = readAddress();
+    const main = document.getElementById("page");
+    leavePage?.();
+    leavePage = null;
+
+    let result;
+    try {
+      result = (MB.pages[page] || MB.pages.missing)(blanks);
+    } catch (problem) {
+      console.error(problem);
+      result = { title: "Something went wrong", content: brokenPage(problem) };
+    }
+    leavePage = result.leave || null;
+    MB.fill(main, result.content);
+    document.body.dataset.page = page;
+    document.title = page === "dashboard" ? MB.config.name : `${result.title} | ${MB.config.name}`;
+    MB.markMenu(menuFor[page] || page);
+    result.ready?.(); // runs once the page is on the screen
+
+    if (moved) {
+      // Move to the start of the new page, for the eyes and for screen readers
+      const start = main.querySelector("[data-start]");
+      if (start) start.scrollIntoView({ block: "start" });
+      else window.scrollTo(0, 0);
+      const heading = main.querySelector("[data-focus]") || main.querySelector("h1");
+      heading?.setAttribute("tabindex", "-1");
+      heading?.focus({ preventScroll: true });
+    }
+  };
+
+  const brokenPage = (problem) => el("div", { class: "panel stack" },
+    el("h1", null, "Something went wrong on this page"),
+    el("p", null, "Your saved work is safe. Reload the page and try again. If it keeps happening, download a backup in Settings and tell the person who runs this site."),
+    el("pre", { class: "error-detail" }, String(problem?.stack || problem)),
+    el("div", { class: "row" },
+      MB.button({ label: "Reload", icon: "rotate-ccw", onclick: () => location.reload() }),
+      MB.button({ label: "Go to the dashboard", kind: "plain", href: "#/" }))
+  );
+
+  MB.pages.missing = () => ({
+    title: "Page not found",
+    content: MB.emptyState({
+      icon: "search",
+      title: "That page doesn't exist",
+      text: "The link may be old, or the project or conversation was deleted.",
+      heading: "h1",
+      action: MB.button({ label: "Go to the dashboard", href: "#/" })
+    })
+  });
+
+  MB.go = (address) => {
+    if (location.hash === address) show({ moved: true });
+    else location.hash = address; // the line below notices the change and shows the page
+  };
+  MB.refresh = () => show({ moved: false }); // draw the same page again
+  MB.startRouter = () => {
+    window.addEventListener("hashchange", () => {
+      const draw = () => show({ moved: true });
+      // The browser can fade from the old page to the new one (the look is in css/base.css).
+      // Older browsers and people who switched off movement get the new page at once.
+      if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw();
+      const fade = document.startViewTransition(draw);
+      fade.ready.catch(() => { /* skipped, for example because the next click came quickly */ });
+      return fade.finished.catch(() => { });
+    });
+    show({ moved: false });
+  };
+})();
