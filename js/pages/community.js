@@ -95,7 +95,7 @@ window.MB = window.MB || {};
       `About it: ${values.about}`, project.link && `Link: ${project.link}`, "I made this myself and you may show it on the academy site. If I'm under 18, a parent or guardian agrees."
     ].filter(Boolean).join("\n"));
     if (!copied) return MB.toast("The message couldn't be copied. Try another browser.", "bad");
-    MB.toast("Message copied. Now send it to your Mountain Builders team.");
+    MB.toast(isLink(MB.config.links.showcase) ? "Message copied. Now paste it into the form." : `Message copied. Now send it to ${MB.config.email}.`);
   };
 
   MB.pages.showcase = () => {
@@ -119,7 +119,7 @@ window.MB = window.MB || {};
           el("ol", { class: "build-steps" },
             el("li", null, "Finish a project and mark it as complete."),
             el("li", null, "Make sure it shows no full names, faces, addresses or passwords."),
-            el("li", null, isLink(form) ? "Copy your message here and paste it into the form." : "Copy your message here and send it to your Mountain Builders team.")),
+            el("li", null, isLink(form) ? "Copy your message here and paste it into the form." : `Copy your message here and send it to ${MB.config.email}.`)),
           el("div", { class: "row" }, MB.button({ label: "Write my message", icon: "copy", onclick: askToShow }),
             isLink(form) && MB.button({ label: "Open the form", icon: "send", kind: "plain", href: form, ...newTab })))
       ]
@@ -149,7 +149,14 @@ window.MB = window.MB || {};
           el("div", { class: "stack-wide" },
             el("section", { class: "panel panel-grey stack" }, el("h2", null, "How to join"),
               isLink(join) ? [el("p", null, "Join us and say that you'd like to take part in No Homework, Yes Work."), el("div", { class: "row" }, MB.button({ label: "Join Mountain Builders", after: "arrow-right", href: join, ...newTab }))]
-                : el("p", null, "Ask someone from the Mountain Builders team. A sign-up link will be here as soon as there is one.")),
+                : [
+                  el("ol", { class: "build-steps" },
+                    el("li", null, "Write us an email. The buttons below start it for you."),
+                    el("li", null, "Say what you'd like to learn or build. A first name is enough."),
+                    el("li", null, "Have you earned a certificate here? Download it as a PDF from your ", el("a", { href: "#/profile" }, "skill profile"), " and attach it.")),
+                  MB.mailButtons({ subject: "I want to join Mountain Builders", text: "Hi Mountain Builders,\n\nI'd like to join.\n\nMy first name: \nWhat I'd like to learn or build: \nCourses I finished (I attached my certificates): " }),
+                  el("p", { class: "hint" }, "If you're under 18, ask a parent or guardian before you write.")
+                ]),
             el("section", { class: "panel" }, el("h2", null, "Start right now"),
               el("ul", { class: "next-list" }, start.map(([href, title, text]) => el("li", null, el("a", { href }, el("strong", null, title), el("span", null, text))))))))
       ]

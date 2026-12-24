@@ -19,9 +19,9 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Courses, coding workspace, AI Prompt Toolkit, AI Tools, projects, progress, background editor, backups | Finished |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
-| "Was this lesson helpful?" | Ready. The answer is saved in the student's browser. It reaches you when the student copies it into a message, or through a form once you add its link in `js/config.js`. |
+| "Was this lesson helpful?" | Ready. The answer is saved in the student's browser. A button starts an email to you with the answer in it, and it reaches you when the student presses send. |
 | Showcase | Ready, but empty until you add real projects in `js/content/showcase.js`. |
-| No Homework, Yes Work | The page is finished. The sign-up link is still missing (`join` in `js/config.js`). |
+| No Homework, Yes Work | Finished. Students join by email and can attach their certificates. |
 | AI Chat | Uses a practice helper that explains error messages, gives exercise hints and finds lessons. It becomes a real AI after the setup below. |
 | Written exercises | Students check their own text against a list. Nobody grades it. |
 | Results and certificates | Finished for learning, saved in the student's own browser. Somebody with technical knowledge could change them there, so they aren't proof for strangers yet. |
@@ -42,7 +42,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |
-| Mission, values, Bible verse, and the links to join, to your feedback form and to the showcase form | `js/config.js` |
+| Mission, values, Bible verse, your email address, and links to use instead of email | `js/config.js` |
 | Prompts and tips in the AI Prompt Toolkit | `js/content/prompt-library.js` |
 | AI tools, recommendations and the date they were checked | `js/content/ai-tools.js` |
 | Final projects, "AI applications in this field", team projects, the weights of the result and the pass mark | `js/content/course-extras.js` |

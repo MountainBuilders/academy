@@ -47,8 +47,13 @@ MB.config = {
     place: "Nehemiah 2:18 (KJV)"
   },
 
-  // ---------- YOUR LINKS ----------
-  // Paste a link between the quotes. While one is empty, the site explains what to do without it.
+  // ---------- YOUR EMAIL ----------
+  // Students write to this address to join, to send a certificate, a showcase project or lesson feedback.
+  // Everybody who visits the site can see it.
+  email: "mountainbuilderss@gmail.com",
+
+  // ---------- YOUR LINKS (you don't need them) ----------
+  // While a link is empty, the site uses your email address. Paste a link between the quotes to use that instead.
   links: {
     // Where people join Mountain Builders, for example your Discord or Facebook group
     join: "",

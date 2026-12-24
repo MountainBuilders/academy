@@ -102,6 +102,10 @@ window.MB = window.MB || {};
           ]
         }),
         place,
+        el("section", { class: "panel stack" }, el("h2", null, "Send it to Mountain Builders"),
+          el("p", null, "Download the PDF first, then start the email and attach the PDF yourself. A website can't attach files for you."),
+          MB.mailButtons({ subject: `My certificate: ${certificate.course}`, text: `Hi Mountain Builders,\n\nI finished the course "${certificate.course}" on ${date}.\nCertificate number: ${certificate.id}\n\nThe PDF is attached.` }),
+          el("p", { class: "hint" }, "Your certificate shows your name. If you're under 18, ask a parent or guardian before you send it.")),
         el("div", { class: "panel panel-grey" }, el("p", null, "It shows that you completed the course. It isn't an accredited professional qualification. ",
           el("a", { href: `#/verify/${certificate.id}` }, "Look up this number")))
       ],

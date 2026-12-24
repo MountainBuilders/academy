@@ -36,7 +36,7 @@ window.MB = window.MB || {};
 
   // ---------- WAS THIS LESSON HELPFUL? ----------
   // The answer is saved in the student's browser. This site has no server, so it can't send anything by itself:
-  // the student opens your form (see "links" in js/config.js) or copies the answer into a message.
+  // it opens a finished email to you, and the student presses send. With a form link in js/config.js, it opens the form.
   MB.lessonFeedback = ({ course, lesson, step }) => {
     const saved = () => MB.progress.record(course.id, lesson.id);
     const save = (changes) => MB.progress.update(course.id, lesson.id, changes);
@@ -52,15 +52,14 @@ window.MB = window.MB || {};
       const send = /^https?:\/\//.test(form)
         // {lesson}, {helpful} and {note} in the link are replaced by the answers. Google writes { and } as %7B and %7D.
         ? MB.button({ label: "Send it with the form", icon: "send", small: true, onclick: () => window.open(form.replace(/(?:\{|%7B)(lesson|helpful|note)(?:\}|%7D)/gi, (_, name) => encodeURIComponent(answers()[name.toLowerCase()])), "_blank", "noopener") })
-        : MB.button({
-          label: "Copy my answer", icon: "copy", small: true,
-          onclick: async () => {
+        : MB.mailButtons({
+          small: true, subject: `Lesson feedback: ${lesson.title}`,
+          text: () => { // read at the moment of the click, so the newest words are in the email
             const { lesson: where, helpful: how, note: words } = answers();
-            const worked = await MB.copyText(`Lesson: ${where}\nHelpful: ${how}${words ? `\nWhat I want to say: ${words}` : ""}`);
-            MB.toast(worked ? "Copied. Now paste it into a message to your Mountain Builders team." : "It couldn't be copied. Select your text and copy it by hand.", worked ? "good" : "bad");
+            return `Lesson: ${where}\nHelpful: ${how}${words ? `\nWhat I want to say: ${words}` : ""}`;
           }
         });
-      MB.fill(more, MB.field({ label: helpful === "yes" ? "What helped you most?" : "What was confusing?", hint: "One sentence is enough. Leave out names and private things.", input: note }), el("div", { class: "row" }, send));
+      MB.fill(more, MB.field({ label: helpful === "yes" ? "What helped you most?" : "What was confusing?", hint: "One sentence is enough. Leave out names and private things.", input: note }), send);
     };
 
     const buttons = [["yes", "Yes"], ["no", "Not really"]].map(([answer, label]) => el("button", { type: "button", "data-answer": answer, onclick: () => { save({ helpful: answer }); draw(); } }, label));

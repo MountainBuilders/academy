@@ -24,6 +24,26 @@ window.MB = window.MB || {};
     return href ? el("a", { ...settings, href }, inside) : el("button", { ...settings, type, disabled }, inside);
   };
 
+  // ---------- EMAIL TO THE TEAM ----------
+  // Buttons that open an email with everything filled in. The student still presses send.
+  // The address is "email" in js/config.js. text = the message, or a function that makes it when somebody clicks.
+  // Gmail opens in a new tab. "Other email app" is for phones and for people who don't use Gmail.
+  MB.mailButtons = ({ subject, text, small }) => {
+    const to = MB.config.email;
+    const message = () => (typeof text === "function" ? text() : text);
+    const safe = (words) => encodeURIComponent(words.replace(/\n/g, "\r\n")); // so spaces, & and new lines survive in a link
+    const copy = async () => {
+      const worked = await MB.copyText(`To: ${to}\nSubject: ${subject}\n\n${message()}`);
+      MB.toast(worked ? `Copied. Paste it into an email to ${to}.` : `It couldn't be copied. Write to ${to}.`, worked ? "good" : "bad");
+    };
+    return el("div", { class: "stack" },
+      el("div", { class: "row" },
+        MB.button({ label: "Write in Gmail", icon: "send", small, onclick: () => window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${safe(subject)}&body=${safe(message())}`, "_blank", "noopener") }),
+        MB.button({ label: "Other email app", kind: "plain", small, onclick: () => { location.href = `mailto:${to}?subject=${safe(subject)}&body=${safe(message())}`; } }),
+        MB.button({ label: "Copy the message", icon: "copy", kind: "plain", small, onclick: copy })),
+      el("p", { class: "hint" }, "It goes to ", el("strong", null, to), "."));
+  };
+
   // ---------- PAGE PARTS ----------
   // The small path above a title:  Courses / Programming / Python Foundations
   MB.crumbs = (steps) => el("nav", { class: "crumbs", "aria-label": "You are here" },
