@@ -25,7 +25,8 @@ window.MB = window.MB || {};
     ["challenge", "challenge"],
     ["challenge/:challengeId", "challenge"],
     ["showcase", "showcase"],
-    ["yes-work", "yes-work"],
+    ["join", "join"],
+    ["yes-work", "join"], // the old address of this page, so old links still work
     ["code", "code"],
     ["code/:projectId", "code"],
     ["chat", "chat"],

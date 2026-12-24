@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 8 courses with 49 lessons, each course with a final project and a certificate. There is also a coding workspace for Python, JavaScript and web pages, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for No Homework, Yes Work.
+It has 8 courses with 49 lessons, each course with a final project and a certificate. There is also a coding workspace for Python, JavaScript and web pages, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -21,7 +21,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
 | "Was this lesson helpful?" | Ready. The answer is saved in the student's browser. A button starts an email to you with the answer in it, and it reaches you when the student presses send. |
 | Showcase | Ready, but empty until you add real projects in `js/content/showcase.js`. |
-| No Homework, Yes Work | Finished. Students join by email and can attach their certificates. |
+| Join the Team | Finished. It lists the benefits, including No Homework, Yes Work. Students join by email and can attach their certificates. Change the benefits at `MB.joinBenefits` in `js/pages/community.js`. |
 | AI Chat | Uses a practice helper that explains error messages, gives exercise hints and finds lessons. It becomes a real AI after the setup below. |
 | Written exercises | Students check their own text against a list. Nobody grades it. |
 | Results and certificates | Finished for learning, saved in the student's own browser. Somebody with technical knowledge could change them there, so they aren't proof for strangers yet. |
@@ -42,10 +42,11 @@ Every file starts with a comment that says what it does. Save your change, then 
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |
-| Mission, values, Bible verse, your email address, and links to use instead of email | `js/config.js` |
+| Mission, values, Bible verse, your email address, your social media, and links to use instead of email | `js/config.js` |
 | Prompts and tips in the AI Prompt Toolkit | `js/content/prompt-library.js` |
 | AI tools, recommendations and the date they were checked | `js/content/ai-tools.js` |
 | Final projects, "AI applications in this field", team projects, the weights of the result and the pass mark | `js/content/course-extras.js` |
+| The picture people see when somebody shares the link | Replace `images/share.jpg` (1200 x 630). The words are at the top of `index.html`. |
 | The founder's photo | Replace `images/founder.jpg`. Phone photos can contain the place where they were taken, so save a smaller copy without that first. |
 | The founder's words | the top of `js/pages/dashboard.js` |
 | How a certificate looks | `js/services/certificate-file.js` |

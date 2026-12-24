@@ -614,3 +614,16 @@
 .feedback-bar > .stack:empty { display: none; }
 
 @media (max-width: 960px) { .why { grid-template-columns: minmax(0, 1fr); } .verse { padding: 22px 0 0; border-left: 0; border-top: 1px solid var(--black-line); } }
+
+/* ---------- JOIN THE TEAM ---------- */
+.benefits { display: grid; gap: 18px; }
+.benefits li { display: flex; align-items: flex-start; gap: 14px; }
+.benefits .icon { flex: none; margin-top: 2px; }
+.benefits p { margin-top: 2px; color: var(--ink-soft); }
+
+/* ---------- SOCIAL MEDIA ---------- */
+.menu .menu-socials { display: flex; flex-wrap: wrap; gap: 4px; margin: auto 0 4px; }
+.menu .menu-socials a { display: grid; place-items: center; width: 40px; min-height: 40px; margin: 0; padding: 0; border-radius: var(--corner); }
+.menu .menu-socials + .menu-motto { margin-top: 0; }
+.founder-links { margin-top: 18px; }
+@media (min-width: 721px) and (max-width: 1120px) { .menu .menu-socials { justify-content: center; padding-right: 8px; } }

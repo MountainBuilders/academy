@@ -52,6 +52,15 @@ MB.config = {
   // Everybody who visits the site can see it.
   email: "mountainbuilderss@gmail.com",
 
+  // ---------- YOUR SOCIAL MEDIA ----------
+  // Shown in the menu, below "Meet the founder" and on the Join page: [icon, name, link].
+  // To remove one, delete its line. The icons are in js/core/icons.js.
+  socials: [
+    ["discord", "Discord", "https://discord.gg/73nPTsWdVD"],
+    ["youtube", "YouTube", "https://www.youtube.com/@MountainBuilders-x3i"],
+    ["instagram", "Instagram", "https://www.instagram.com/themountainbuilder/"]
+  ],
+
   // ---------- YOUR LINKS (you don't need them) ----------
   // While a link is empty, the site uses your email address. Paste a link between the quotes to use that instead.
   links: {

@@ -1,4 +1,4 @@
-// community.js = three pages: the Weekly Quick Challenge, the Showcase, and "No Homework, Yes Work".
+// community.js = three pages: the Weekly Quick Challenge, the Showcase, and "Join the team".
 window.MB = window.MB || {};
 
 (() => {
@@ -126,8 +126,17 @@ window.MB = window.MB || {};
     };
   };
 
-  // ==================== NO HOMEWORK, YES WORK ====================
-  MB.pages["yes-work"] = () => {
+  // ==================== JOIN THE TEAM ====================
+  // What people get when they join: [icon, title, words]. Add a line for a new benefit, but only promise what you really do.
+  MB.joinBenefits = [
+    ["hammer", "No Homework, Yes Work", "Get help with the homework you're stuck on. Then use the rest of the day to build a skill you'll really use."],
+    ["users", "People to build with", "Work on projects with others who are learning programming, animation, design and public speaking."],
+    ["target", "Real practice", "Take on a quick challenge every week and learn by making something, not only by reading about it."],
+    ["star", "A place to show your work", "Your best projects can go in the Showcase, if you say yes."],
+    ["award", "Your skills get noticed", "Send in the certificates you earn here, so the team knows what you can do."]
+  ];
+
+  MB.pages.join = () => {
     const { join } = MB.config.links;
     const { challenge } = MB.challenges.thisWeek();
     const start = [
@@ -136,19 +145,18 @@ window.MB = window.MB || {};
       ["#/courses", "Want to learn a skill?", "Eight subjects, from the very beginning."]
     ];
     return {
-      title: "No Homework, Yes Work",
+      title: "Join the Mountain Builders team",
       content: [
-        MB.pageHeader({ title: "No Homework, Yes Work", text: "Get help with your homework. Then use what's left of the day to build a skill you'll really use." }),
+        MB.pageHeader({ title: "Join the Mountain Builders team", text: "Learn skills, build real things, and grow together with other people." }),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" },
-            el("section", { class: "panel stack" }, el("h2", null, "What it is"),
-              el("p", null, "A Mountain Builders program with two halves. First, you get help with the homework you're stuck on, so it's done and off your mind."),
-              el("p", null, "Then comes the work: you make something. A program, a design, an animation or a talk. You learn it by doing it.")),
+            el("section", { class: "panel stack" }, el("h2", null, "What you get"),
+              el("ul", { class: "benefits" }, MB.joinBenefits.map(([picture, title, words]) => el("li", null, icon(picture, 24), el("div", null, el("strong", null, title), el("p", null, words)))))),
             el("section", { class: "panel stack" }, el("h2", null, "Who it's for"),
-              el("p", null, "Students who want help with school and want to learn something practical too. You don't need any experience. You do need to be willing to learn, improve and contribute."))),
+              el("p", null, "Anyone who wants to learn something practical, whether you're experienced or starting from zero. You do need to be willing to learn, improve and contribute."))),
           el("div", { class: "stack-wide" },
             el("section", { class: "panel panel-grey stack" }, el("h2", null, "How to join"),
-              isLink(join) ? [el("p", null, "Join us and say that you'd like to take part in No Homework, Yes Work."), el("div", { class: "row" }, MB.button({ label: "Join Mountain Builders", after: "arrow-right", href: join, ...newTab }))]
+              isLink(join) ? [el("p", null, "Press the button and tell us what you'd like to learn or build."), el("div", { class: "row" }, MB.button({ label: "Join Mountain Builders", after: "arrow-right", href: join, ...newTab }))]
                 : [
                   el("ol", { class: "build-steps" },
                     el("li", null, "Write us an email. The buttons below start it for you."),
@@ -157,6 +165,9 @@ window.MB = window.MB || {};
                   MB.mailButtons({ subject: "I want to join Mountain Builders", text: "Hi Mountain Builders,\n\nI'd like to join.\n\nMy first name: \nWhat I'd like to learn or build: \nCourses I finished (I attached my certificates): " }),
                   el("p", { class: "hint" }, "If you're under 18, ask a parent or guardian before you write.")
                 ]),
+            MB.config.socials.length > 0 && el("section", { class: "panel stack" }, el("h2", null, "Find us online"),
+              el("div", { class: "row" }, MB.socialLinks()),
+              el("p", { class: "hint" }, "Social media apps have their own age limits, usually 13 or older.")),
             el("section", { class: "panel" }, el("h2", null, "Start right now"),
               el("ul", { class: "next-list" }, start.map(([href, title, text]) => el("li", null, el("a", { href }, el("strong", null, title), el("span", null, text))))))))
       ]

@@ -44,6 +44,10 @@ window.MB = window.MB || {};
       el("p", { class: "hint" }, "It goes to ", el("strong", null, to), "."));
   };
 
+  // ---------- SOCIAL MEDIA ----------
+  // The links are in js/config.js. They open in a new tab.
+  MB.socialLinks = () => MB.config.socials.map(([picture, name, href]) => MB.button({ label: name, icon: picture, kind: "plain", small: true, href, target: "_blank", rel: "noopener" }));
+
   // ---------- PAGE PARTS ----------
   // The small path above a title:  Courses / Programming / Python Foundations
   MB.crumbs = (steps) => el("nav", { class: "crumbs", "aria-label": "You are here" },

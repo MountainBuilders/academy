@@ -53,15 +53,16 @@ window.MB = window.MB || {};
       el("div", { class: "founder-words" },
         el("h2", { id: "founder-title" }, "MEET THE FOUNDER"),
         founderWords.map((words) => el("p", null, words)),
-        el("p", { class: "founder-name" }, "\u2014 Adrian Lopez, Founder of Mountain Builders")));
+        el("p", { class: "founder-name" }, "\u2014 Adrian Lopez, Founder of Mountain Builders"),
+        el("div", { class: "row founder-links" }, MB.socialLinks())));
   };
 
-  // The program, next to this week's challenge
-  const yesWork = () => el("section", { class: "panel challenge", "aria-labelledby": "yes-title" },
-    el("p", { class: "challenge-when" }, "Program"),
-    el("h2", { id: "yes-title" }, "No Homework, Yes Work"),
-    el("p", null, "Get help with your homework. Then use what's left of the day to build a skill you'll really use."),
-    el("div", { class: "row" }, MB.button({ label: "How it works", after: "arrow-right", kind: "plain", href: "#/yes-work" })));
+  // The invitation, next to this week's challenge. The benefits are in js/pages/community.js
+  const joinCard = () => el("section", { class: "panel challenge", "aria-labelledby": "join-title" },
+    el("p", { class: "challenge-when" }, "Mountain Builders"),
+    el("h2", { id: "join-title" }, "Join the team"),
+    el("ul", { class: "build-list" }, MB.joinBenefits.map(([picture, title]) => el("li", null, icon(picture, 18), title))),
+    el("div", { class: "row" }, MB.button({ label: "See how to join", after: "arrow-right", kind: "plain", href: "#/join" })));
 
   MB.pages.dashboard = () => {
     const now = MB.progress.totals();
@@ -120,7 +121,7 @@ window.MB = window.MB || {};
             el("span", { class: "tile-facts" }, tile.facts)))),
         el("nav", { class: "panel more-links", "aria-label": "More places" }, more.map(([href, picture, title]) => el("a", { href }, icon(picture, 20), title))),
         lookout(),
-        el("div", { class: "columns columns-even" }, MB.challengeCard(), yesWork()),
+        el("div", { class: "columns columns-even" }, MB.challengeCard(), joinCard()),
         why(),
         lookout(),
         founder(),

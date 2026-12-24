@@ -17,7 +17,7 @@ window.MB = window.MB || {};
     ["tools", "#/tools", "compass", "AI Tools"],
     ["projects", "#/projects", "folder-kanban", "Projects"],
     ["showcase", "#/showcase", "star", "Showcase"],
-    ["yes-work", "#/yes-work", "hammer", "No Homework, Yes Work"],
+    ["join", "#/join", "users", "Join the Team"],
     ["progress", "#/progress", "mountain", "Progress"],
     ["profile", "#/profile", "user", "Skill Profile"],
     ["background", "#/background", "wallpaper", "Background Editor"],
@@ -25,6 +25,10 @@ window.MB = window.MB || {};
   ];
   const links = menu.map(([page, href, picture, label]) => el("a", { href, "data-page": page }, icon(picture, 20), el("span", null, label)));
   MB.fill(document.getElementById("menu-links"), links.map((link) => el("li", null, link)));
+
+  // The small social media links at the bottom of the menu
+  MB.fill(document.getElementById("menu-socials"), MB.config.socials.map(([picture, name, href]) =>
+    el("li", null, el("a", { href, target: "_blank", rel: "noopener", title: name, "aria-label": name }, icon(picture, 21)))));
 
   // The router calls this every time a page opens
   MB.markMenu = (page) => links.forEach((link) => {
