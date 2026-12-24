@@ -1,0 +1,37 @@
+// privacy.js = what happens with a visitor's information. Keep it true: change it when the site changes.
+window.MB = window.MB || {};
+
+(() => {
+  const { el } = MB;
+  const out = (href, words) => el("a", { href, target: "_blank", rel: "noopener" }, words);
+  const part = (title, ...inside) => el("section", { class: "panel stack" }, el("h2", null, title), inside);
+
+  MB.pages.privacy = () => {
+    const { email } = MB.config, { on, sponsors } = MB.partners;
+    return {
+      title: "Privacy",
+      content: [
+        MB.pageHeader({ title: "Privacy", text: "What this site saves, and who else is involved." }),
+        part("What we save",
+          el("p", null, "There are no accounts. Your name, progress, notes, projects, chats and certificates are saved in your own browser, on your own device. Mountain Builders can't see them."),
+          el("p", null, "You can delete all of it with \"Erase everything\" in ", el("a", { href: "#/settings" }, "Settings"), ".")),
+        part("When you write to us",
+          el("p", null, `Emails go to ${email}. We then see your email address and whatever you write or attach, such as a certificate with your name. Write to the same address if you want us to delete it.`),
+          el("p", null, "If you're under 18, ask a parent or guardian before you send us anything.")),
+        part("Other companies",
+          el("p", null, "Like every website, this one runs on somebody's computers. These companies can see your internet address (IP address) when your browser asks them for something:"),
+          el("ul", { class: "why-list" },
+            el("li", null, el("strong", null, "GitHub"), " stores and delivers this site. ", out("https://docs.github.com/privacy", "GitHub's privacy statement")),
+            el("li", null, el("strong", null, "jsDelivr"), " delivers Python, the first time you run Python code. ", out("https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net", "jsDelivr's privacy policy")),
+            el("li", null, el("strong", null, "YouTube"), " is contacted only when you play a video. ", out("https://policies.google.com/privacy", "Google's privacy policy"))),
+          el("p", null, "Links to Discord, YouTube, Instagram and other sites take you to places with their own rules.")),
+        part("Ads",
+          MB.usesGoogleAds() ? [
+            el("p", null, "This site shows ads from Google. Google and its partners use cookies to show and count ads, and may use earlier visits to this or other websites. We ask Google not to base the ads on what you did before."),
+            el("p", null, "You can switch off personalized ads in ", out("https://adssettings.google.com", "Google's Ads Settings"), ". Read ", out("https://policies.google.com/technologies/partner-sites", "how Google uses information from sites like this one"), ".")
+          ] : el("p", null, on && sponsors.length ? "Some pages show a sponsor. It's a normal picture and link from this site, without cookies or tracking." : "This site has no ads right now. If that changes, this page will say how they work.")),
+        part("Questions", el("p", null, `Write to ${email}.`))
+      ]
+    };
+  };
+})();

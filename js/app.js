@@ -9,6 +9,7 @@ window.MB = window.MB || {};
   // load the file in index.html, and add a line here.
   const menu = [
     ["dashboard", "#/", "layout-dashboard", "Dashboard"],
+    ["search", "#/search", "search", "Search"],
     ["courses", "#/courses", "book-open", "Courses"],
     ["challenge", "#/challenge", "target", "Weekly Challenge"],
     ["code", "#/code", "square-terminal", "Coding"],

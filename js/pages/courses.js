@@ -33,7 +33,8 @@ window.MB = window.MB || {};
   MB.pages.courses = () => ({
     title: "Courses",
     content: [
-      MB.pageHeader({ title: "Courses", text: "Choose a subject. Every lesson ends with an exercise you solve yourself and a project you build." }),
+      MB.pageHeader({ title: "Courses", text: "Choose a subject. Every lesson ends with an exercise you solve yourself and a project you build.",
+        actions: MB.button({ label: "Help me choose", icon: "compass", kind: "plain", href: "#/start" }) }),
       el("ul", { class: "panel subject-list" }, MB.categories.map((category) => {
         const courses = MB.coursesIn(category.id);
         const total = courses.reduce((sum, course) => sum + MB.lessonsOf(course).length, 0);
@@ -43,7 +44,8 @@ window.MB = window.MB || {};
           el("span", { class: "subject-words" }, el("strong", null, category.title), el("span", null, category.text)),
           el("span", { class: "subject-count" }, done ? `${done} of ${total} lessons finished` : `${MB.plural(courses.length, "course")}, ${MB.plural(total, "lesson")}`),
           icon("chevron-right", 20)));
-      }))
+      })),
+      MB.partnerSpace("courses")
     ]
   });
 
@@ -69,7 +71,8 @@ window.MB = window.MB || {};
             el("div", { class: "course-card-side" },
               el("h3", null, "Modules"),
               el("ol", null, course.modules.map((module) => el("li", null, el("strong", null, module.title), el("span", null, module.lessons.map((lesson) => lesson.title).join(", ")))))));
-        }) : MB.emptyState({ icon: "book-open", title: "No courses here yet", text: "This subject is waiting for its first course.", action: MB.button({ label: "See the other subjects", href: "#/courses" }) })
+        }) : MB.emptyState({ icon: "book-open", title: "No courses here yet", text: "This subject is waiting for its first course.", action: MB.button({ label: "See the other subjects", href: "#/courses" }) }),
+        MB.partnerSpace("courses")
       ]
     };
   };
@@ -120,29 +123,39 @@ window.MB = window.MB || {};
     const extras = MB.courseExtras[courseId];
     const final = MB.grades.finalOf(course);
     let number = 0;
+
+    // One module with its lessons. If a part is only one module, the title is already in the line above it.
+    const moduleList = (module, alone) => el("div", { class: "module" },
+      !alone && el("h4", { class: "row row-spread" }, module.title, module.level && el("span", { class: "badge" }, module.level)),
+      el("ol", { class: "lesson-list" }, module.lessons.map((lesson) => {
+        const done = MB.progress.isDone(course.id, lesson.id);
+        number += 1;
+        return el("li", null, el("a", { href: `#/lesson/${course.id}/${lesson.id}` },
+          el("span", { class: "lesson-number" }, number),
+          el("span", { class: "lesson-words" }, el("strong", null, lesson.title), el("span", null, lesson.goal)),
+          el("span", { class: "lesson-time" }, `${lesson.minutes} min`),
+          MB.tick(done)));
+      })));
     return {
       title: course.title,
       content: [
         MB.pageHeader({
           title: course.title, text: course.summary,
           crumbs: [["Courses", "#/courses"], [category.title, `#/courses/${category.id}`], [course.title]],
-          extra: el("div", { class: "course-top" }, facts(course), courseProgress(course, stats), courseButton(course, stats))
+          extra: el("div", { class: "course-top" }, facts(course), courseProgress(course, stats),
+            el("div", { class: "row" }, courseButton(course, stats),
+              !stats.finished && MB.button({ label: "I already know some of this", icon: "compass", kind: "plain", href: `#/find-my-start/${courseId}` })))
         }),
         extras && stages(),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" }, el("section", { class: "panel" },
             el("h2", null, "Lessons"),
-            course.modules.map((module) => el("div", { class: "module" },
-              el("h3", { class: "row row-spread" }, module.title, module.level && el("span", { class: "badge" }, module.level)),
-              el("ol", { class: "lesson-list" }, module.lessons.map((lesson) => {
-                const done = MB.progress.isDone(course.id, lesson.id);
-                number += 1;
-                return el("li", null, el("a", { href: `#/lesson/${course.id}/${lesson.id}` },
-                  el("span", { class: "lesson-number" }, number),
-                  el("span", { class: "lesson-words" }, el("strong", null, lesson.title), el("span", null, lesson.goal)),
-                  el("span", { class: "lesson-time" }, `${lesson.minutes} min`),
-                  MB.tick(done)));
-              }))))),
+            el("p", { class: "hint" }, "Take it one part at a time. Every finished part gives you a badge."),
+            MB.progress.partsOf(course).map((part) => el("div", { class: "part" },
+              el("div", { class: "part-head" },
+                el("div", null, el("p", null, `Part ${part.number} of ${part.of}`), el("h3", null, part.title)),
+                el("a", { class: part.finished ? "badge badge-done" : "badge", href: `#/badge/${course.id}/${part.number}` }, part.finished && icon("award", 14), part.finished ? "Badge earned" : `${part.done} of ${part.total} finished`)),
+              part.modules.map((module) => moduleList(module, part.modules.length === 1))))),
             final && el("section", { class: "panel final-card" }, el("h2", null, "Final project"), el("h3", null, final.title), el("p", null, final.brief),
               MB.button({ label: "See the final project", after: "arrow-right", kind: "plain", href: `#/final/${courseId}` })),
             extras && aiPanel(course)),
@@ -152,6 +165,10 @@ window.MB = window.MB || {};
               el("ul", { class: "goals" }, course.objectives.map((goal) => el("li", null, icon("check", 17), goal)))),
             extras && el("section", { class: "panel" }, el("h2", null, "Before you start"), extras.foundations.map((text) => el("p", null, MB.inline(text)))),
             extras && resultPanel(course),
+            stats.finished && el("section", { class: "panel" }, el("h2", null, "You finished the course"), MB.shareMore("Tell others", {
+              small: "Course finished", title: course.title, feedback: false,
+              text: `I finished the course "${course.title}" at Mountain Builders Academy!\nThe most useful thing I learned: \n\nLearn it too, it's free: ${MB.config.site}`
+            })),
             course.tool && el("section", { class: "panel course-tool" },
               el("h2", null, course.tool.title), el("p", null, course.tool.text),
               MB.button({ label: course.tool.label, icon: "layers", href: course.tool.href })),

@@ -7,6 +7,10 @@ window.MB = window.MB || {};
 MB.config = {
   name: "Mountain Builders Academy",
 
+  // The address of the site. It is written on the pictures and in the messages students share.
+  // If you get your own domain, change it here.
+  site: "https://mountainbuilders.github.io/academy/",
+
   // The color behind the panels on every page. To try another one, change the number
   // in "background" and refresh the page. A color that a student picks in the
   // Background Editor still wins over this one.

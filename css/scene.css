@@ -25,6 +25,9 @@
 [data-scene="mountain"] .hero .button-main { background: var(--white); color: var(--black); }
 [data-scene="mountain"] .hero .button-main:hover { background: var(--grey-2); }
 [data-scene="mountain"] .hero .button-main .icon:last-child { color: var(--gold-deep); }
+/* The second button in the sky, "Help me choose": navy with a white edge */
+[data-scene="mountain"] .hero .row > .button-plain { background: var(--black); border-color: var(--white); color: var(--white); }
+[data-scene="mountain"] .hero .row > .button-plain:hover { background: var(--black-hover); }
 [data-scene="mountain"] .hero :focus-visible { outline-color: var(--white); }
 [data-scene="mountain"] .trail-map { inset: auto 0 14px auto; width: 316px; height: 196px; background: var(--white); border: 1px solid var(--line); border-radius: var(--corner); box-shadow: var(--sheet); overflow: hidden; }
 [data-scene="mountain"] .trail-map svg { width: calc(100% + 170px); margin-left: -170px; } /* moves the trail to the middle */
@@ -56,6 +59,8 @@
   [data-scene="mountain"] .hero .button-main { background: var(--black); color: var(--white); }
   [data-scene="mountain"] .hero .button-main:hover { background: var(--black-hover); }
   [data-scene="mountain"] .hero .button-main .icon:last-child { color: var(--gold); }
+  [data-scene="mountain"] .hero .row > .button-plain { background: var(--white); border-color: var(--black); color: var(--ink); }
+  [data-scene="mountain"] .hero .row > .button-plain:hover { background: var(--grey-2); }
   [data-scene="mountain"] .hero :focus-visible { outline-color: var(--black); }
   [data-scene="mountain"] .trail-map { position: relative; inset: auto; width: auto; height: 190px; border-bottom: 0; border-radius: var(--corner) var(--corner) 0 0; box-shadow: none; }
 }

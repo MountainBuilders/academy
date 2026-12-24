@@ -51,9 +51,16 @@ window.MB = window.MB || {};
           MB.tick(MB.progress.isDone(courseId, one.id)), el("span", null, one.title))))))));
     };
 
+    // A finished lesson, and the badge if it was the last lesson of its part
+    const finishedWords = () => {
+      const part = MB.progress.partOf(course, lesson);
+      return el("p", null, "This lesson is finished. Its questions come back in Quick Review in two days. ",
+        part.finished && el("a", { href: `#/badge/${courseId}/${part.number}` }, `You earned the badge "${part.title}"`));
+    };
+
     // The message after something is solved. It also updates the ticks on the page.
     const solved = (words) => el("div", { class: "solved", role: "status" }, icon("circle-check", 22), el("div", null, el("strong", null, words),
-      record().doneAt ? el("p", null, "This lesson is finished. It counts in My Progress.")
+      record().doneAt ? finishedWords()
         : el("p", null, record().exerciseDone ? "Next, answer the questions in step 5 to finish the lesson." : "Solve the exercise in step 4 to finish the lesson.")));
 
     // ---------- STEP 1 ----------
@@ -295,7 +302,9 @@ window.MB = window.MB || {};
               el("p", { class: "purpose" }, purpose[now - 1]),
               body),
             el("div", { class: "row row-spread" }, back || el("span"), forward),
-            MB.lessonFeedback({ course, lesson, step: `${now} ${MB.steps[now - 1]}` })),
+            MB.lessonNotes({ course, lesson }),
+            MB.lessonFeedback({ course, lesson, step: `${now} ${MB.steps[now - 1]}` }),
+            (now === 1 || now === 6) && MB.partnerSpace("lesson")), // never next to an exercise
           el("aside", { class: "panel panel-grey outline", "aria-label": "Lessons in this course" }, el("h2", null, course.title), outline,
             MB.courseExtras[courseId] && el("p", { class: "outline-more" }, el("a", { href: `#/final/${courseId}` }, "Final project"), el("a", { href: `#/course/${courseId}` }, "Results and AI in this field"))))
       ],

@@ -132,13 +132,17 @@ window.MB = window.MB || {};
 
     // ---------- finishing ----------
     // A project counts as complete only when the work and a note about it are there
-    const finish = el("div");
+    const finish = el("div", { class: "stack" });
     const drawFinish = () => {
       if (project.completedAt) {
         return MB.fill(finish, el("div", { class: "solved" }, icon("circle-check", 22), el("div", null,
           el("strong", null, `Completed on ${new Date(project.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`),
-          el("p", null, isFinal ? "Now review it, so it counts for your result." : "Show it to someone and tell them how you made it."))),
+          el("p", null, isFinal ? "Now review it, so it counts for your result." : "Now show it to someone. Other people see what you can't see anymore."))),
         isFinal && MB.button({ label: "Review the final project", after: "arrow-right", small: true, href: home[0] }),
+        MB.shareMore("Show it and ask for feedback", {
+          small: courseId === "challenge" ? "Weekly Quick Challenge" : `${category?.title || "My"} project`, title: project.name,
+          text: `I finished a project at Mountain Builders Academy: ${project.name}\n${project.link ? `Look at it here: ${project.link}\n` : ""}What I made and who it's for: \n\nMy question to you: what works well, and what's one thing I could improve?`
+        }),
         MB.button({ label: "Work on it again", kind: "plain", small: true, onclick: () => { MB.projects.reopen(projectId); MB.refresh(); } }));
       }
       const needs = [

@@ -33,7 +33,7 @@ window.MB = window.MB || {};
   MB.courseExtras = {
     // ==================== AI ====================
     "ai-basics": {
-      foundations: ["None. You need a browser, and an AI chat tool you're old enough to use. Modules 8 and 9 use a little Python, so the first lessons of [Python Foundations](#/course/python-foundations) help."],
+      foundations: ["None. You need a browser, and an AI chat tool you're old enough to use. Lessons 16 and 17 use a little Python, so the first lessons of [Python Foundations](#/course/python-foundations) help."],
       skills: ["Explaining how AI chat tools work", "Writing and testing prompts", "Building reusable prompt systems", "Checking AI answers against sources", "Reviewing AI-written code", "Planning automations with human approval"],
       ai: {
         used: "People use AI to draft, summarize, translate, search, write code and sort information. The skill employers look for isn't typing a prompt. It is knowing what to ask, how to check the answer and when not to use AI at all.",

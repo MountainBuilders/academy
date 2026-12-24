@@ -23,7 +23,9 @@ window.MB = window.MB || {};
     [0, () => isOnlyOne(course.id, MB.courses), "Another course has the same id."],
     [0, () => MB.findCategory(course.category), `There is no subject called "${course.category}". The list is in js/core/catalog.js.`],
     [0, () => isText(course.title) && isText(course.summary) && isText(course.level) && isText(course.objectives), "It needs a title, a summary, a level and objectives."],
-    [0, () => course.modules.every((module) => isText(module.title) && module.lessons.length > 0), "It needs modules, each with a title and lessons."]
+    [0, () => course.modules.every((module) => isText(module.title) && module.lessons.length > 0), "It needs modules, each with a title and lessons."],
+    [0, () => !course.parts || course.parts.flatMap((part) => part.modules).join() === course.modules.map((_, i) => i).join(), "parts has to name every module once and in order, counted from 0."],
+    [0, () => lessonsIn(course).length > 1, "It needs at least two lessons, because the first-week plan uses two."]
   ];
 
   const exerciseRules = {
@@ -100,6 +102,10 @@ window.MB = window.MB || {};
       if (one.permission !== true) problems.push(`showcase.js: "${one.title}" is hidden, because it doesn't say  permission: true .`);
       if (![one.title, one.maker, one.text].every(isText)) problems.push(`showcase.js: "${one.title || "a project without a title"}" needs a title, a maker and a text.`);
     });
+    const { on, sponsors, google } = MB.partners;
+    sponsors.forEach((one) => { if (!isText(one.name) || !/^https?:\/\/\S+\.\S+/.test(one.link || "")) problems.push(`partners.js: "${one.name || "a sponsor without a name"}" needs a name and a link that starts with https://`); });
+    if ((google.client || google.slot) && !(/^ca-pub-\d{10,20}$/.test(google.client) && /^\d{6,12}$/.test(google.slot))) problems.push('partners.js: the Google numbers look wrong. client starts with "ca-pub-" and slot has only digits.');
+    if (on && !sponsors.length && !google.client) problems.push("partners.js: ads are on, but there is no sponsor and no Google number.");
     return problems;
   };
 

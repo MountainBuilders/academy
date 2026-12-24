@@ -16,6 +16,8 @@
       "Edit a text in three rounds, from big to small"
     ],
     tool: { title: "Find an editing tool", text: "CapCut, Descript, Runway, Canva and others, with what they're good at and what they may read on your device.", href: "#/tools/directory", label: "Open the tools directory" },
+    // Three modules have only one lesson, so they are one part together. The numbers are places in "modules", counted from 0.
+    parts: [{ title: "Video", modules: [0] }, { title: "Pictures, sound and words", modules: [1, 2, 3] }],
     modules: [
       {
         title: "Video",

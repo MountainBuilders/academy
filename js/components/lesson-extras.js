@@ -1,4 +1,4 @@
-// lesson-extras.js = two small things around a lesson: your own video, and "Was this lesson helpful?"
+// lesson-extras.js = three small things around a lesson: your own video, a box for notes, and "Was this lesson helpful?"
 window.MB = window.MB || {};
 
 (() => {
@@ -32,6 +32,17 @@ window.MB = window.MB || {};
       }))
     }, inside, el("span", null, "Plays from YouTube"));
     return start;
+  };
+
+  // ---------- MY NOTES ----------
+  // Saved while the student types. All notes together are on the page #/notes (js/pages/search.js).
+  MB.lessonNotes = ({ course, lesson }) => {
+    const { notes = "" } = MB.progress.record(course.id, lesson.id);
+    const saved = el("span", { class: "hint", role: "status" });
+    const box = MB.input({ type: "textarea", rows: 4, max: 5000, value: notes, "aria-label": "My notes", placeholder: "What is the main idea, in your own words?",
+      oninput: () => { MB.progress.update(course.id, lesson.id, { notes: box.value }); saved.textContent = "Saved"; } });
+    return el("details", { class: "panel lesson-notes", open: Boolean(notes) }, el("summary", null, icon("pencil", 18), "My notes"),
+      box, el("div", { class: "row row-spread" }, el("a", { href: "#/notes" }, "All my notes"), saved));
   };
 
   // ---------- WAS THIS LESSON HELPFUL? ----------

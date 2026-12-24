@@ -117,6 +117,7 @@ window.MB = window.MB || {};
 
   const complete = (id) => {
     change(id, (project) => { project.completedAt = Date.now(); });
+    MB.habits.countThisWeek();
     MB.store.log("built", `Completed the project "${find(id).name}"`, `#/projects/${id}`);
     MB.toast("Project complete. Well built.");
   };

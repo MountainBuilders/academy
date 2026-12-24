@@ -13,6 +13,15 @@ window.MB = window.MB || {};
   // and hands { projectId: "abc" } to the page.
   const routes = [
     ["", "dashboard"],
+    ["start", "start"],
+    ["search", "search"],
+    ["search/:words", "search"],
+    ["about", "about"],
+    ["plan", "plan"],
+    ["review", "review"],
+    ["notes", "notes"],
+    ["badge/:courseId/:number", "badge"],
+    ["find-my-start/:courseId", "findStart"],
     ["courses", "courses"],
     ["courses/:categoryId", "category"],
     ["course/:courseId", "course"],
@@ -43,11 +52,12 @@ window.MB = window.MB || {};
     ["progress", "progress"],
     ["profile", "profile"],
     ["settings", "settings"],
+    ["privacy", "privacy"],
     ["check", "check"] // only for people who write courses, so it isn't in the menu
   ];
 
   // Which menu button is lit for each page
-  const menuFor = { category: "courses", course: "courses", lesson: "courses", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
+  const menuFor = { start: "courses", findStart: "courses", plan: "dashboard", review: "dashboard", badge: "progress", notes: "progress", category: "courses", course: "courses", lesson: "courses", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
 
   const readAddress = () => {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map((part) => {

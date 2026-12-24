@@ -1,0 +1,57 @@
+// about.js = "How this site works": honest answers for students, parents and teachers.
+// Keep it true. When something changes, such as who checked the lessons, change it here too.
+window.MB = window.MB || {};
+
+(() => {
+  const { el, icon } = MB;
+  const part = (title, ...inside) => el("section", { class: "panel stack" }, el("h2", null, title), inside);
+
+  // What each of the six steps is for: [icon, name, words]
+  const steps = [
+    ["book-open", "Explain", "The idea in plain words."], ["play", "Demonstrate", "See it working."], ["users", "Practice together", "Follow along, one task at a time."],
+    ["target", "Your turn", "Solve an exercise yourself."], ["list-checks", "Evaluate", "Three questions show what you understood."], ["hammer", "Build", "Use it in a project of your own."]
+  ];
+
+  MB.pages.about = () => {
+    const lessons = MB.courses.reduce((sum, course) => sum + MB.lessonsOf(course).length, 0);
+    const { email } = MB.config;
+    return {
+      title: "How this site works",
+      content: [
+        MB.pageHeader({ title: "How this site works", text: `${MB.courses.length} courses and ${lessons} lessons for beginners. No price, no account, nothing to install.`,
+          actions: MB.button({ label: "Help me choose a course", icon: "compass", href: "#/start" }) }),
+        el("section", { class: "panel" }, el("h2", null, "Every lesson has six steps"),
+          el("ol", { class: "about-steps" }, steps.map(([picture, title, words]) => el("li", null, icon(picture, 24), el("strong", null, title), el("span", null, words))))),
+        el("div", { class: "columns columns-even" },
+          el("div", { class: "stack-wide" },
+            part("How to get the most out of it",
+              el("ul", { class: "why-list" },
+                el("li", null, el("strong", null, "Come back often. "), "Three short visits a week teach you more than one long one."),
+                el("li", null, el("strong", null, "Try before you look. "), "Being wrong first and then seeing the answer helps you remember."),
+                el("li", null, el("strong", null, "Do the "), el("a", { href: "#/review" }, "Quick Review"), ". It brings questions back just before you forget them."),
+                el("li", null, el("strong", null, "Finish the projects. "), "Reading feels like learning, but building shows what you can do."),
+                el("li", null, el("strong", null, "Show your work. "), "Another person sees what you can't."))),
+            part("What a certificate means",
+              el("p", null, `You get one when you finish all lessons of a course, one project for each module and the final project, with ${MB.grading.pass} points or more.`),
+              el("p", null, "It shows that you did the work. It isn't an official qualification, and no school or company stands behind it. Your projects say more about your skills, so show both.")),
+            part("What this site can't do",
+              el("ul", { class: "why-list" },
+                el("li", null, "It takes you from zero to a solid beginner. After that, you need bigger projects, other courses and people who are better than you."),
+                el("li", null, "No teacher reads your work. The site checks code, numbers and questions. You check your texts and projects yourself with a list."),
+                el("li", null, "Your progress stays in one browser on one device. Download a backup in ", el("a", { href: "#/settings" }, "Settings"), " to keep it safe or move it.")))),
+          el("div", { class: "stack-wide" },
+            part("Who made the lessons",
+              el("p", null, "An AI (Claude, from Anthropic) wrote the lessons for Mountain Builders. Every program in them was run, and every coding exercise has a solution that passes its checks."),
+              el("p", null, "No outside expert has reviewed them yet. If something seems wrong, it might be, so please tell us."),
+              MB.mailButtons({ subject: "I found a mistake", small: true, text: "Hi Mountain Builders,\n\nI found something that seems wrong.\n\nWhich lesson and step: \nWhat it says: \nWhat I think is right: " })),
+            part("For parents and teachers",
+              el("ul", { class: "why-list" },
+                el("li", null, "There are no accounts, and students can't contact each other on this site."),
+                el("li", null, "Names, progress and projects stay in the student's browser. ", el("a", { href: "#/privacy" }, "More about privacy")),
+                el("li", null, "Some pages link to other places, such as Discord, YouTube, Instagram and AI tools. They have their own rules and age limits, often 13 or older."),
+                el("li", null, "Mountain Builders is a Christian community. You'll find its mission on the dashboard. The lessons are about skills and are for everyone."))),
+            part("Questions", el("p", null, `Write to ${email}.`))))
+      ]
+    };
+  };
+})();

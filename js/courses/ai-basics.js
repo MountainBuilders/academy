@@ -24,6 +24,15 @@
     ],
     // A page that belongs to this course. The course page shows a button for it.
     tool: { title: "AI Prompt Toolkit", text: "Ready-made prompts you can customize, test and save. It stays open to you after the course.", href: "#/toolkit", label: "Open the toolkit" },
+    // 18 lessons are a lot, so the course page shows them in six parts. The numbers are places in "modules", counted from 0.
+    parts: [
+      { title: "Understanding AI", modules: [0] },
+      { title: "Communicating with AI", modules: [1] },
+      { title: "Advanced prompts", modules: [2] },
+      { title: "Ideas and research", modules: [3, 4] },
+      { title: "Everyday work and problems", modules: [5, 6] },
+      { title: "Build with AI", modules: [7, 8, 9] }
+    ],
     modules: [
       {
         title: "Understanding AI",

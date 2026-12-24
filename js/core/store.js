@@ -23,6 +23,11 @@ window.MB = window.MB || {};
     interests: [],    // the fields chosen in the skill profile
     activity: [],     // the "Recent activity" list
     lastProject: "",  // the project the workspace opens first
+    recall: {},       // Quick Review: when each question comes back, see js/services/habits.js
+    lastReview: null, // when the last Quick Review was finished
+    weeks: [],        // the Mondays of all weeks in which something was finished, for the weekly streak
+    plan: null,       // the first-week plan: { courseId, at }
+    lastBackup: null, // when a backup was downloaded
     settings: { editorTheme: "light", editorSize: 15, movement: "" }, // movement: "on", "off", or "" to follow the device
     background: null  // null means the normal background from config.js
   });
@@ -110,6 +115,12 @@ window.MB = window.MB || {};
     data.activity = list(saved.activity).filter(isObject)
       .map((entry) => ({ kind: text(entry.kind), text: text(entry.text), link: text(entry.link), at: time(entry.at) || Date.now() }));
     data.lastProject = text(saved.lastProject);
+    data.recall = Object.fromEntries(Object.entries(isObject(saved.recall) ? saved.recall : {}).filter(([, one]) => isObject(one) && time(one.due))
+      .map(([id, one]) => [id, { level: Math.min(4, Math.max(0, Math.round(Number(one.level)) || 0)), due: one.due, at: time(one.at) || 0 }]));
+    data.lastReview = time(saved.lastReview);
+    data.weeks = [...new Set(list(saved.weeks).filter((week) => /^\d{4}-\d\d-\d\d$/.test(week)))];
+    data.plan = isObject(saved.plan) && text(saved.plan.courseId) ? { courseId: saved.plan.courseId, at: time(saved.plan.at) || Date.now() } : null;
+    data.lastBackup = time(saved.lastBackup);
     const settings = isObject(saved.settings) ? saved.settings : {};
     data.settings.editorTheme = settings.editorTheme === "dark" ? "dark" : "light";
     data.settings.editorSize = Math.min(24, Math.max(12, Number(settings.editorSize) || 15));

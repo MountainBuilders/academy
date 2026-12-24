@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 8 courses with 49 lessons, each course with a final project and a certificate. There is also a coding workspace for Python, JavaScript and web pages, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team.
+It has 8 courses with 49 lessons, each course with a final project and a certificate. There is also a coding workspace for Python, JavaScript and web pages, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -19,6 +19,11 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Courses, coding workspace, AI Prompt Toolkit, AI Tools, projects, progress, background editor, backups | Finished |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
+| Quick Review | Finished. Questions from finished lessons come back after 2, 7, 21, 60 and 120 days. |
+| Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 21 in total. |
+| "I already know some of this" | Finished. A short test finds the lesson to start with. It never marks lessons as done. |
+| Sharing | Finished. Students copy a message for Discord and save a picture. The site itself posts nothing. |
+| Search and notes | Finished. |
 | "Was this lesson helpful?" | Ready. The answer is saved in the student's browser. A button starts an email to you with the answer in it, and it reaches you when the student presses send. |
 | Showcase | Ready, but empty until you add real projects in `js/content/showcase.js`. |
 | Join the Team | Finished. It lists the benefits, including No Homework, Yes Work. Students join by email and can attach their certificates. Change the benefits at `MB.joinBenefits` in `js/pages/community.js`. |
@@ -47,6 +52,14 @@ Every file starts with a comment that says what it does. Save your change, then 
 | AI tools, recommendations and the date they were checked | `js/content/ai-tools.js` |
 | Final projects, "AI applications in this field", team projects, the weights of the result and the pass mark | `js/content/course-extras.js` |
 | The picture people see when somebody shares the link | Replace `images/share.jpg` (1200 x 630). The words are at the top of `index.html`. |
+| The "Start here" quiz | `js/pages/start.js` |
+| "How this site works", with who made the lessons and what a certificate means | `js/pages/about.js` |
+| How long Quick Review waits, and the rules of the streak and the first week | `js/services/habits.js` |
+| The words and the picture students share | `js/components/share.js` |
+| Words that search should understand, such as "stage fright" | `sameAs` in `js/pages/search.js` |
+| The address of the site in shared messages | `site` in `js/config.js` |
+| Ads and sponsors | `js/content/partners.js` (see "Ads" below) |
+| What the privacy page says | `js/pages/privacy.js` |
 | The founder's photo | Replace `images/founder.jpg`. Phone photos can contain the place where they were taken, so save a smaller copy without that first. |
 | The founder's words | the top of `js/pages/dashboard.js` |
 | How a certificate looks | `js/services/certificate-file.js` |
@@ -164,6 +177,8 @@ The other folders:
 
 `index.html#/check` also finds typing mistakes in your challenges, videos and showcase projects.
 
+Every module is one part of the course and gives a badge. If your modules have only one lesson each, join them with `parts`, as in `js/courses/ai-basics.js`. A course needs at least two lessons.
+
 A course that should have a final project, a result and a certificate also needs an entry with its id in `js/content/course-extras.js`. Without one, it works as a course without a certificate.
 
 ### Demos
@@ -253,6 +268,23 @@ Good to know:
 ### If the mountain doesn't move
 
 Some phones and computers ask websites for less movement. On Windows, the setting is Settings > Accessibility > Visual effects > Animation effects. The site follows it, because moving backgrounds make some people dizzy. The dashboard then shows a button, **Let it move**. The choice can be changed in the site's Settings.
+
+## Ads
+
+The site has places for ads, but they are switched off. Open the site with `?spaces` at the end of the address to see where they are. Everything is set in `js/content/partners.js`.
+
+**Your own sponsors** work right away: add a sponsor, change `on` to `true`, and upload the file. They use no cookies and no tracking.
+
+**Google AdSense** needs more:
+
+1. You have to be 18 or older. If you aren't, a parent or guardian can sign up with their own Google account, and the money goes to them.
+2. Google checks the site and may say no, especially while it has few visitors. A domain of your own is the safer choice, because GitHub Pages isn't meant for running a business.
+3. In AdSense, set the site's age treatment for children or teens if they are your visitors. That can be a legal duty, so let an adult decide it with you.
+4. In AdSense, open "Privacy & messaging" and switch on the consent messages. Visitors in some countries must be asked first.
+5. AdSense gives you a line for a file called `ads.txt`. It has to be at the start of your address (`your-domain.com/ads.txt`), not inside `/academy/`.
+6. Put both numbers in `js/content/partners.js`, change `on` to `true`, and upload the file. The privacy page then changes its words by itself.
+
+Never click your own ads and never ask others to. Google closes accounts for that.
 
 ## Made by others
 

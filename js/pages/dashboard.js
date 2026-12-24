@@ -7,7 +7,7 @@ window.MB = window.MB || {};
 
   // Smaller links below the six big buttons
   const more = [
-    ["#/toolkit", "layers", "Prompt Toolkit"], ["#/tools", "compass", "AI Tools"], ["#/teams", "users", "Team projects"], ["#/profile", "award", "Skill profile and certificates"]
+    ["#/toolkit", "layers", "Prompt Toolkit"], ["#/tools", "compass", "AI Tools"], ["#/teams", "users", "Team projects"], ["#/profile", "award", "Skill profile and certificates"], ["#/about", "info", "How this site works"]
   ];
 
   // An open place where nothing covers the mountain
@@ -84,7 +84,9 @@ window.MB = window.MB || {};
         el("div", { class: "row" },
           next ? MB.button({ label: next.opened ? "Continue lesson" : "Start next lesson", after: "arrow-right", href: `#/lesson/${next.course.id}/${next.lesson.id}/${next.step}` })
             : MB.button({ label: "Choose a course", after: "arrow-right", href: "#/courses" }),
-          el("p", { class: "hero-count" }, `${now.lessonsDone} of ${now.lessons} lessons finished`)),
+          // Somebody new gets help with choosing. Everybody else sees how far they are.
+          isNew ? MB.button({ label: "Help me choose", icon: "compass", kind: "plain", href: "#/start" })
+            : el("p", { class: "hero-count" }, `${now.lessonsDone} of ${now.lessons} lessons finished`)),
         movementOffer()));
 
     // The six big buttons. "facts" is the small line that shows where the student stands.
@@ -113,6 +115,8 @@ window.MB = window.MB || {};
       title: "Dashboard",
       content: [
         hero,
+        !isNew && MB.todayPanel(), // first-week plan, Quick Review and streak, see js/pages/plan.js
+        MB.backupReminder(),
         el("nav", { class: "tiles", "aria-label": "Places to go" }, tiles.map((tile) =>
           el("a", { class: `tile${tile.main ? " tile-main" : ""}`, href: tile.href },
             el("span", { class: "tile-top" }, icon(tile.icon, 30), icon("arrow-right", 20)),
@@ -123,6 +127,7 @@ window.MB = window.MB || {};
         lookout(),
         el("div", { class: "columns columns-even" }, MB.challengeCard(), joinCard()),
         why(),
+        MB.partnerSpace("dashboard"),
         lookout(),
         founder(),
         el("div", { class: "base-camp" }, MB.button({ label: "Climb back up", icon: "mountain", kind: "plain", onclick: () => window.scrollTo({ top: 0 }) }))

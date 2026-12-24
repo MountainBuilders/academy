@@ -24,8 +24,14 @@ window.MB = window.MB || {};
     if (doneAt || !exerciseDone || !quizDone) return;
     const { course, lesson } = MB.findLesson(courseId, lessonId);
     update(courseId, lessonId, { doneAt: Date.now() });
+    MB.habits.countThisWeek();
     MB.store.log("lesson", `Finished the lesson "${lesson.title}"`, `#/lesson/${courseId}/${lessonId}`);
     MB.toast(`Lesson finished: ${lesson.title}`);
+    const part = partOf(course, lesson);
+    if (part.finished) {
+      MB.store.log("badge", `Earned the badge "${part.title}"`, `#/badge/${courseId}/${part.number}`);
+      MB.toast(`New badge: ${part.title}`);
+    }
     if (courseStats(course).finished) {
       MB.store.log("course", `Finished the course "${course.title}"`, `#/course/${courseId}`);
       MB.toast(`Course finished: ${course.title}`);
@@ -54,6 +60,18 @@ window.MB = window.MB || {};
       finished: done === lessons.length
     };
   };
+
+  // ---------- PARTS AND BADGES ----------
+  // A long course is easier in pieces. Every part has two to four lessons and gives a badge when all of them are finished.
+  // Normally each module is a part. A course can join small modules with "parts" (see js/courses/ai-basics.js).
+  const partsOf = (course) => (course.parts || course.modules.map((module, i) => ({ title: module.title, modules: [i] }))).map((part, i, all) => {
+    const modules = part.modules.map((place) => course.modules[place]);
+    const lessons = modules.flatMap((module) => module.lessons);
+    const done = lessons.filter((lesson) => isDone(course.id, lesson.id)).length;
+    return { course, title: part.title, number: i + 1, of: all.length, modules, lessons, done, total: lessons.length, finished: done === lessons.length };
+  });
+  const partOf = (course, lesson) => partsOf(course).find((part) => part.lessons.includes(lesson));
+  const badges = () => MB.courses.flatMap(partsOf);
 
   // Where "Continue" should lead: the course used last, at the lesson that was open.
   // If that lesson is finished, it is the next unfinished one. Gives back null for new students.
@@ -97,5 +115,5 @@ window.MB = window.MB || {};
     ].map((one) => ({ ...one, count: Math.min(one.count, one.goal), reached: one.count >= one.goal }));
   };
 
-  MB.progress = { record, update, isDone, checkFinished, start, courseStats, resume, totals, milestones };
+  MB.progress = { record, update, isDone, checkFinished, start, courseStats, partsOf, partOf, badges, resume, totals, milestones };
 })();
