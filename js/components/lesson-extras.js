@@ -1,8 +1,26 @@
-// lesson-extras.js = three small things around a lesson: your own video, a box for notes, and "Was this lesson helpful?"
+// lesson-extras.js = small things around a lesson: the video player, your own video, a box for notes, and "Was this lesson helpful?"
 window.MB = window.MB || {};
 
 (() => {
   const { el, icon } = MB;
+
+  // ---------- THE YOUTUBE PLAYER ----------
+  // Your own videos and the CS50 videos (js/components/cs50.js) use the same one. It has to stay YouTube's own
+  // player, and nothing may lie on top of it: those are YouTube's rules.
+  // start and end = only this part, in seconds. tall = a Short, which is higher than wide.
+  MB.youtubePlayer = ({ code, title, tall, start, end }) => {
+    const wishes = new URLSearchParams({ autoplay: 1, rel: 0 }); // rel=0: afterwards, YouTube suggests only videos of the same channel
+    if (start) wishes.set("start", start);
+    if (end) wishes.set("end", end);
+    return el("iframe", {
+      class: `lesson-video${tall ? " video-tall" : ""}`, src: `https://www.youtube-nocookie.com/embed/${code}?${wishes}`, title,
+      allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", referrerpolicy: "strict-origin-when-cross-origin"
+    });
+  };
+
+  // Only one video plays at a time. Whoever starts one hands over a function that closes it again.
+  let closeLast = null;
+  MB.onlyVideo = (close) => { closeLast?.(); closeLast = close; };
 
   // ---------- YOUR VIDEO ----------
   // The links are in js/content/lesson-videos.js. YouTube is only contacted after a student presses play.
@@ -26,10 +44,11 @@ window.MB = window.MB || {};
     }
     const start = el("button", {
       type: "button", class: `lesson-video video-start${tall ? " video-tall" : ""}`,
-      onclick: () => start.replaceWith(el("iframe", {
-        class: `lesson-video${tall ? " video-tall" : ""}`, src: `https://www.youtube-nocookie.com/embed/${code}?autoplay=1&rel=0`, title,
-        allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", referrerpolicy: "strict-origin-when-cross-origin"
-      }))
+      onclick: () => {
+        const player = MB.youtubePlayer({ code, title, tall });
+        MB.onlyVideo(() => player.replaceWith(start));
+        start.replaceWith(player);
+      }
     }, inside, el("span", null, "Plays from YouTube"));
     return start;
   };

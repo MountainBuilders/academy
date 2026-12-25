@@ -22,6 +22,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
+| Videos from CS50 | Finished. 209 videos from Harvard's free computer science courses, in 23 lessons, next to our courses, and all together at `index.html#/cs50`. They play from YouTube, so YouTube has to stay reachable. Read the rules at the top of `js/content/cs50-videos.js`. |
 | Quick Review | Finished. Questions from finished lessons come back after 2, 7, 21, 60 and 120 days. |
 | Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 36 in total. |
 | "I already know some of this" | Finished. A short test finds the lesson to start with. It never marks lessons as done. |
@@ -50,6 +51,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 | Tax rates, retirement limits and other money numbers that change every year | `js/content/money-facts.js`. Its first lines say where to look them up. |
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
+| CS50 videos, and which lesson shows which one | `js/content/cs50-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |
 | Mission, values, Bible verse, your email address, your social media, and links to use instead of email | `js/config.js` |
 | Prompts and tips in the AI Prompt Toolkit | `js/content/prompt-library.js` |
@@ -319,6 +321,8 @@ The site has places for ads, but they are switched off. Open the site with `?spa
 
 **Your own sponsors** work right away: add a sponsor, change `on` to `true`, and upload the file. They use no cookies and no tracking.
 
+Pages with CS50 videos never show ads. CS50 shares its videos only for things that don't earn money, so ask CS50 before this site earns anything, or take the videos out.
+
 **Google AdSense** needs more:
 
 1. You have to be 18 or older. If you aren't, a parent or guardian can sign up with their own Google account, and the money goes to them.
@@ -333,3 +337,5 @@ Never click your own ads and never ask others to. Google closes accounts for tha
 ## Made by others
 
 CodeMirror 5.65 (code editor), Lucide (icons) and Archivo and Great Vibes (fonts) are in this folder with their licenses in `vendor/`. Python for browsers is called Pyodide and comes from cdn.jsdelivr.net.
+
+The CS50 videos belong to CS50 at Harvard University and its teachers. They are under the license [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and play from YouTube. Mountain Builders isn't connected with Harvard or CS50.

@@ -307,6 +307,7 @@ window.MB = window.MB || {};
 
     // ---------- PUTTING THE PAGE TOGETHER ----------
     const body = [explain, demonstrate, practice, yourTurn, evaluate, build][now - 1]();
+    const fromCs50 = now === 1 && MB.cs50Lesson(courseId, lessonId); // videos from CS50, if there are some for this lesson
     drawProgress();
 
     const back = now > 1 && MB.button({ label: MB.steps[now - 2], icon: "arrow-left", kind: "plain", href: link(now - 1) });
@@ -331,10 +332,11 @@ window.MB = window.MB || {};
               el("h2", { "data-focus": true }, `${now}. ${MB.steps[now - 1]}`),
               el("p", { class: "purpose" }, purpose[now - 1]),
               body),
+            fromCs50,
             el("div", { class: "row row-spread" }, back || el("span"), forward),
             MB.lessonNotes({ course, lesson }),
             MB.lessonFeedback({ course, lesson, step: `${now} ${MB.steps[now - 1]}` }),
-            (now === 1 || now === 6) && MB.partnerSpace("lesson")), // never next to an exercise
+            (now === 1 || now === 6) && !fromCs50 && MB.partnerSpace("lesson")), // never next to an exercise or a CS50 video
           el("aside", { class: "panel panel-grey outline", "aria-label": "Lessons in this course" }, el("h2", null, course.title), outline,
             MB.courseExtras[courseId] && el("p", { class: "outline-more" }, el("a", { href: `#/final/${courseId}` }, "Final project"), el("a", { href: `#/course/${courseId}` }, "Results and AI in this field"))))
       ],

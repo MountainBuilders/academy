@@ -611,6 +611,20 @@
 .video-start > span:last-child { font-size: .875rem; color: #c9d5dd; }
 .video-play { display: grid; place-items: center; width: 64px; height: 64px; padding-left: 4px; background: var(--white); border-radius: 50%; color: var(--black); }
 .video-tall { width: min(100%, 320px); aspect-ratio: 9 / 16; }
+
+/* A row with a play button, and the player that opens below it (js/components/cs50.js) */
+.video-list > li + li { border-top: 1px solid var(--line); }
+.video-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: calc(100% + 20px); margin: 0 -10px; padding: 11px 10px; border: 0; border-radius: var(--corner); background: none; text-align: left; text-decoration: none; cursor: pointer; transition: background var(--quick); }
+.video-row:hover { background: var(--grey-2); }
+.video-sign { display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--black); border-radius: 50%; color: var(--black); transition: background var(--quick), color var(--quick); }
+.video-sign .icon { fill: currentColor; }
+.video-row:hover .video-sign, .video-row[aria-expanded="true"] .video-sign { background: var(--black); color: var(--white); }
+.video-time { font-size: .9375rem; color: var(--ink-soft); white-space: nowrap; }
+.video-box { display: grid; gap: 8px; justify-items: start; padding: 4px 0 18px; font-size: .9375rem; scroll-margin-block: 16px; }
+.video-box .lesson-video { max-width: 860px; min-height: 200px; } /* YouTube asks for at least 200 x 200 */
+.video-wanted { scroll-margin-top: calc(var(--top) + 90px); box-shadow: inset 4px 0 0 var(--gold-deep); padding: 0 12px 0 24px; }
+.video-list + .level, .video-list + .video-list { margin-top: 16px; }
+
 .feedback-bar { display: grid; gap: 16px; padding: 16px clamp(18px, 2.4vw, 28px); }
 .feedback-bar h2 { margin: 0; font-size: 1.0625rem; }
 .feedback-bar > .stack:empty { display: none; }

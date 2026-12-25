@@ -31,7 +31,9 @@ window.MB = window.MB || {};
             el("li", null, el("strong", null, "GitHub"), " stores and delivers this site. ", out("https://docs.github.com/privacy", "GitHub's privacy statement")),
             MB.account.on && el("li", null, el("strong", null, "Google Firebase"), " runs the accounts and stores the online copies. Your browser contacts it only when you open the Account page or are signed in. ", out("https://firebase.google.com/support/privacy", "Privacy at Firebase")),
             el("li", null, el("strong", null, "jsDelivr"), " delivers Python, the first time you run Python code. ", out("https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net", "jsDelivr's privacy policy")),
-            el("li", null, el("strong", null, "YouTube"), " is contacted only when you play a video. ", out("https://policies.google.com/privacy", "Google's privacy policy"))),
+            // YouTube's rules ask for these words and for both links
+            el("li", null, el("strong", null, "YouTube"), " is contacted only when you play a video. The player belongs to YouTube (YouTube API Services). We use its version with more privacy. YouTube says that what you watch in it isn't used to choose videos or ads for you elsewhere. When you play a video, ",
+              out("https://www.youtube.com/t/terms", "YouTube's Terms of Service"), " and ", out("https://policies.google.com/privacy", "Google's privacy policy"), " apply.")),
           el("p", null, "Links to Discord, YouTube, Instagram and other sites take you to places with their own rules.")),
         part("Ads",
           MB.usesGoogleAds() ? [

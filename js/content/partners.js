@@ -24,6 +24,8 @@ MB.partners = {
 
   // ---------- WHERE ----------
   // true = an ad may be here. Exercises, the code workspace, the chat and certificates never have ads.
+  // Pages with CS50 videos never have ads either. The videos are free only as long as nobody earns money
+  // with them, so read the top of js/content/cs50-videos.js before you switch ads on.
   places: {
     dashboard: true, // below "Why we build"
     courses: true,   // at the end of the course lists

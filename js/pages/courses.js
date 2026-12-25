@@ -45,6 +45,12 @@ window.MB = window.MB || {};
           el("span", { class: "subject-count" }, done ? `${done} of ${total} lessons finished` : `${MB.plural(courses.length, "course")}, ${MB.plural(total, "lesson")}`),
           icon("chevron-right", 20)));
       })),
+      // Videos from Harvard's computer science course, see js/pages/cs50.js
+      el("ul", { class: "panel subject-list" }, el("li", null, el("a", { href: "#/cs50" },
+        el("span", { class: "subject-icon" }, icon("clapperboard", 26)),
+        el("span", { class: "subject-words" }, el("strong", null, "CS50 videos"), el("span", null, "Free lectures from Harvard University's computer science course, for when you want to go deeper.")),
+        el("span", { class: "subject-count" }, MB.plural(MB.cs50.videos.length, "video")),
+        icon("chevron-right", 20)))),
       MB.partnerSpace("courses")
     ]
   });
@@ -72,6 +78,7 @@ window.MB = window.MB || {};
               el("h3", null, course.levels ? "Levels" : "Modules"),
               el("ol", null, course.modules.map((module) => el("li", null, el("strong", null, module.title), el("span", null, course.levels ? MB.plural(module.lessons.length, "lesson") : module.lessons.map((lesson) => lesson.title).join(", ")))))));
         }) : MB.emptyState({ icon: "book-open", title: "No courses here yet", text: "This subject is waiting for its first course.", action: MB.button({ label: "See the other subjects", href: "#/courses" }) }),
+        MB.cs50ForSubject(categoryId),
         MB.partnerSpace("courses")
       ]
     };
@@ -201,7 +208,8 @@ window.MB = window.MB || {};
                 const project = MB.projects.forLesson(course.id, lesson.id);
                 return el("li", null, icon("hammer", 17), el("a", { href: project ? `#/projects/${project.id}` : `#/lesson/${course.id}/${lesson.id}/6` }, lesson.project.title),
                   project && el("span", { class: "badge" }, project.completedAt ? "Completed" : "In progress"));
-              })))))
+              }))),
+            MB.cs50ForCourse(courseId)))
       ]
     };
   };
