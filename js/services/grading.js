@@ -99,7 +99,7 @@ window.MB = window.MB || {};
   const levelOpen = (course, part) => {
     const lesson = part.lessons.find((one) => !MB.progress.isDone(course.id, one.id));
     const module = part.modules.find((one) => !moduleBuilt(course, one));
-    return [lesson && [`Finish all lessons of this level. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`], module && ["Complete the level project with its report", missingProject(course, module)]].filter(Boolean);
+    return [lesson && [`Finish all lessons of this level. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`], module && [course.category === "electronics" ? "Complete the level project with its report" : "Complete the level project", missingProject(course, module)]].filter(Boolean);
   };
   const cleanNumber = (typed) => typed.toUpperCase().replace(/[^A-Z0-9]/g, "");
 

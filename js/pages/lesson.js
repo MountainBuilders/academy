@@ -280,7 +280,7 @@ window.MB = window.MB || {};
       return [
         el("h3", { class: "build-title" }, icon("hammer", 22), isLevelProject ? `Level project: ${project.title}` : project.title),
         MB.markdown(project.brief),
-        isLevelProject && el("p", null, el("strong", null, "This one counts for your level certificate. "), "It needs a short engineering report, which you write on the project page."),
+        isLevelProject && el("p", null, el("strong", null, "This one counts for your level certificate. "), course.category === "electronics" ? "It needs a short engineering report, which you write on the project page." : "Finish every step, write what you learned, and mark it as complete on the project page."),
         project.parts && [el("h3", null, "Parts"), el("ul", { class: "parts-list" }, project.parts.map((text) => el("li", null, MB.inline(text))))],
         project.simulate && [el("h3", null, "No parts yet?"), MB.markdown(project.simulate)], // the same project in a simulator
         safetyBox(project.safety),

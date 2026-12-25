@@ -37,11 +37,12 @@ window.MB = window.MB || {};
       ]
     },
     people: {
-      icon: "users", words: "Something with people and ideas", more: "Speaking, starting a business",
+      icon: "users", words: "Something for my life and work", more: "Speaking, business, money",
       question: "What would help you most?",
       answers: [
         ["mic", "Speaking without freezing up", "At school, on camera, in a team", "speak-so-people-listen", "You want people to listen when you talk. You plan one short talk and practice it step by step.", "content-production"],
-        ["briefcase", "Turning an idea into a business", "Find out if people want it", "business-basics", "You have ideas and want to know if they can work. You learn to ask people and check the numbers first.", "speak-so-people-listen"]
+        ["briefcase", "Turning an idea into a business", "Find out if people want it", "business-basics", "You have ideas and want to know if they can work. You learn to ask people and check the numbers first.", "speak-so-people-listen"],
+        ["wallet", "Handling my own money well", "Budget, taxes, debt, investing", "financial-literacy", "You want to be in charge of your money. You start with one honest look at where it goes, and you finish with a complete plan.", "business-basics"]
       ]
     },
     unsure: {

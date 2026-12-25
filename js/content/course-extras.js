@@ -225,6 +225,30 @@ window.MB = window.MB || {};
       }
     },
 
+    // ==================== FINANCIAL LITERACY ====================
+    "financial-literacy": {
+      foundations: ["None. You need plus, minus, times, divided by and percent, and every calculation is explained step by step.", "You don't need an income or a bank account. If you have none yet, you work with the numbers of Maya, who comes back in every level.", "Taxes, accounts and laws are those of the United States. In other countries the thinking is the same, but the rules are different."],
+      skills: ["Building a budget that lasts", "Reading a paycheck and calculating income tax", "Building an emergency fund", "Using credit without interest and paying off debt", "Choosing insurance and recognizing scams", "Investing with low costs in the right accounts", "Calculating a car, a home and an education", "Closing the month with key numbers"],
+      ai: {
+        used: "Banks use AI to notice stolen cards within seconds. Advisers use it to sort payments, compare contracts and prepare plans. Scammers use it too, for copied voices and perfect emails.",
+        tools: ["Claude", "ChatGPT", "Gemini", "Perplexity"],
+        can: ["Explain a contract or a letter in simple words", "Sort a list of payments into groups", "Build a spreadsheet with you", "Collect questions for a bank, a dealer or an adviser"],
+        human: ["Deciding what matters to you", "Checking every rate, limit and rule at the official source", "Signing, and living with the result", "Keeping account numbers and passwords private"],
+        prompt: "I take home [AMOUNT] a month. My fixed costs are [LIST], my goals are [GOALS with dates]. Don't give me a finished plan. Ask me five questions a good financial coach would ask, then show me two different ways to split the money, with the calculation and the weak point of each.",
+        check: ["Recalculate every number yourself", "Look up tax rules at irs.gov and student loans at studentaid.gov", "Ask what year the information is from", "Never buy an investment only because an AI names it"],
+        faster: "Copy your payments without names and account numbers into a table, and let AI sort them into groups. Then correct what it got wrong.",
+        pros: "Good advisers let AI prepare the numbers, then check them, and talk with the person about what the numbers can't show."
+      },
+      final: {
+        title: "Your complete financial plan",
+        brief: "Put everything from the eight levels into one plan, the way a professional planner would hand it over. Make it for yourself, or for Maya if you don't want to use your own numbers. Rounded amounts are enough. Never write down account numbers, card numbers or passwords.",
+        needs: ["Net worth, cash flow and a zero-based budget with real numbers", "A tax estimate for the year and a plan for growing the income", "An emergency fund with a goal and a date", "A plan for debt and credit, or your rules for staying out of debt", "An insurance check that names the biggest gap", "A one-page investing policy with accounts, mix, costs and rules for bad days", "One big decision, fully calculated", "A stress test and a calendar for weekly, monthly and yearly checks"],
+        steps: ["Collect the results of your eight level projects", "Update every number to today, and write the date on the plan", "Write a first page: where you stand, your three most important goals, and your next three steps", "Add one page for each part: budget, income and taxes, savings, debt, protection, investing, big decision", "Check the order: match, expensive debt, emergency fund, long-term investing. Explain where you do it differently", "Add up everything the plan costs per month. It has to fit into the take-home pay", "Run the stress test: no income, a $2,000 bill, prices up 10%, six months of illness", "Let someone you trust read it and ask you three hard questions. Improve the weakest part", "Set up the first automatic transfer, and put all checks for the next twelve months in the calendar"],
+        hand: ["The first page with goals and next steps", "The pages for all parts, with the calculations", "The result of the stress test and what you changed because of it", "The calendar", "What the plan can't answer yet, and whom you'd ask"],
+        criteria: [["Complete", "All parts are there and use the same numbers."], ["Right", "The calculations are correct, and the monthly sum fits into the take-home pay."], ["Realistic", "The plan could start next Monday and survives a bad month."], ["Protected", "Emergency fund, insurance and scams are covered, and the biggest gap is named."], ["Reasons", "The order and the big decision are explained with numbers and with what matters to the person."]]
+      }
+    },
+
     // ==================== ELECTRONICS ====================
     "electronics": {
       foundations: ["None. You start with a battery and a lamp. You need plus, minus, times and divided by, and the course explains every formula.", "All circuits and programs run right here in the browser. For the real projects you need a few parts. [Lesson 5](#/lesson/electronics/parts-and-bench) has the list.", "Level 4 explains the code it uses. If you've never programmed, [Python Foundations](#/course/python-foundations) makes it easier."],
@@ -334,6 +358,7 @@ window.MB = window.MB || {};
     { id: "research", title: "Research", courses: ["ai-basics", "speak-so-people-listen"], gap: "scientific methods and statistics" },
     { id: "management", title: "Project management", courses: ["business-basics", "speak-so-people-listen"], gap: "planning methods for bigger teams" },
     { id: "business", title: "Business development", courses: ["business-basics", "ai-basics"], gap: "law, taxes and sales" },
+    { id: "finance", title: "Personal finance and bookkeeping", courses: ["financial-literacy", "business-basics"], gap: "accounting rules, and an exam such as AFC or CFP if you want to advise others" },
     { id: "testing", title: "Quality assurance and testing", courses: ["python-foundations", "first-web-page"], gap: "test tools and test plans" },
     { id: "electronics", title: "Electronics and robotics", courses: ["electronics", "python-foundations"], gap: "wall power, high-frequency circuits and certified products" }
   ];

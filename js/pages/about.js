@@ -42,6 +42,7 @@ window.MB = window.MB || {};
           el("div", { class: "stack-wide" },
             part("Who made the lessons",
               el("p", null, "An AI (Claude, from Anthropic) wrote the lessons for Mountain Builders. Every program in them was run, and every exercise with code or a circuit has a solution that passes its checks. The electronics circuits were tested in the site's simulator, not with real parts. So check your own circuit before you switch it on."),
+              el("p", null, "The course about money teaches general rules of the United States. It isn't personal financial, tax or legal advice, and rules change every year. Check important numbers at the official source before you decide."),
               el("p", null, "No outside expert has reviewed them yet. If something seems wrong, it might be, so please tell us."),
               MB.mailButtons({ subject: "I found a mistake", small: true, text: "Hi Mountain Builders,\n\nI found something that seems wrong.\n\nWhich lesson and step: \nWhat it says: \nWhat I think is right: " })),
             part("For parents and teachers",

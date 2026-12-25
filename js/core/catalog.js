@@ -14,6 +14,7 @@ window.MB = window.MB || {};
     { id: "graphic-design", title: "Graphic Design", icon: "pen-tool", text: "Lay out posters, slides and thumbnails that people can read fast." },
     { id: "public-communication", title: "Public Communication", icon: "mic", text: "Plan a talk, open it well and speak with a steady voice." },
     { id: "business", title: "Business", icon: "briefcase", text: "Find a problem worth solving and check that the numbers work." },
+    { id: "personal-finance", title: "Personal Finance", icon: "wallet", text: "Earn, save, borrow, protect and invest money, and plan it like a professional." },
     { id: "content-production", title: "Editing and Content", icon: "scissors", text: "Turn raw video, pictures, sound and text into finished pieces." }
   ];
 

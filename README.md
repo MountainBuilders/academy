@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 9 courses with 98 lessons, each course with a final project and a certificate. The biggest one is Electronics & Hardware Engineering: 7 levels with 49 lessons, from the first LED to an own device. There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
+It has 10 courses with 131 lessons, each course with a final project and a certificate. Two are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device) and Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -18,11 +18,12 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 |---|---|
 | Courses, coding workspace, AI Prompt Toolkit, AI Tools, projects, progress, background editor, backups | Finished |
 | Electronics & Hardware Engineering | Finished: 7 levels, each with a level project and its own certificate, and a final project. Circuits run in the site's own simulator, Arduino and Raspberry Pi Pico programs run on pretend boards. Everything was tested there, but not with real parts, and no engineer has reviewed the lessons yet. |
+| Financial Literacy | Finished: 8 levels, each with a level project and its own certificate, and a financial plan as the final project. It uses the rules of the United States and the numbers of 2027. All exercises were recalculated, but nobody who works in finance has reviewed the lessons yet. **Once a year**, in November or December, update `js/content/money-facts.js`. |
 | Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
 | Quick Review | Finished. Questions from finished lessons come back after 2, 7, 21, 60 and 120 days. |
-| Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 28 in total. |
+| Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 36 in total. |
 | "I already know some of this" | Finished. A short test finds the lesson to start with. It never marks lessons as done. |
 | Sharing | Finished. Students copy a message for Discord and save a picture. The site itself posts nothing. |
 | Search and notes | Finished. |
@@ -34,10 +35,10 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Results and certificates | Finished for learning, saved in the student's own browser. Somebody with technical knowledge could change them there, so they aren't proof for strangers yet. |
 | Checking certificate numbers | Works only in the browser that made the certificate. A public check and taking a certificate back need a server. |
 | Editing courses on the site, with a login for admins | Not built. It needs accounts and a server. Until then, change the files in `js/courses/`. |
-| Accounts | Not built. Each student's work stays in their own browser, so you can't see it. |
+| Accounts | Finished, and nobody needs one. Students can sign in with Google or an email address, and their work is then saved online with Firebase. `ACCOUNTS.md` explains the setup. |
 | Working together | The team projects have roles and steps, but every member uses their own browser. Students can download a project as a zip file and send it to each other. |
 
-An AI (Claude) wrote the lessons. All code and all circuits in them were run and pass their checks, but read a course yourself before you teach with it. For electronics, ask somebody with experience to look at it with you.
+An AI (Claude) wrote the lessons. All code and all circuits in them were run and pass their checks, but read a course yourself before you teach with it. For electronics and money, ask somebody with experience to look at it with you.
 
 ## Change it
 
@@ -45,7 +46,8 @@ Every file starts with a comment that says what it does. Save your change, then 
 
 | To change | Open |
 |---|---|
-| Lessons | `js/courses/`, one file for each course. The electronics course has one file for each level in `js/courses/electronics/`. |
+| Lessons | `js/courses/`, one file for each course. The electronics and the money course have one file for each level, in `js/courses/electronics/` and `js/courses/financial-literacy/`. |
+| Tax rates, retirement limits and other money numbers that change every year | `js/content/money-facts.js`. Its first lines say where to look them up. |
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |

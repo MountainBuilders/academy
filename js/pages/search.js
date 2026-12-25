@@ -13,7 +13,7 @@ window.MB = window.MB || {};
   const sameAs = [
     ["stage fright", "nervous"], ["scared", "nervous"], ["shy", "nervous"], ["anxiety", "nervous"], ["presentation", "talk"], ["coding", "program"], ["app", "program"], ["website", "web page"],
     ["photoshop", "layout"], ["poster", "design"], ["logo", "design"], ["cartoon", "animation"], ["drawing", "animation"], ["movie", "video"], ["film", "video"], ["youtube", "video"], ["subtitles", "captions"],
-    ["money", "price"], ["profit", "price"], ["startup", "business"], ["sell", "business"], ["homework", "tutor"], ["gpt", "chatgpt"], ["diploma", "certificate"], ["mistake", "error"],
+    ["profit", "price"], ["finance", "money"], ["salary", "paycheck"], ["wage", "paycheck"], ["mortgage", "home"], ["crypto", "speculation"], ["bitcoin", "speculation"], ["stocks", "investing"], ["shares", "investing"], ["startup", "business"], ["sell", "business"], ["homework", "tutor"], ["gpt", "chatgpt"], ["diploma", "certificate"], ["mistake", "error"],
     ["lamp", "led"], ["bulb", "led"], ["electrical", "electronics"], ["electrician", "electronics"], ["engineer", "engineering"], ["drone", "robot"], ["gadget", "device"], ["wiring", "breadboard"], ["wires", "breadboard"],
     ["microchip", "chip"], ["accumulator", "battery"], ["thermometer", "temperature"], ["schematic", "circuit diagram"], ["raspberry", "pico"], ["bluetooth", "wireless"], ["smart home", "iot"], ["repair", "debugging"]
   ];

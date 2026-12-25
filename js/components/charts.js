@@ -21,7 +21,7 @@ window.MB = window.MB || {};
     return list;
   };
   const short = (value) => Number(value.toPrecision(3)).toLocaleString("en-US", { maximumFractionDigits: 6, useGrouping: Math.abs(value) >= 10000 });
-  const withUnit = (value, unit) => `${short(value)}${unit ? ` ${unit}` : ""}`;
+  const withUnit = (value, unit) => (unit === "$" ? `${value < 0 ? "−" : ""}$${short(Math.abs(value))}` : `${short(value)}${unit ? ` ${unit}` : ""}`);
 
   // The value of a line at one place, between two of its points
   const valueAt = (points, x, steps) => {
@@ -59,7 +59,8 @@ window.MB = window.MB || {};
   MB.lineChart = ({ x, y, lines, marks = [], high = 270, table = true, title }) => {
     const [xMin, xMax, yMin, yMax] = [x.min || 0, x.max, y.min || 0, y.max];
     const wide = width();
-    const [left, right, top, bottom] = [54, wide - 16, 16, high - 44];
+    const longest = Math.max(...ticksFor(yMin, yMax).map((value) => short(value).length)); // long numbers such as 400,000 need more room on the left
+    const [left, right, top, bottom] = [Math.max(54, longest * 7 + 16), wide - 16, 16, high - 44];
     const toX = (value) => left + (value - xMin) / (xMax - xMin) * (right - left);
     const toY = (value) => bottom - (Math.min(yMax * 1.02, Math.max(yMin, value)) - yMin) / (yMax - yMin) * (bottom - top);
     const picture = draw("svg", { viewBox: `0 0 ${wide} ${high}`, class: "chart", role: "img", "aria-label": `${title || y.label} by ${x.label}. ${lines.map((one) => one.name).join(", ")}` },
