@@ -14,7 +14,7 @@ window.MB = window.MB || {};
     parts: [
       { id: "quiz", title: "Lesson assessments", weight: 20, how: "The questions in step 5. An answer that's right the first time counts fully, a corrected one counts 70%." },
       { id: "exercise", title: "Practical exercises", weight: 25, how: "The exercises in step 4 that you solved." },
-      { id: "project", title: "Module projects", weight: 25, how: "At least one completed project from every module." },
+      { id: "project", title: "Module projects", weight: 25, how: "At least one completed project from every module. In a course with levels, it's the level project." },
       { id: "final", title: "Final project", weight: 30, how: "The points from your review of the final project." }
     ]
   };
@@ -223,6 +223,54 @@ window.MB = window.MB || {};
         hand: ["The original and the result", "Your workflow, step by step, with the tools you used", "Five editing decisions with reasons", "What you improved after feedback"],
         criteria: [["Focus", "Everything left in serves the audience."], ["Flow", "Order and pace hold attention."], ["Craft", "Sound, picture and text are clean and consistent."], ["Honesty", "The meaning of the original wasn't twisted, and AI use is named."], ["Reasons", "Decisions are explained with the audience in mind."]]
       }
+    },
+
+    // ==================== ELECTRONICS ====================
+    "electronics": {
+      foundations: ["None. You start with a battery and a lamp. You need plus, minus, times and divided by, and the course explains every formula.", "All circuits and programs run right here in the browser. For the real projects you need a few parts. [Lesson 5](#/lesson/electronics/parts-and-bench) has the list.", "Level 4 explains the code it uses. If you've never programmed, [Python Foundations](#/course/python-foundations) makes it easier."],
+      skills: ["Reading and drawing circuit diagrams", "Calculating voltage, current, resistance and power", "Choosing parts with their datasheets", "Programming microcontrollers in C++ and MicroPython", "Reading sensors and driving motors", "Designing circuit boards", "Finding faults by measuring", "Testing and documenting a prototype"],
+      ai: {
+        used: "Engineers use AI to get a first overview of a part they don't know, to explain code, and to collect possible causes of a fault. The numbers still come from the datasheet, because AI tools sometimes invent pins and limits.",
+        tools: ["Claude", "ChatGPT", "Gemini", "GitHub Copilot"],
+        can: ["Explain an unfamiliar part before you read its datasheet", "List possible causes for a symptom", "Write a first version of the code for a sensor", "Find gaps in a test plan"],
+        human: ["Checking every pin, voltage and limit in the datasheet", "Deciding what's safe", "Measuring what the circuit really does", "Taking responsibility for the device"],
+        prompt: "I'm building [DEVICE] with [PARTS]. It should [EXPECTED], but it [SYMPTOM]. I measured [VALUES]. Don't give me one solution. List the five most likely causes, and for each one a measurement that would confirm it or rule it out.",
+        check: ["Compare every pin and every limit with the datasheet", "Calculate the current yourself", "Try the code on the pretend board first", "Never connect something only because an AI says it's safe"],
+        faster: "Paste the table from the datasheet into the chat instead of asking from memory. Then let it calculate step by step, and check the result with a calculator.",
+        pros: "In a company, a second engineer checks the circuit before the board is ordered, no matter who or what drew it."
+      },
+      final: {
+        title: "Your own electronic device",
+        brief: "Design and build an original electronic device that solves a real problem for a real person. Nobody gives you the circuit this time. You find the problem, choose the parts, design, build, test and repair it, and you explain your decisions.",
+        needs: [
+          "It's your own design, and not a kit or a copy of a project from this course. Ideas from others are fine if you say where they come from",
+          "At least one sensor or input, one decision and one output",
+          "A real prototype. A breadboard is enough",
+          "12 V at most, with a fuse or a current limit. No wall power inside, only finished power supplies",
+          "Lithium batteries only as finished modules with a protection circuit",
+          "If something could hurt a person when it fails, choose another idea"
+        ],
+        steps: [
+          "**Identify a problem.** Watch and ask somebody who has it. Write one page: who, when, how they manage today, and how you'll both notice that it's solved",
+          "**Propose a solution.** Write eight requirements with numbers, at least one about safety. Compare three ideas in a table with weights, one of them without electronics, and choose",
+          "**Research the parts.** Compare two or three for every important block. Note voltage, current, limits and interface from the datasheet, with the page",
+          "**Design the circuit.** Draw the block diagram and the circuit diagram. Calculate the current budget and every resistor. Let somebody ask you questions before you order",
+          "**Build the prototype** block by block. Each block passes its own test before the next one joins. Take a photo of every stage",
+          "**Program it**, if it needs a program. Draw the states on paper first, then test the code on the pretend board in the [Coding Workspace](#/coding). What does it do when a sensor fails or the power comes back?",
+          "**Test it.** At least ten tests, with the expected result written down first. Three of them are faults that you make on purpose. One is a run of 24 hours. Two people who don't know the device try it",
+          "**Find and repair the faults.** Keep a diary: symptom, suspicion, measurement, cause, repair. Repeat the tests after every repair",
+          "**Document it** so that a stranger could build it: requirements, diagrams, parts list with prices, program, photos, results, and what it can't do",
+          "**Present it** to at least two people, live or as a video. Show the device, explain three decisions and what you gave up for each, and answer questions"
+        ],
+        hand: ["Photos or a video of the working device", "Block diagram, circuit diagram and parts list", "The program, if there is one", "The test plan with expected and measured results", "The diary of faults", "The engineering report in your project"],
+        criteria: [
+          ["Functionality", "It does what the requirements say. Measurements show it, and somebody who didn't build it can use it."],
+          ["Safety", "Voltage, current and heat stay within the limits of every part. A short circuit, a swapped wire or a failed sensor leads to a safe state."],
+          ["Engineering reasoning", "Important decisions were compared and calculated. It's clear what was given up for what."],
+          ["Reliability", "It ran for 24 hours and survived the faults made on purpose. After each repair, the tests were repeated."],
+          ["Documentation", "A stranger could build it again, and the documents say honestly what it can't do."]
+        ]
+      }
     }
   };
 
@@ -286,6 +334,7 @@ window.MB = window.MB || {};
     { id: "research", title: "Research", courses: ["ai-basics", "speak-so-people-listen"], gap: "scientific methods and statistics" },
     { id: "management", title: "Project management", courses: ["business-basics", "speak-so-people-listen"], gap: "planning methods for bigger teams" },
     { id: "business", title: "Business development", courses: ["business-basics", "ai-basics"], gap: "law, taxes and sales" },
-    { id: "testing", title: "Quality assurance and testing", courses: ["python-foundations", "first-web-page"], gap: "test tools and test plans" }
+    { id: "testing", title: "Quality assurance and testing", courses: ["python-foundations", "first-web-page"], gap: "test tools and test plans" },
+    { id: "electronics", title: "Electronics and robotics", courses: ["electronics", "python-foundations"], gap: "wall power, high-frequency circuits and certified products" }
   ];
 })();

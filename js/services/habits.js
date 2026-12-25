@@ -141,7 +141,9 @@ window.MB = window.MB || {};
 
   // ==================== BACKUPS ====================
   // The work is only in this browser. After three finished things without a backup, the dashboard says so. Then once a month.
+  // Students who are signed in have a copy online, so they don't need the reminder.
   const needsBackup = () => {
+    if (MB.account.state === "in") return false;
     const { lastBackup } = MB.store.data;
     const { lessonsDone, projectsDone } = MB.progress.totals();
     return lessonsDone + projectsDone >= 3 && !(lastBackup && Date.now() - lastBackup < 30 * 86400000);

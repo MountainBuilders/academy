@@ -13,27 +13,32 @@ window.MB = window.MB || {};
   const sameAs = [
     ["stage fright", "nervous"], ["scared", "nervous"], ["shy", "nervous"], ["anxiety", "nervous"], ["presentation", "talk"], ["coding", "program"], ["app", "program"], ["website", "web page"],
     ["photoshop", "layout"], ["poster", "design"], ["logo", "design"], ["cartoon", "animation"], ["drawing", "animation"], ["movie", "video"], ["film", "video"], ["youtube", "video"], ["subtitles", "captions"],
-    ["money", "price"], ["profit", "price"], ["startup", "business"], ["sell", "business"], ["homework", "tutor"], ["gpt", "chatgpt"], ["diploma", "certificate"], ["mistake", "error"]
+    ["money", "price"], ["profit", "price"], ["startup", "business"], ["sell", "business"], ["homework", "tutor"], ["gpt", "chatgpt"], ["diploma", "certificate"], ["mistake", "error"],
+    ["lamp", "led"], ["bulb", "led"], ["electrical", "electronics"], ["electrician", "electronics"], ["engineer", "engineering"], ["drone", "robot"], ["gadget", "device"], ["wiring", "breadboard"], ["wires", "breadboard"],
+    ["microchip", "chip"], ["accumulator", "battery"], ["thermometer", "temperature"], ["schematic", "circuit diagram"], ["raspberry", "pico"], ["bluetooth", "wireless"], ["smart home", "iot"], ["repair", "debugging"]
   ];
 
   // Pages of the site: [title, address, words people might type]
   const places = [
     ["Quick Review", "#/review", "repeat remember memory questions practice forget"], ["Your first week", "#/plan", "plan goals days start schedule"],
-    ["Help me choose a course", "#/start", "quiz begin which where beginner"], ["Coding Workspace", "#/code", "python javascript html editor run program"],
+    ["Help me choose a course", "#/start", "quiz begin which where beginner"], ["Coding Workspace", "#/code", "python javascript html arduino c++ pico micropython sketch editor run program simulator"],
     ["AI Chat", "#/chat", "help ask question tutor"], ["AI Prompt Toolkit", "#/toolkit", "prompts"], ["AI Tools", "#/tools", "chatgpt claude gemini apps"],
     ["Weekly Quick Challenge", "#/challenge", "task week"], ["Showcase", "#/showcase", "show projects students"], ["Join the Team", "#/join", "discord member homework community"],
     ["Team projects", "#/teams", "group together friends"], ["My notes", "#/notes", "write notebook"], ["My Progress and badges", "#/progress", "streak weeks milestones badge"],
     ["Skill profile and certificates", "#/profile", "certificate diploma points"], ["Settings and backup", "#/settings", "name save restore move device erase movement"],
-    ["Background Editor", "#/background", "color photo wallpaper mountain"], ["How this site works", "#/about", "free cost who made about teacher certificate real"], ["Privacy", "#/privacy", "data cookies accounts ads"]
+    ["Background Editor", "#/background", "color photo wallpaper mountain"], ["How this site works", "#/about", "free cost who made about teacher certificate real"], ["Privacy", "#/privacy", "data cookies accounts ads"], ...(MB.account.on ? [["Account", "#/account", "sign in login log in password email google save online sync delete"]] : [])
   ];
 
   const kinds = { lesson: "book-open", course: "mountain", page: "compass", project: "hammer", note: "pencil", prompt: "layers", tool: "bot", challenge: "target" };
   const kindWords = { lesson: "Lesson", course: "Course", page: "Page", project: "My project", note: "My note", prompt: "Prompt", tool: "AI tool", challenge: "Challenge" };
 
+  // The text of a lesson without its drawings and charts. They are written in signs that nobody searches for.
+  const wordsOf = (lesson) => flat(lesson.explain).replace(/```[\s\S]*?```/g, " ");
+
   // The whole list. title counts most, then keys, then the long text.
   const everything = () => [
     ...MB.courses.map((course) => ({ kind: "course", title: course.title, about: course.summary, keys: `${MB.findCategory(course.category).title} ${flat(course.objectives)}`, href: `#/course/${course.id}` })),
-    ...MB.courses.flatMap((course) => MB.lessonsOf(course).map((lesson) => ({ kind: "lesson", title: lesson.title, about: `${lesson.goal} (${course.title})`, keys: `${flat(lesson.words)} ${course.title}`, body: `${flat(lesson.explain)} ${lesson.project.title}`, href: `#/lesson/${course.id}/${lesson.id}` }))),
+    ...MB.courses.flatMap((course) => MB.lessonsOf(course).map((lesson) => ({ kind: "lesson", title: lesson.title, about: `${lesson.goal} (${course.title})`, keys: `${flat(lesson.words)} ${course.title}`, body: `${wordsOf(lesson)} ${lesson.project.title}`, href: `#/lesson/${course.id}/${lesson.id}` }))),
     ...places.map(([title, href, keys]) => ({ kind: "page", title, about: "", keys, href })),
     ...MB.store.data.projects.map((project) => ({ kind: "project", title: project.name, about: project.completedAt ? "Completed" : "In progress", keys: "", body: `${project.description} ${project.learned}`, href: `#/projects/${project.id}` })),
     ...allNotes().map(({ course, lesson, notes }) => ({ kind: "note", title: lesson.title, about: notes.length > 110 ? `${notes.slice(0, 110)}...` : notes, keys: course.title, body: notes, href: `#/lesson/${course.id}/${lesson.id}` })),

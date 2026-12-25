@@ -77,7 +77,7 @@ window.MB = window.MB || {};
                 return el("li", null, el("div", null, el("a", { href: `#/course/${course.id}` }, course.title), el("span", null, passed ? `Passed with ${total} points` : `${total} of 100 points`)), MB.progressBar({ done: total, total: 100, label: `Points in ${course.title}` }));
               })) : el("p", { class: "hint" }, "Your points appear here once you start a course.")),
             el("section", { class: "panel" }, el("h2", null, "Certificates"),
-              certificates.length ? linkList(certificates.map((one) => [one.course, `${MB.certificateFile.longDate(one.at)}, ${one.id}`, `#/certificate/${one.id}`]))
+              certificates.length ? linkList(certificates.map((one) => [MB.certificates.titleOf(one), `${MB.certificateFile.longDate(one.at)}, ${one.id}`, `#/certificate/${one.id}`]))
                 : el("p", { class: "hint" }, `You earn one when all lessons, one project per module and the final project are done and you have ${MB.grading.pass} points or more.`),
               el("p", { class: "tool-links" }, el("a", { href: "#/verify" }, "Check a certificate number"))),
             el("section", { class: "panel" }, el("h2", null, "Finished projects"),

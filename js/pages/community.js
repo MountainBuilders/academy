@@ -142,7 +142,7 @@ window.MB = window.MB || {};
     const start = [
       ["#/toolkit/personal-tutor", "Stuck on homework?", "This prompt turns an AI into a tutor that lets you do the thinking."],
       ["#/challenge", "Ready to build?", `This week's challenge: ${challenge.title}.`],
-      ["#/courses", "Want to learn a skill?", "Eight subjects, from the very beginning."]
+      ["#/courses", "Want to learn a skill?", "Nine subjects, from the very beginning."]
     ];
     return {
       title: "Join the Mountain Builders team",

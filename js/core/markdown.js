@@ -2,6 +2,7 @@
 //   **bold**   *italic*   `code`   [a link](https://example.com)
 //   - a list            1. a numbered list         ### a small heading
 //   ```python  a block of code  ```                | a | table |                 > a quote
+//   ```circuit, ```breadboard and ```chart are drawn as pictures, see js/services/circuit-solver.js, js/components/breadboard.js and js/components/charts.js
 // It builds elements one by one and never inserts raw HTML, so a chat message can't
 // sneak a script into the page.
 window.MB = window.MB || {};
@@ -38,6 +39,16 @@ window.MB = window.MB || {};
   const quote = /^\s*>\s?/;
   const cells = (row) => row.trim().slice(1, -1).split("|").map((cell) => cell.trim());
 
+  // Pictures that are written as text. If the text can't be drawn, it's shown as text.
+  const pictures = {
+    circuit: (text) => MB.circuitFigure(text),
+    breadboard: (text) => MB.breadboardFigure(text),
+    chart: (text) => { const data = JSON.parse(text); return el("figure", { class: "diagram" }, MB.lineChart(data), data.title && el("figcaption", null, data.title)); }
+  };
+  const drawPicture = (name, text) => {
+    try { return pictures[name](text); } catch { return null; }
+  };
+
   // text can be one string or a list of paragraphs
   MB.markdown = (text) => {
     const lines = (Array.isArray(text) ? text.join("\n\n") : String(text)).split("\n");
@@ -60,7 +71,8 @@ window.MB = window.MB || {};
         i++;
         const body = take((l) => !/^\s*```/.test(l));
         i++; // skip the closing ```
-        box.append(MB.codeBlock({ code: body.join("\n"), language: fence[1] }));
+        const text = body.join("\n");
+        box.append((fence[1] in pictures && drawPicture(fence[1], text)) || MB.codeBlock({ code: text, language: fence[1] }));
       } else if (/^#{1,6}\s/.test(line)) {
         box.append(el("h3", null, inline(line.replace(/^#+\s*/, ""))));
         i++;

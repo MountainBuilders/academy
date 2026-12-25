@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 8 courses with 49 lessons, each course with a final project and a certificate. There is also a coding workspace for Python, JavaScript and web pages, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
+It has 9 courses with 98 lessons, each course with a final project and a certificate. The biggest one is Electronics & Hardware Engineering: 7 levels with 49 lessons, from the first LED to an own device. There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -17,10 +17,12 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Part | State |
 |---|---|
 | Courses, coding workspace, AI Prompt Toolkit, AI Tools, projects, progress, background editor, backups | Finished |
+| Electronics & Hardware Engineering | Finished: 7 levels, each with a level project and its own certificate, and a final project. Circuits run in the site's own simulator, Arduino and Raspberry Pi Pico programs run on pretend boards. Everything was tested there, but not with real parts, and no engineer has reviewed the lessons yet. |
+| Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
 | Quick Review | Finished. Questions from finished lessons come back after 2, 7, 21, 60 and 120 days. |
-| Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 21 in total. |
+| Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 28 in total. |
 | "I already know some of this" | Finished. A short test finds the lesson to start with. It never marks lessons as done. |
 | Sharing | Finished. Students copy a message for Discord and save a picture. The site itself posts nothing. |
 | Search and notes | Finished. |
@@ -35,7 +37,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Accounts | Not built. Each student's work stays in their own browser, so you can't see it. |
 | Working together | The team projects have roles and steps, but every member uses their own browser. Students can download a project as a zip file and send it to each other. |
 
-An AI (Claude) wrote the lessons. All code in them was run and passes its checks, but read a course yourself before you teach with it.
+An AI (Claude) wrote the lessons. All code and all circuits in them were run and pass their checks, but read a course yourself before you teach with it. For electronics, ask somebody with experience to look at it with you.
 
 ## Change it
 
@@ -43,7 +45,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 
 | To change | Open |
 |---|---|
-| Lessons | `js/courses/`, one file for each course |
+| Lessons | `js/courses/`, one file for each course. The electronics course has one file for each level in `js/courses/electronics/`. |
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |
@@ -177,13 +179,49 @@ The other folders:
 
 `index.html#/check` also finds typing mistakes in your challenges, videos and showcase projects.
 
+### A big course with levels
+
+The electronics course has `levels: true` and an empty list of modules. Each level is its own file and adds itself:
+
+```js
+MB.addLevel("electronics", { title, text, skills: ["..."], project: "id-of-the-lesson-with-the-level-project", lessons: [ ... ] });
+```
+
+A level gives a certificate when all its lessons and its level project are finished. Every new file needs its own line in `index.html`, below the course.
+
+### Circuits, boards and charts
+
+Drawings are written as text, so you can change them without a drawing program:
+
+```js
+explain: [
+  "The lamp only shines when the loop is closed.",
+  circuit`
+    title One loop
+    battery 0,4 0,0 B1 9V
+    switch 0,0 6,0 S1 open
+    lamp 6,0 6,4 L1 100
+    wire 6,4 0,4
+  `
+]
+```
+
+Each line is a part with its place on squared paper: `x,y` of one end, `x,y` of the other end, a name and a value. All parts are listed at the top of these files:
+
+- `js/services/circuit-solver.js`: circuit diagrams, and how the simulator calculates them
+- `js/components/circuit-bench.js`: the workbench, where students change parts and measure
+- `js/components/breadboard.js`: breadboards
+- `js/components/charts.js`: charts and sliders
+
+Programs for boards run without hardware. `js/services/arduino.js` is a pretend Arduino Uno, `js/services/pico.js` a pretend Raspberry Pi Pico. What is connected to the board stands in `world`, for example `world.press(2, [1, 1.5]);` for a button that is pressed from second 1 to 1.5. The top of both files lists everything a world can do.
+
 Every module is one part of the course and gives a badge. If your modules have only one lesson each, join them with `parts`, as in `js/courses/ai-basics.js`. A course needs at least two lessons.
 
 A course that should have a final project, a result and a certificate also needs an entry with its id in `js/content/course-extras.js`. Without one, it works as a course without a certificate.
 
 ### Demos
 
-A demo can have a `text`, a `before` and an `after` (each with `title` and `text`), or code with `kind` and `files`. With code you can also use `notes`, `answers` (what gets typed for `input()`), `open` (the file shown first) and `hideCode: true`.
+A demo can have a `bench` (a circuit to play with), an `explorer` (sliders and a chart), a `text`, a `before` and an `after` (each with `title` and `text`), or code with `kind` and `files`. With code you can also use `notes`, `answers` (what gets typed for `input()`), `open` (the file shown first) and `hideCode: true`.
 
 ### Exercises
 
@@ -191,9 +229,11 @@ A demo can have a `text`, a `before` and an `after` (each with `title` and `text
 |---|---|---|
 | `python`, `javascript`, `web` | Write code | `files`, `tests`, `solution`. The main file is `main.py`, `main.js` or `index.html`. |
 | `written` | Write a text and check it against a list | `minWords`, `checklist` and `sample`, an example answer. `speaking: true` shows how long the text takes to say. |
+| `arduino` | Write a program for the pretend Arduino | `files` with `sketch.ino`, `world`, `tests`, `solution` |
+| `circuit` | Build, change or repair a circuit, or choose from lists | `bench`, `goals` (each with words and a function that checks the circuit) and `solution` with `settings` and `text` |
 | `numbers` | Type in numbers | `fields`, each with `label`, `answer`, `help` and maybe `unit` and `margin`. `solution` explains the sums. |
 
-Every exercise also needs a `task` and `hints`.
+Every exercise also needs a `task` and `hints`. If the code in step 3 has mistakes on purpose, add `repair: true` to `practice`.
 
 ### Tests
 
@@ -209,6 +249,7 @@ What tests can look at:
 
 - **Python and JavaScript:** `program.output` (everything it printed), `program.source` (the code) and `program.get("name")` (a variable or function).
 - **Only Python:** `program.run("Ana", "4")` runs it again with these answers for `input()`. `program.run_with(price=5)` runs it with another starting value. `program.printed(greet, "Ana")` calls a function. All three give back what was printed.
+- **Boards:** `board.value(13, 2)` (the pin after 2 seconds), `board.rises(13)` (when it went on), `board.lines` (what it printed) and `board.run(...)`, which runs it again in another world. See the top of `js/services/arduino.js` and `js/services/pico.js`.
 - **Web pages:** `find("h1")`, `findAll("li")`, `style("h1", "color")`, `size("p")` (text size in pixels), `contrast("p")`, `await wait(500)` and `program.files["style.css"]`.
 
 `js/courses/first-web-page.js` shows how to write web lessons.

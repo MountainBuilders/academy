@@ -74,7 +74,7 @@ window.MB = window.MB || {};
       }
     });
     const erase = async () => {
-      const sure = await MB.askConfirm({ title: "Erase everything?", text: "Your progress, projects, prompts, conversations and background will be deleted from this browser. Without a backup, they can't be brought back.", yes: "Erase everything", danger: true });
+      const sure = await MB.askConfirm({ title: "Erase everything?", text: "Your progress, projects, prompts, conversations and background will be deleted from this browser" + (MB.account.state === "in" ? " and from your account" : "") + ". Without a backup, they can't be brought back.", yes: "Erase everything", danger: true });
       if (!sure) return;
       MB.store.eraseEverything();
       MB.backgrounds.show();
@@ -95,12 +95,14 @@ window.MB = window.MB || {};
           el("div", { class: "stack-wide" },
             el("section", { class: "panel" }, el("h2", null, "AI Chat"), ai, el("div", { class: "row" }, MB.button({ label: "Check again", icon: "rotate-ccw", kind: "plain", small: true, onclick: checkAgain }))),
             el("section", { class: "panel" }, el("h2", null, "Your work"),
-              el("p", null, "Everything you do is saved in this browser on this device. There are no accounts, so it won't appear on another device by itself, and clearing your browser data removes it. A backup file keeps it safe and lets you move it. ", el("a", { href: "#/privacy" }, "More about privacy")),
+              el("p", null, MB.account.on
+                ? ["Everything you do is saved in this browser. With an ", el("a", { href: "#/account" }, "account"), ", your progress and projects are also saved online, so you can go on with them on another device. A backup file is an extra copy that also has your chats. "]
+                : "Everything you do is saved in this browser on this device. There are no accounts, so it won't appear on another device by itself, and clearing your browser data removes it. A backup file keeps it safe and lets you move it. ", el("a", { href: "#/privacy" }, "More about privacy")),
               el("div", { class: "row" },
                 MB.button({ label: "Download backup", icon: "download", onclick: MB.downloadBackup }),
                 MB.button({ label: "Restore a backup", icon: "upload", kind: "plain", onclick: () => picker.click() })),
               picker, problem,
-              el("div", { class: "danger-zone" }, el("p", null, "Start again from zero on this device."), MB.button({ label: "Erase everything", icon: "trash-2", kind: "danger", small: true, onclick: erase })))))
+              el("div", { class: "danger-zone" }, el("p", null, MB.account.state === "in" ? "Start again from zero, here and in your account." : "Start again from zero on this device."), MB.button({ label: "Erase everything", icon: "trash-2", kind: "danger", small: true, onclick: erase })))))
       ],
       leave: example.close
     };

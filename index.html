@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mountain Builders Academy</title>
-  <meta name="description" content="Learn programming, AI, web development, animation, design, editing, speaking and business with step-by-step lessons, exercises you solve yourself and projects you build.">
+  <meta name="description" content="Learn programming, electronics, AI, web development, animation, design, editing, speaking and business with step-by-step lessons, exercises you solve yourself and projects you build.">
   <meta name="theme-color" content="#0b2a40">
 
   <!-- The preview that Discord, Facebook and other apps show when somebody shares the link.
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mountain Builders">
   <meta property="og:title" content="Mountain Builders Academy">
-  <meta property="og:description" content="Free, beginner-friendly lessons in AI, coding, design and more. Learn a skill, build something real, and show your work.">
+  <meta property="og:description" content="Free, beginner-friendly lessons in AI, coding, electronics, design and more. Learn a skill, build something real, and show your work.">
   <meta property="og:url" content="https://mountainbuilders.github.io/academy/">
   <meta property="og:image" content="https://mountainbuilders.github.io/academy/images/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/electronics.css">
   <link rel="stylesheet" href="css/scene.css">
 
   <!-- How the site works. "defer" loads the files in this order, after the page is ready.
@@ -70,8 +71,11 @@
   <script defer src="js/content/partners.js"></script>
 
   <!-- Services: running code, saving progress, talking to an AI -->
+  <script defer src="js/services/arduino.js"></script>
+  <script defer src="js/services/pico.js"></script>
   <script defer src="js/services/code-runner.js"></script>
   <script defer src="js/services/error-help.js"></script>
+  <script defer src="js/services/circuit-solver.js"></script>
   <script defer src="js/services/progress.js"></script>
   <script defer src="js/services/habits.js"></script>
   <script defer src="js/services/practice-helper.js"></script>
@@ -82,13 +86,19 @@
   <script defer src="js/services/certificate-file.js"></script>
   <script defer src="js/services/backgrounds.js"></script>
   <script defer src="js/services/toolkit.js"></script>
+  <script defer src="js/services/account.js"></script>
 
   <!-- Components: pieces that several pages use -->
   <script defer src="js/components/ui.js"></script>
   <script defer src="js/components/mountain.js"></script>
+  <script defer src="js/components/circuit-drawing.js"></script>
+  <script defer src="js/components/charts.js"></script>
+  <script defer src="js/components/circuit-bench.js"></script>
+  <script defer src="js/components/breadboard.js"></script>
   <script defer src="js/components/code-editor.js"></script>
   <script defer src="js/components/output-panel.js"></script>
   <script defer src="js/components/code-lab.js"></script>
+  <script defer src="js/components/engineering-report.js"></script>
   <script defer src="js/components/trail-map.js"></script>
   <script defer src="js/components/lesson-extras.js"></script>
   <script defer src="js/components/partner-space.js"></script>
@@ -103,6 +113,14 @@
   <script defer src="js/courses/speak-so-people-listen.js"></script>
   <script defer src="js/courses/business-basics.js"></script>
   <script defer src="js/courses/content-production.js"></script>
+  <script defer src="js/courses/electronics.js"></script>
+  <script defer src="js/courses/electronics/level-1.js"></script>
+  <script defer src="js/courses/electronics/level-2.js"></script>
+  <script defer src="js/courses/electronics/level-3.js"></script>
+  <script defer src="js/courses/electronics/level-4.js"></script>
+  <script defer src="js/courses/electronics/level-5.js"></script>
+  <script defer src="js/courses/electronics/level-6.js"></script>
+  <script defer src="js/courses/electronics/level-7.js"></script>
 
   <!-- Pages: one file for each place in the menu -->
   <script defer src="js/pages/dashboard.js"></script>
@@ -122,6 +140,7 @@
   <script defer src="js/pages/progress.js"></script>
   <script defer src="js/pages/profile.js"></script>
   <script defer src="js/pages/certificates.js"></script>
+  <script defer src="js/pages/account.js"></script>
   <script defer src="js/pages/settings.js"></script>
   <script defer src="js/pages/privacy.js"></script>
   <script defer src="js/pages/about.js"></script>

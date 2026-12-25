@@ -69,8 +69,8 @@ window.MB = window.MB || {};
               courseProgress(course, stats),
               el("div", { class: "row" }, courseButton(course, stats), MB.button({ label: "See the whole course", kind: "plain", href: `#/course/${course.id}` }))),
             el("div", { class: "course-card-side" },
-              el("h3", null, "Modules"),
-              el("ol", null, course.modules.map((module) => el("li", null, el("strong", null, module.title), el("span", null, module.lessons.map((lesson) => lesson.title).join(", ")))))));
+              el("h3", null, course.levels ? "Levels" : "Modules"),
+              el("ol", null, course.modules.map((module) => el("li", null, el("strong", null, module.title), el("span", null, course.levels ? MB.plural(module.lessons.length, "lesson") : module.lessons.map((lesson) => lesson.title).join(", ")))))));
         }) : MB.emptyState({ icon: "book-open", title: "No courses here yet", text: "This subject is waiting for its first course.", action: MB.button({ label: "See the other subjects", href: "#/courses" }) }),
         MB.partnerSpace("courses")
       ]
@@ -95,7 +95,7 @@ window.MB = window.MB || {};
         el("strong", null, "You passed this course."),
         certificate.id ? MB.button({ label: "Open your certificate", small: true, href: `#/certificate/${certificate.id}` }) : MB.button({ label: "Get your certificate", small: true, onclick: claim })))
         : el("div", { class: "still-open" }, el("h3", null, `For the certificate (${MB.grading.pass} points or more)`), el("ul", { class: "needs" }, open.map(([words, href]) => el("li", null, MB.tick(false, "Not yet"), el("a", { href }, words))))),
-      el("p", { class: "hint" }, "Code and number exercises are checked by the site. Written work and projects are checked by you, so be honest with yourself."));
+      el("p", { class: "hint" }, "The site checks code, circuits and numbers. You check written work and projects yourself, so be honest."));
   };
 
   // How AI is used in the field this course belongs to
@@ -136,6 +136,33 @@ window.MB = window.MB || {};
           el("span", { class: "lesson-time" }, `${lesson.minutes} min`),
           MB.tick(done)));
       })));
+    // One part of a normal course, with all its lessons
+    const partBlock = (part) => el("div", { class: "part" },
+      el("div", { class: "part-head" },
+        el("div", null, el("p", null, `Part ${part.number} of ${part.of}`), el("h3", null, part.title)),
+        el("a", { class: part.finished ? "badge badge-done" : "badge", href: `#/badge/${course.id}/${part.number}` }, part.finished && icon("award", 14), part.finished ? "Badge earned" : `${part.done} of ${part.total} finished`)),
+      part.modules.map((module) => moduleList(module, part.modules.length === 1)));
+
+    // One level of a big course. Only the level the student is working on is unfolded, so the page stays short.
+    const levelBlock = (part) => {
+      const [module] = part.modules;
+      const lesson = module.lessons.find((one) => one.id === module.project);
+      const mine = MB.projects.forLesson(course.id, lesson.id);
+      return el("details", { class: "level", open: part.lessons.includes(stats.next) },
+        el("summary", null, el("span", { class: "level-number" }, part.number),
+          el("span", { class: "level-words" }, el("strong", null, part.title), el("span", null, `${part.done} of ${MB.plural(part.total, "lesson")} finished`)),
+          part.finished && el("span", { class: "badge badge-done" }, icon("award", 14), "Badge earned")),
+        el("div", { class: "level-body" },
+          el("p", null, module.text), moduleList(module, true),
+          el("div", { class: "level-project panel-grey" }, icon("hammer", 22), el("div", null,
+            el("strong", null, `Level project: ${lesson.project.title}`), el("p", null, MB.inline(lesson.project.brief[0])),
+            el("a", { href: mine ? `#/projects/${mine.id}` : `#/lesson/${course.id}/${lesson.id}/6` }, mine?.completedAt ? "Completed. Look at it again" : mine ? "Continue the project" : "See the project"))),
+          el("h4", null, "Level certificate"), MB.levelCertificate(course, part)));
+    };
+
+    // The projects in the list on the right. A big course names only the ones that count.
+    const builds = MB.lessonsOf(course).filter((lesson) => !course.levels || course.modules.some((module) => module.project === lesson.id));
+
     return {
       title: course.title,
       content: [
@@ -149,13 +176,9 @@ window.MB = window.MB || {};
         extras && stages(),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" }, el("section", { class: "panel" },
-            el("h2", null, "Lessons"),
-            el("p", { class: "hint" }, "Take it one part at a time. Every finished part gives you a badge."),
-            MB.progress.partsOf(course).map((part) => el("div", { class: "part" },
-              el("div", { class: "part-head" },
-                el("div", null, el("p", null, `Part ${part.number} of ${part.of}`), el("h3", null, part.title)),
-                el("a", { class: part.finished ? "badge badge-done" : "badge", href: `#/badge/${course.id}/${part.number}` }, part.finished && icon("award", 14), part.finished ? "Badge earned" : `${part.done} of ${part.total} finished`)),
-              part.modules.map((module) => moduleList(module, part.modules.length === 1))))),
+            el("h2", null, course.levels ? "Levels" : "Lessons"),
+            el("p", { class: "hint" }, course.levels ? "Take the levels in order. Each one builds on the one before and ends with a project. Finish its lessons and its project to earn the level certificate." : "Take it one part at a time. Every finished part gives you a badge."),
+            MB.progress.partsOf(course).map(course.levels ? levelBlock : partBlock)),
             final && el("section", { class: "panel final-card" }, el("h2", null, "Final project"), el("h3", null, final.title), el("p", null, final.brief),
               MB.button({ label: "See the final project", after: "arrow-right", kind: "plain", href: `#/final/${courseId}` })),
             extras && aiPanel(course)),
@@ -173,8 +196,8 @@ window.MB = window.MB || {};
               el("h2", null, course.tool.title), el("p", null, course.tool.text),
               MB.button({ label: course.tool.label, icon: "layers", href: course.tool.href })),
             el("section", { class: "panel" },
-              el("h2", null, "Projects you'll build"),
-              el("ul", { class: "build-list" }, MB.lessonsOf(course).map((lesson) => {
+              el("h2", null, course.levels ? "Level projects" : "Projects you'll build"),
+              el("ul", { class: "build-list" }, builds.map((lesson) => {
                 const project = MB.projects.forLesson(course.id, lesson.id);
                 return el("li", null, icon("hammer", 17), el("a", { href: project ? `#/projects/${project.id}` : `#/lesson/${course.id}/${lesson.id}/6` }, lesson.project.title),
                   project && el("span", { class: "badge" }, project.completedAt ? "Completed" : "In progress"));

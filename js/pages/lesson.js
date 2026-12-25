@@ -45,10 +45,12 @@ window.MB = window.MB || {};
           el("span", { class: "step-number" }, done ? icon("check", 15) : i + 1),
           el("span", null, name), done && el("span", { class: "only-for-screen-readers" }, "(done)")));
       })));
-      MB.fill(outline, course.modules.map((module) => el("div", { class: "outline-module" },
-        el("h3", null, module.title),
-        el("ul", null, module.lessons.map((one) => el("li", null, el("a", { href: `#/lesson/${courseId}/${one.id}`, "aria-current": one === lesson ? "page" : null },
-          MB.tick(MB.progress.isDone(courseId, one.id)), el("span", null, one.title))))))));
+      const listOf = (module) => el("ul", null, module.lessons.map((one) => el("li", null, el("a", { href: `#/lesson/${courseId}/${one.id}`, "aria-current": one === lesson ? "page" : null },
+        MB.tick(MB.progress.isDone(courseId, one.id)), el("span", null, one.title)))));
+      // A big course would be a very long list, so only the level of this lesson is unfolded
+      MB.fill(outline, course.modules.map((module, i) => (course.levels
+        ? el("details", { class: "outline-module", open: module === found.module }, el("summary", null, `${i + 1}. ${module.title}`), listOf(module))
+        : el("div", { class: "outline-module" }, el("h3", null, module.title), listOf(module)))));
     };
 
     // A finished lesson, and the badge if it was the last lesson of its part
@@ -65,7 +67,14 @@ window.MB = window.MB || {};
 
     // ---------- STEP 1 ----------
     // Your own video comes first, if there is one for this lesson (js/content/lesson-videos.js)
-    const explain = () => [MB.lessonVideo(courseId, lessonId), MB.markdown(lesson.explain)];
+    // why = "Why it matters", shown right after the first paragraph. safety = what to watch out for.
+    const safetyBox = (words) => words && el("section", { class: "safety" }, icon("shield", 24), el("div", null, el("h3", null, "Safety first"), MB.markdown(words)));
+    const explain = () => {
+      const [first, ...rest] = [lesson.explain].flat();
+      return [MB.lessonVideo(courseId, lessonId),
+        lesson.why ? [MB.markdown(first), el("section", { class: "why-note" }, el("h3", null, "Why it matters"), MB.markdown(lesson.why)), MB.markdown(rest)] : MB.markdown(lesson.explain),
+        safetyBox(lesson.safety)];
+    };
 
     // ---------- STEP 2 ----------
     const demonstrate = () => {
@@ -74,7 +83,9 @@ window.MB = window.MB || {};
         demo.text && MB.markdown(demo.text),
         demo.before && el("div", { class: "compare" }, [demo.before, demo.after].map((side, i) =>
           el("section", { class: i ? "panel-grey compare-good" : "panel-grey" }, el("h3", null, icon(i ? "check" : "x", 18), side.title), MB.markdown(side.text)))),
-        demo.files && MB.codeLab({ kind: demo.kind, files: demo.files, answers: demo.answers, readOnly: true, hideCode: demo.hideCode, openFile: demo.open, autoRun: demo.kind === "web", label: "Example code", about }).node,
+        demo.bench && MB.circuitBench(demo.bench).node,     // a circuit to play with, see js/components/circuit-bench.js
+        demo.explorer && MB.explorer(demo.explorer),        // a chart with sliders, see js/components/charts.js
+        demo.files && MB.codeLab({ kind: demo.kind, files: demo.files, answers: demo.answers, world: demo.world, readOnly: true, hideCode: demo.hideCode, openFile: demo.open, autoRun: demo.kind === "web", label: "Example code", about }).node,
         demo.notes && el("div", { class: "notes" }, el("h3", null, "What to notice"), el("ul", null, demo.notes.map((note) => el("li", null, MB.inline(note)))))
       ];
     };
@@ -101,8 +112,8 @@ window.MB = window.MB || {};
       };
       reveal(0);
       return [
-        plan.text && MB.markdown(plan.text), list, end,
-        plan.files && MB.codeLab({ kind: plan.kind, files: plan.files, answers: plan.answers, saved: record().practice, autoRun: plan.kind === "web", label: "Practice code", about, onedit: (files) => save({ practice: files }) }).node
+        plan.text && MB.markdown(plan.text), plan.bench && MB.circuitBench(plan.bench).node, list, end,
+        plan.files && MB.codeLab({ kind: plan.kind, files: plan.files, answers: plan.answers, world: plan.world, saved: record().practice, autoRun: plan.kind === "web", label: "Practice code", about, onedit: (files) => save({ practice: files }) }).node
       ];
     };
 
@@ -132,7 +143,8 @@ window.MB = window.MB || {};
             hintsShown < hints.length && MB.button({ label: hintsShown ? "Show another hint" : "Show a hint", icon: "lightbulb", kind: "plain", small: true, onclick: () => { hintsShown += 1; drawHelp(); } }),
             MB.button({ label: "Ask about this exercise", icon: "message-square", kind: "quiet", small: true, onclick: () => MB.chat.askAbout({ ...about, ...workSoFar() }) })),
           solution && failed >= 3 && el("details", { class: "solution" }, el("summary", null, "See one way to solve it"),
-            typeof solution === "string" && exercise.kind === "numbers" ? MB.markdown(solution)
+            exercise.kind === "circuit" ? MB.markdown(solution.text)
+              : typeof solution === "string" && exercise.kind === "numbers" ? MB.markdown(solution)
               : Object.entries(solution).map(([name, code]) => MB.codeBlock({ code, language: name, title: name }))));
       };
       const countFailure = () => { save({ failed: (record().failed || 0) + 1 }); drawHelp(); };
@@ -192,12 +204,25 @@ window.MB = window.MB || {};
         workSoFar = () => ({ answer: fields.map((field) => `${field.label}: ${field.input.value}`).join("\n") });
         work = el("form", { class: "numbers", onsubmit: (event) => { event.preventDefault(); check(); } },
           fields.map((field) => field.node), MB.button({ label: "Check my answers", icon: "list-checks", type: "submit" }));
+      } else if (exercise.kind === "circuit") {
+        // A circuit on the workbench: the student chooses parts and switches, the goals decide whether it works
+        const bench = MB.circuitBench(exercise.bench, { saved: record().answer, onchange: (chosen) => { save({ answer: chosen }); MB.fill(checks); } });
+        const checks = el("div", { role: "status" });
+        const check = () => {
+          const goals = MB.checkCircuit(exercise, bench.settings());
+          const passed = goals.filter((goal) => goal.passed).length;
+          MB.fill(checks, MB.testList(goals));
+          if (passed === goals.length) finish();
+          else countFailure();
+        };
+        workSoFar = () => ({ answer: Object.entries(bench.settings()).map(([part, value]) => `${part}: ${value}`).join("\n") });
+        work = el("div", { class: "stack" }, bench.node, el("div", { class: "row" }, MB.button({ label: "Check my circuit", icon: "list-checks", onclick: check })), checks);
       } else {
         // Code: the tests from the course file decide whether it is solved
         let files = { ...exercise.files, ...record().answer };
         workSoFar = () => ({ code: Object.entries(files).map(([name, code]) => (Object.keys(files).length > 1 ? `--- ${name}\n${code}` : code)).join("\n"), language: exercise.kind });
         work = MB.codeLab({
-          kind: exercise.kind, files: exercise.files, saved: record().answer, tests: exercise.tests, answers: exercise.answers, label: "Your code", about,
+          kind: exercise.kind, files: exercise.files, saved: record().answer, tests: exercise.tests, answers: exercise.answers, world: exercise.world, label: "Your code", about,
           onedit(changed) { files = changed; save({ answer: changed }); },
           onresult({ problem, tests }) {
             if (!problem && tests?.length && tests.every((test) => test.passed)) finish();
@@ -251,9 +276,14 @@ window.MB = window.MB || {};
     const build = () => {
       const { project } = lesson;
       const mine = MB.projects.forLesson(courseId, lessonId);
+      const isLevelProject = found.module.project === lessonId; // this one counts for the level certificate
       return [
-        el("h3", { class: "build-title" }, icon("hammer", 22), project.title),
+        el("h3", { class: "build-title" }, icon("hammer", 22), isLevelProject ? `Level project: ${project.title}` : project.title),
         MB.markdown(project.brief),
+        isLevelProject && el("p", null, el("strong", null, "This one counts for your level certificate. "), "It needs a short engineering report, which you write on the project page."),
+        project.parts && [el("h3", null, "Parts"), el("ul", { class: "parts-list" }, project.parts.map((text) => el("li", null, MB.inline(text))))],
+        project.simulate && [el("h3", null, "No parts yet?"), MB.markdown(project.simulate)], // the same project in a simulator
+        safetyBox(project.safety),
         el("h3", null, "Steps"),
         el("ol", { class: "build-steps" }, project.steps.map((text) => el("li", null, MB.inline(text)))),
         mine

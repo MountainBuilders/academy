@@ -78,6 +78,17 @@ MB.config = {
     showcase: ""
   },
 
+  // ---------- ACCOUNTS (the backend) ----------
+  // While these four are empty, accounts are switched off and the site works as before.
+  // ACCOUNTS.md explains, step by step, where to find them in Firebase.
+  // They aren't passwords: they only say which project this is, and every visitor's browser needs them.
+  // What protects the students' work are the rules in firestore.rules.
+  accounts: {
+    firebase: { apiKey: "AIzaSyBSpwmn-METERUYSHGBBwM4JzwunIeLaBQ", authDomain: "mountain-builders.firebaseapp.com", projectId: "mountain-builders", appId: "1:848378174173:web:cc773c6ceaa8c868a2d934" },
+    minimumAge: 13, // younger students can use the site without an account
+    sdk: "https://www.gstatic.com/firebasejs/12.14.0/" // where Firebase's own code comes from
+  },
+
   // Where the real AI helper lives. "/api" means "on the same address as this site".
   // It only answers when the site is started with server/start-with-ai.bat (see README.md).
   // Until then the chat uses the built-in practice helper and says so.

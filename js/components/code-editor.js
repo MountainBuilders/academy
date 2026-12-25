@@ -6,11 +6,41 @@ window.MB = window.MB || {};
 (() => {
   const { el } = MB;
 
+  // Colors for Arduino code (C++). The editor's own C++ rules aren't in vendor/, and these few lines are enough.
+  const wordSet = (list) => new Set(list.split(" "));
+  const cWords = wordSet("if else for while do switch case default break continue return struct enum class const static volatile unsigned signed void int long short float double bool boolean char byte word String uint8_t int8_t uint16_t int16_t uint32_t int32_t auto Servo");
+  const cValues = wordSet("true false HIGH LOW INPUT OUTPUT INPUT_PULLUP LED_BUILTIN RISING FALLING CHANGE A0 A1 A2 A3 A4 A5");
+  CodeMirror.defineMode("arduino", () => ({
+    startState: () => ({ comment: false, depth: 0 }),
+    token(stream, state) {
+      if (state.comment) {
+        if (stream.match(/.*?\*\//)) state.comment = false;
+        else stream.skipToEnd();
+        return "comment";
+      }
+      if (stream.eatSpace()) return null;
+      if (stream.match("//")) { stream.skipToEnd(); return "comment"; }
+      if (stream.match("/*")) { state.comment = true; return "comment"; }
+      if (stream.match(/#\s*\w+/)) return "keyword";
+      if (stream.match(/"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?/)) return "string";
+      if (stream.match(/(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+\.?\d*(?:[eE][-+]?\d+)?)[uUlLfF]*/)) return "number";
+      const word = stream.match(/[A-Za-z_]\w*/);
+      if (word) return cWords.has(word[0]) ? "keyword" : cValues.has(word[0]) ? "atom" : stream.match(/\s*\(/, false) ? "builtin" : null;
+      const sign = stream.next();
+      if (sign === "{") state.depth += 1;
+      if (sign === "}") state.depth = Math.max(0, state.depth - 1);
+      return null;
+    },
+    indent: (state, after) => Math.max(0, state.depth - (/^\}/.test(after) ? 1 : 0)) * 2,
+    electricInput: /^\s*\}$/, lineComment: "//", blockCommentStart: "/*", blockCommentEnd: "*/"
+  }));
+
   // Which coloring rules to use, by file ending or language name
   const modes = {
     py: "python", python: "python",
     js: "javascript", javascript: "javascript", json: { name: "javascript", json: true },
-    html: "htmlmixed", htm: "htmlmixed", css: "css", svg: "xml", xml: "xml"
+    html: "htmlmixed", htm: "htmlmixed", css: "css", svg: "xml", xml: "xml",
+    ino: "arduino", arduino: "arduino", cpp: "arduino", c: "arduino", h: "arduino"
   };
   MB.modeFor = (name) => modes[String(name).split(".").pop().toLowerCase()] || "text/plain";
 
@@ -73,8 +103,8 @@ window.MB = window.MB || {};
     });
     cm.on("cursorActivity", () => onmove?.(cm.getCursor()));
 
-    // The editor measures itself, so it must look again whenever its box changes size
-    const watcher = new ResizeObserver(() => cm.refresh());
+    // The editor measures itself, so it must look again whenever its box changes size (in the next moment, so the two don't chase each other)
+    const watcher = new ResizeObserver(() => requestAnimationFrame(() => cm.refresh()));
     watcher.observe(holder);
     openEditors.add(cm);
     useSettings(cm);

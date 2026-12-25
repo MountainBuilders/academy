@@ -64,11 +64,12 @@ window.MB = window.MB || {};
   // ---------- PARTS AND BADGES ----------
   // A long course is easier in pieces. Every part has two to four lessons and gives a badge when all of them are finished.
   // Normally each module is a part. A course can join small modules with "parts" (see js/courses/ai-basics.js).
+  // In a big course with  levels: true  the parts are called levels, and each of them also gives a certificate.
   const partsOf = (course) => (course.parts || course.modules.map((module, i) => ({ title: module.title, modules: [i] }))).map((part, i, all) => {
     const modules = part.modules.map((place) => course.modules[place]);
     const lessons = modules.flatMap((module) => module.lessons);
     const done = lessons.filter((lesson) => isDone(course.id, lesson.id)).length;
-    return { course, title: part.title, number: i + 1, of: all.length, modules, lessons, done, total: lessons.length, finished: done === lessons.length };
+    return { course, title: part.title, word: course.levels ? "Level" : "Part", number: i + 1, of: all.length, modules, lessons, done, total: lessons.length, finished: done === lessons.length };
   });
   const partOf = (course, lesson) => partsOf(course).find((part) => part.lessons.includes(lesson));
   const badges = () => MB.courses.flatMap(partsOf);

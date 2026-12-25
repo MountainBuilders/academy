@@ -92,10 +92,10 @@ window.MB = window.MB || {};
     // The six big buttons. "facts" is the small line that shows where the student stands.
     const tiles = [
       { href: "#/courses", icon: "book-open", title: "Courses", main: true,
-        text: "Eight subjects with step-by-step lessons, exercises and projects.",
+        text: "Nine subjects with step-by-step lessons, exercises and projects.",
         facts: `${MB.plural(MB.courses.length, "course")}, ${MB.plural(now.lessons, "lesson")}` },
       { href: "#/code", icon: "square-terminal", title: "Coding Workspace",
-        text: "Write and run Python, JavaScript and web pages right here.",
+        text: "Write and run Python, JavaScript, web pages and Arduino programs.",
         facts: MB.plural(projects.filter(MB.projects.hasCode).length, "coding project") },
       { href: "#/chat", icon: "message-square", title: "AI Chat",
         text: "Ask about a lesson, an error message or your project.",

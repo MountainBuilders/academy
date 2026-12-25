@@ -161,7 +161,7 @@ main { view-transition-name: page; }
 .columns-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .columns-lesson { grid-template-columns: minmax(0, 1fr) 272px; }
 .stack { display: grid; gap: 16px; }
-.stack-wide { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+.stack-wide { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-content: start; min-width: 0; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .row-end { justify-content: flex-end; }
 .row-spread { justify-content: space-between; }

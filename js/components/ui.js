@@ -162,7 +162,7 @@ window.MB = window.MB || {};
   };
 
   // ---------- CODE THAT CAN BE COPIED ----------
-  const languageNames = { python: "Python", py: "Python", javascript: "JavaScript", js: "JavaScript", html: "HTML", css: "CSS", json: "JSON", prompt: "Prompt" };
+  const languageNames = { python: "Python", py: "Python", javascript: "JavaScript", js: "JavaScript", html: "HTML", css: "CSS", json: "JSON", arduino: "Arduino (C++)", ino: "Arduino (C++)", cpp: "C++", prompt: "Prompt" };
 
   MB.codeBlock = ({ code, language = "", title }) => {
     const copy = MB.button({

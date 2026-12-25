@@ -46,7 +46,7 @@ window.MB = window.MB || {};
     const found = context.courseId && MB.findLesson(context.courseId, context.lessonId);
     if (found) {
       parts.push(`The student is in the course "${found.course.title}", lesson "${found.lesson.title}".`,
-        `The lesson teaches:\n${found.lesson.explain.join("\n\n")}`,
+        `The lesson teaches:\n${found.lesson.explain.join("\n\n").replace(/```chart[\s\S]*?```/g, "(a chart)")}`,
         `The exercise they must solve on their own:\n${[].concat(found.lesson.exercise.task).join("\n\n")}`);
     }
     const project = context.projectId && MB.store.data.projects.find((one) => one.id === context.projectId);

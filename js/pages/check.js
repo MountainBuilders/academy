@@ -25,7 +25,8 @@ window.MB = window.MB || {};
     [0, () => isText(course.title) && isText(course.summary) && isText(course.level) && isText(course.objectives), "It needs a title, a summary, a level and objectives."],
     [0, () => course.modules.every((module) => isText(module.title) && module.lessons.length > 0), "It needs modules, each with a title and lessons."],
     [0, () => !course.parts || course.parts.flatMap((part) => part.modules).join() === course.modules.map((_, i) => i).join(), "parts has to name every module once and in order, counted from 0."],
-    [0, () => lessonsIn(course).length > 1, "It needs at least two lessons, because the first-week plan uses two."]
+    [0, () => lessonsIn(course).length > 1, "It needs at least two lessons, because the first-week plan uses two."],
+    [0, () => !course.levels || course.modules.every((module) => isText(module.text) && isText(module.skills) && module.lessons.some((lesson) => lesson.id === module.project)), "Every level needs a text, skills for its certificate, and project: the id of the lesson with the level project."]
   ];
 
   const exerciseRules = {
@@ -37,12 +38,45 @@ window.MB = window.MB || {};
       [4, () => fields.length > 0 && fields.every((field) => isText(field.label) && isText(field.help) && Number.isFinite(field.answer)), "Each field needs a label, a help text and an answer that is a number."],
       [4, () => isText(solution), "It needs a solution that explains the sums."]
     ],
+    circuit: ({ bench, goals, solution }) => [
+      [4, () => goals.length > 0 && goals.every(([name, isTrue]) => isText(name) && typeof isTrue === "function"), "A circuit exercise needs goals, each with a name and a check."],
+      [4, () => !MB.checkCircuit({ bench, goals }, {}).every((goal) => goal.passed), "The circuit that students start with already reaches every goal, so there is nothing to solve."],
+      [4, () => MB.checkCircuit({ bench, goals }, solution.settings).every((goal) => goal.passed), `The solution doesn't reach: ${missedGoals({ bench, goals, solution })}`],
+      [4, () => Object.entries(solution.settings).every(([name, value]) => canChoose(bench, name, value)), "The solution uses a value that can't be chosen on the workbench."],
+      [4, () => isText(solution.text), "It needs a solution with a text that explains the sums."]
+    ],
     code: (exercise) => [
       [4, () => hasMainFile(exercise), `The files need one called ${MB.mainFile[exercise.kind]}.`],
       [4, () => isText(exercise.tests), "It needs tests, because they decide whether the exercise is solved."],
       [4, () => Object.keys(exercise.solution).every((name) => name in exercise.files), "The solution changes a file that the exercise doesn't have."]
     ]
   };
+
+  // Which goals does the solution of a circuit exercise miss?
+  const missedGoals = ({ bench, goals, solution }) => {
+    try { return MB.checkCircuit({ bench, goals }, solution.settings).filter((goal) => !goal.passed).map((goal) => `${goal.name} (${goal.message})`).join(", ") || "nothing"; } catch (problem) { return problem.message; }
+  };
+  // Can the student really choose this value for this part?
+  const canChoose = ({ circuit, controls = [] }, name, value) => {
+    const control = controls.find((one) => (one.part || one.pick) === name);
+    if (!control) return ["open", "closed"].includes(value) && MB.circuit.parse(circuit).parts.some((part) => part.name === name && ["switch", "button"].includes(part.kind));
+    return control.options ? control.options.some((option) => [option].flat()[0] === value) : Number(value) >= control.min && Number(value) <= control.max;
+  };
+
+  // Every drawing in a lesson is drawn once, to see whether it works. Gives back what went wrong.
+  const drawingProblem = (parts) => {
+    const texts = [...(JSON.stringify(parts) || "").matchAll(/```(circuit|breadboard|chart)\\n(.*?)```/g)].map(([, name, text]) => [name, JSON.parse(`"${text}"`)]);
+    for (const [name, text] of texts) {
+      try {
+        if (name === "chart") MB.lineChart(JSON.parse(text));
+        else (name === "circuit" ? MB.circuitFigure : MB.breadboardFigure)(text);
+      } catch (problem) { return `${name}: ${problem.message} (${text.trim().split("\n")[0]})`; }
+    }
+    return "";
+  };
+  const drawingRules = (steps) => steps.map((part, i) => [i + 1, () => !drawingProblem(part), `A drawing doesn't work. ${drawingProblem(part)}`]);
+  // A workbench or an explorer has to appear without an error
+  const canDraw = (make) => { try { return Boolean(make()); } catch (problem) { console.warn(problem); return false; } };
 
   const lessonRules = (course, lesson) => {
     const { demo, practice, exercise, quiz, project } = lesson;
@@ -52,12 +86,17 @@ window.MB = window.MB || {};
       [1, () => isOnlyOne(lesson.id, lessonsIn(course)), "Another lesson of this course has the same id."],
       [1, () => isText(lesson.title) && isText(lesson.goal) && lesson.minutes > 0, "It needs a title, a goal and minutes."],
       [1, () => isText(lesson.explain), "explain is empty."],
+      [1, () => !course.levels || (isText(lesson.why) && !/^\s*```/.test(lesson.explain[0])), "A lesson in a big course needs why (\"Why it matters\"), and explain has to start with words."],
+      [1, () => !course.levels || !/:\s*$/.test(lesson.explain[0]), "The first paragraph ends with a colon, but \"Why it matters\" comes right after it."],
       [2, () => demo.text || demo.before || demo.files, "The demo needs text, files, or before and after."],
+      [2, () => !demo?.bench || canDraw(() => MB.circuitBench({ ...demo.bench, live: false })), "The workbench of the demo doesn't work. Look at the console (F12)."],
+      [2, () => !demo?.explorer || canDraw(() => MB.explorer(demo.explorer)), "The chart with sliders doesn't work. Look at the console (F12)."],
+      [3, () => !practice?.bench || canDraw(() => MB.circuitBench({ ...practice.bench, live: false })), "The workbench of the practice doesn't work. Look at the console (F12)."],
       [2, () => !demo?.before || [demo.before, demo.after].every((side) => isText(side.title) && isText(side.text)), "before and after both need a title and a text."],
       [2, () => !demo?.files || (hasMainFile(demo) && (!demo.open || demo.open in demo.files)), "The demo needs a kind and its main file, and open must be the name of one of its files."],
       [3, () => practice.steps.length > 0 && practice.steps.every((step) => isText(step.task)), "The practice needs steps, each with a task."],
       [3, () => !practice?.files || hasMainFile(practice), "The practice needs a kind and its main file."],
-      [4, () => makeExerciseRules, "The kind of the exercise must be python, javascript, web, written or numbers."],
+      [4, () => makeExerciseRules, "The kind of the exercise must be python, javascript, web, arduino, circuit, written or numbers."],
       [4, () => isText(exercise.task) && isText(exercise.hints), "The exercise needs a task and at least one hint."],
       ...(makeExerciseRules?.(exercise) || []),
       [5, () => quiz.length > 0, "The quiz has no questions."],
@@ -68,7 +107,8 @@ window.MB = window.MB || {};
       [5, () => !(quiz?.length > 2) || new Set(quiz.map(({ options }) => options.findIndex((option) => option.right))).size > 1, "The right answer is always in the same place. Mix them up."],
       [6, () => isText(project.title) && Array.isArray(project.brief) && isText(project.brief) && isText(project.steps), "The project needs a title, a brief (a list of paragraphs) and steps."],
       [6, () => !project?.files || hasMainFile(project), "The project has files, so it needs a kind and its main file."],
-      ...linkRules([lesson.explain, demo, practice, exercise, quiz, project])
+      ...linkRules([[lesson.explain, lesson.why, lesson.safety], demo, practice, exercise, quiz, project]),
+      ...drawingRules([lesson.explain, demo, practice, exercise, quiz, project])
     ];
   };
 
@@ -122,13 +162,18 @@ window.MB = window.MB || {};
   };
 
   // Everything in a lesson that can run
-  const programsOf = ({ demo, practice, exercise }) => {
+  // practice.repair = true: the code has mistakes on purpose, and the student repairs them
+  const mustFail = ({ problem }) => (problem ? "" : "This practice is about repairing code, but the code runs without an error.");
+  // The code of a project may ask for answers. Nobody types them here, so that alone isn't a mistake.
+  const projectWorks = (result) => (/^InputNeeded/.test(result.problem?.message || "") ? "" : mustWork(result));
+  const programsOf = ({ demo, practice, exercise, project }) => {
     const canRun = (part) => part?.files && part.kind in MB.mainFile;
     return [
       canRun(demo) && { ...demo, step: 2, name: "example", judge: mustWork },
-      canRun(practice) && { ...practice, step: 3, name: "practice code", judge: mustWork },
+      canRun(practice) && { ...practice, step: 3, name: "practice code", judge: practice.repair ? mustFail : mustWork },
       canRun(exercise) && { ...exercise, step: 4, name: "code to start with", judge: mustNotPass },
-      canRun(exercise) && { ...exercise, step: 4, name: "solution", files: { ...exercise.files, ...exercise.solution }, judge: mustPass }
+      canRun(exercise) && { ...exercise, step: 4, name: "solution", files: { ...exercise.files, ...exercise.solution }, judge: mustPass },
+      canRun(project) && { ...project, step: 6, name: "code of the project", world: project.files[MB.worldFile[project.kind]], judge: projectWorks }
     ].filter(Boolean);
   };
 
@@ -145,14 +190,14 @@ window.MB = window.MB || {};
     const stop = () => { job?.stop(); job = null; };
 
     // Runs one program and waits for it. After Stop the wait never ends, so nothing below it goes on.
-    const run = async ({ kind, files, tests, answers }) => {
+    const run = async ({ kind, files, tests, answers, world }) => {
       const result = { output: "", problem: null, tests: [] };
       await new Promise((resolve) => {
         job = MB.runner.start({
-          kind, files, tests, answers, entry: MB.mainFile[kind], holder: stage,
+          kind, files, tests, answers, world, entry: MB.mainFile[kind], holder: stage,
           on: {
             status() {},
-            output(piece) { result.output += piece.text; },
+            output(piece) { if (piece.stream !== "board") result.output += piece.text; }, // "board" is the recording of the pins
             failure(problem) { result.problem ||= problem; },
             tests(list) { result.tests = list; },
             done: resolve
@@ -209,8 +254,7 @@ window.MB = window.MB || {};
     const stopButton = MB.button({ label: "Stop", icon: "square", kind: "plain", hidden: true, onclick: () => { stop(); setRunning(false); status.textContent = "Stopped."; } });
 
     // A file with a typing mistake doesn't load, so its course never arrives
-    const lost = [...document.querySelectorAll('script[src^="js/courses/"]')].map((script) => script.getAttribute("src"))
-      .filter((file) => !MB.courses.some((course) => course.file === file));
+    const lost = [...document.querySelectorAll('script[src^="js/courses/"]')].map((script) => script.getAttribute("src")).filter((file) => !MB.courseFiles.has(file));
     const mistakes = contentProblems();
 
     return {

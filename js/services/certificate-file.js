@@ -55,8 +55,8 @@ window.MB = window.MB || {};
     write("This certifies that", 528, { size: 34, color: "#55555c" });
     write(certificate.name, 636, { size: 92, weight: 700 });
     line(middle - 420, middle + 420, 668);
-    write("has completed all lessons, exercises and projects of the course", 734, { size: 34, color: "#55555c" });
-    write(certificate.course, 814, { size: 60, weight: 700 });
+    write(certificate.level ? `has completed all lessons and the level project of ${certificate.course}` : "has completed all lessons, exercises and projects of the course", 734, { size: 34, color: "#55555c" });
+    write(certificate.level || certificate.course, 814, { size: 60, weight: 700 });
 
     // The skills, as many on a line as fit
     pen.font = `400 30px ${plain}`;

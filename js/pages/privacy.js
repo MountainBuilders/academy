@@ -13,8 +13,15 @@ window.MB = window.MB || {};
       content: [
         MB.pageHeader({ title: "Privacy", text: "What this site saves, and who else is involved." }),
         part("What we save",
-          el("p", null, "There are no accounts. Your name, progress, notes, projects, chats and certificates are saved in your own browser, on your own device. Mountain Builders can't see them."),
+          MB.account.on
+            ? el("p", null, "You don't need an account. Without one, your name, progress, notes, projects, chats and certificates are saved only in your own browser, on your own device, and Mountain Builders can't see them.")
+            : el("p", null, "There are no accounts. Your name, progress, notes, projects, chats and certificates are saved in your own browser, on your own device. Mountain Builders can't see them."),
           el("p", null, "You can delete all of it with \"Erase everything\" in ", el("a", { href: "#/settings" }, "Settings"), ".")),
+        MB.account.on && part("If you make an account",
+          el("p", null, `Accounts are for people aged ${MB.account.minimumAge} or older. We ask for your age, but we don't save it.`),
+          el("p", null, "We save your email address and an online copy of your work: your name, progress, notes, projects, prompts and certificates. If you use the Google button, Google also gives us the name and picture of your Google account. Chats, backgrounds and settings stay in your browser."),
+          el("p", null, "We use this only to sign you in and to give you your work on any device. We don't sell it or use it for ads. Other students can't see it. The people who run Mountain Builders could open it in the database, for example to fix a problem."),
+          el("p", null, "It's kept until you delete it. \"Delete account\" on the ", el("a", { href: "#/account" }, "Account page"), " removes your account and the online copy.")),
         part("When you write to us",
           el("p", null, `Emails go to ${email}. We then see your email address and whatever you write or attach, such as a certificate with your name. Write to the same address if you want us to delete it.`),
           el("p", null, "If you're under 18, ask a parent or guardian before you send us anything.")),
@@ -22,6 +29,7 @@ window.MB = window.MB || {};
           el("p", null, "Like every website, this one runs on somebody's computers. These companies can see your internet address (IP address) when your browser asks them for something:"),
           el("ul", { class: "why-list" },
             el("li", null, el("strong", null, "GitHub"), " stores and delivers this site. ", out("https://docs.github.com/privacy", "GitHub's privacy statement")),
+            MB.account.on && el("li", null, el("strong", null, "Google Firebase"), " runs the accounts and stores the online copies. Your browser contacts it only when you open the Account page or are signed in. ", out("https://firebase.google.com/support/privacy", "Privacy at Firebase")),
             el("li", null, el("strong", null, "jsDelivr"), " delivers Python, the first time you run Python code. ", out("https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net", "jsDelivr's privacy policy")),
             el("li", null, el("strong", null, "YouTube"), " is contacted only when you play a video. ", out("https://policies.google.com/privacy", "Google's privacy policy"))),
           el("p", null, "Links to Discord, YouTube, Instagram and other sites take you to places with their own rules.")),

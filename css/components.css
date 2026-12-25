@@ -95,7 +95,7 @@ input[type="color"] { width: 64px; height: 46px; padding: 4px; background: var(-
 .facts .icon { color: var(--ink-soft); }
 
 /* ---------- LESSON TEXT ---------- */
-.prose { display: grid; gap: 15px; min-width: 0; line-height: 1.65; }
+.prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; min-width: 0; line-height: 1.65; } /* minmax: a wide drawing scrolls by itself and doesn't push the text out of the page */
 .prose > :not(.code-block, .table-scroll) { max-width: 68ch; }
 .prose p, .prose li { text-wrap: pretty; }
 .prose ul, .prose ol { display: grid; gap: 7px; padding-left: 1.4em; }
@@ -103,6 +103,9 @@ input[type="color"] { width: 64px; height: 46px; padding: 4px; background: var(-
 .prose ol { list-style: decimal; }
 .prose li::marker { color: var(--ink-soft); }
 .prose h3 { margin-top: 8px; }
+/* No ligatures in code: != has to look like the two signs people type, not like one new sign */
+/* !important, because every line with "font:" and the style of the code editor would switch them on again */
+code, pre, kbd, textarea, .editor .CodeMirror, .editor .CodeMirror pre, .problem-message { font-variant-ligatures: none !important; }
 code { padding: .12em .36em; background: var(--grey-2); border-radius: 2px; font-family: var(--mono); font-size: .89em; overflow-wrap: break-word; }
 blockquote { padding: 13px 17px; background: var(--white); border: 1px solid var(--edge); border-radius: var(--corner); }
 .table-scroll { overflow-x: auto; }

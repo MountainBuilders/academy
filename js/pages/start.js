@@ -18,6 +18,15 @@ window.MB = window.MB || {};
         ["bot", "Getting much better at using AI", "Better questions, better answers", "ai-basics", "You want to use AI well. This course teaches you to ask clearly and to notice when an answer is wrong.", "python-foundations"]
       ]
     },
+    device: {
+      icon: "cpu", words: "A device I can hold in my hand", more: "Circuits, sensors, robots",
+      question: "What sounds best?",
+      answers: [
+        ["lightbulb", "A light, an alarm or a small gadget", "Batteries, buttons and LEDs", "electronics", "You want to build something real. You start with a battery and a lamp, and nobody expects you to know anything.", "python-foundations"],
+        ["bot", "A robot or something that moves", "Motors, sensors and code", "electronics", "You want things to move by themselves. The robot comes in level 6, and every level before it gives you a piece of it.", "python-foundations"],
+        ["gauge", "Something that measures or helps at home", "Plants, temperature, doors", "electronics", "You want a device that solves a small problem. This course ends with one that you design yourself.", "business-basics"]
+      ]
+    },
     look: {
       icon: "pen-tool", words: "Something people look at", more: "Posters, animation, videos",
       question: "What would you like to make?",
@@ -40,7 +49,7 @@ window.MB = window.MB || {};
       question: "Which one sounds the most like you?",
       answers: [
         ["search", "I ask a lot of questions", "And I want good answers", "ai-basics", "You like to ask questions. This course shows you how to get good answers from AI, and that helps with every other subject.", "python-foundations"],
-        ["hammer", "I like to build and fix things", "And see them work", "first-web-page", "You like to build. A web page is a quick way to make something real from an empty file.", "python-foundations"],
+        ["hammer", "I like to build and fix things", "And see them work", "electronics", "You like to build and repair. Here you build real circuits, measure them and find out why something doesn't work.", "first-web-page"],
         ["star", "I like to draw or make things look good", "Even in my notebook", "design-fundamentals", "You notice how things look. Here you learn why some designs work and others don't.", "animation-basics"],
         ["message-square", "I like being with people", "Talking, helping, planning", "speak-so-people-listen", "You're good with people. Learning to speak clearly makes that even stronger.", "business-basics"]
       ]

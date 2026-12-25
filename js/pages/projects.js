@@ -7,7 +7,7 @@ window.MB = window.MB || {};
   const statusBadge = (project) => el("span", { class: project.completedAt ? "badge badge-done" : "badge" },
     project.completedAt && icon("check", 13), project.completedAt ? "Completed" : "In progress");
   const categoryOptions = () => MB.categories.map(({ id, title }) => [id, title]);
-  const kindOptions = [["general", "No code (a design, a talk, a plan...)"], ["python", "Python"], ["javascript", "JavaScript"], ["web", "Web page"]];
+  const kindOptions = [["general", "No code (a design, a talk, a plan...)"], ["python", "Python"], ["javascript", "JavaScript"], ["web", "Web page"], ["arduino", "Arduino (C++)"]];
 
   const newProject = async () => {
     const values = await MB.askForm({
@@ -150,6 +150,7 @@ window.MB = window.MB || {};
         [project.steps.length > 0 && project.steps.every((step) => step.done), "Every step is done"],
         [(project.learned.match(/\S+/g) || []).length >= 5, "You wrote what you learned (5 words or more)"]
       ];
+      if (MB.report.isNeeded(project)) needs.push(...MB.report.needs(project));
       const ready = needs.every(([met]) => met);
       return MB.fill(finish,
         el("ul", { class: "needs" }, needs.map(([met, words]) => el("li", null, MB.tick(met, met ? "Done" : "Not yet"), words))),
@@ -167,7 +168,7 @@ window.MB = window.MB || {};
         ]
       });
       if (!values) return;
-      change((p) => Object.assign(p, values));
+      change((p) => { Object.assign(p, values); if (p.category === "electronics") p.report ||= MB.projects.emptyReport(); });
       MB.refresh();
     };
     const remove = async () => {
@@ -205,13 +206,15 @@ window.MB = window.MB || {};
               el("div", { class: "panel-head" }, el("h2", null, "About this project"), MB.button({ label: "Edit", icon: "pencil", kind: "quiet", small: true, onclick: editBasics })),
               project.description ? MB.markdown(project.description) : el("p", { class: "hint" }, "No description yet. Write what you're making and who it is for.")),
             el("section", { class: "panel" }, el("h2", null, "Steps"), count, steps,
-              el("form", { class: "add-step", onsubmit: addStep }, newStep, MB.button({ label: "Add step", icon: "plus", kind: "plain", type: "submit" })))),
+              el("form", { class: "add-step", onsubmit: addStep }, newStep, MB.button({ label: "Add step", icon: "plus", kind: "plain", type: "submit" }))),
+            project.report && MB.reportPanel({ project, change, onchange: () => drawFinish() })),
           el("div", { class: "stack-wide" },
             el("section", { class: "panel" },
               el("div", { class: "panel-head" }, el("h2", null, "Your notes"), saved),
               MB.field({ label: "What I learned", hint: "What was hard? What would you do differently next time?", input: note("learned", { type: "textarea", rows: 5, max: 3000 }) }),
               MB.field({ label: "Link to the finished work", hint: "If it's online: a page, a video or a shared file.", input: note("link", { type: "url", max: 500, placeholder: "https://" }) }), linkPlace),
             el("section", { class: "panel panel-grey" }, el("h2", null, project.completedAt ? "Finished" : "Finish this project"), finish),
+            project.report && MB.handInPanel({ project, change }),
             el("div", { class: "row" },
               MB.projects.hasCode(project) && MB.button({ label: "Download files", icon: "download", kind: "plain", small: true, onclick: () => MB.projects.download(project) }),
               MB.button({ label: "Delete project", icon: "trash-2", kind: "plain", small: true, onclick: remove }))))

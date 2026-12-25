@@ -12,11 +12,12 @@ window.MB = window.MB || {};
   // files     = { "main.py": "code", ... }     saved = the student's own version, if there is one
   // tests     = if given, a "Check my answer" button appears
   // answers   = what to type into input() while checking
+  // world     = what is connected to a pretend Arduino or Pico
   // autoRun   = run once right away       hideCode = show only the result, with the code folded away
   // openFile  = the file to show first
   // onedit    = called with all files after a change
   // onresult  = called after a check with { problem, tests, output }
-  MB.codeLab = ({ kind, files: original, saved, tests, answers, readOnly = false, autoRun = false, hideCode = false, openFile, label, about, onedit, onresult }) => {
+  MB.codeLab = ({ kind, files: original, saved, tests, answers, world, readOnly = false, autoRun = false, hideCode = false, openFile, label, about, onedit, onresult }) => {
     const files = { ...original, ...(saved || {}) };
     const names = Object.keys(files);
     const entry = MB.mainFile[kind];
@@ -49,7 +50,7 @@ window.MB = window.MB || {};
     let checking = false;
     const run = (withTests) => {
       checking = withTests;
-      panel.start({ files, entry, tests: withTests ? tests : "", answers: answerBox.value });
+      panel.start({ files, entry, tests: withTests ? tests : "", answers: answerBox.value, world });
     };
 
     const runButton = MB.button({ label: "Run", icon: "play", kind: tests ? "plain" : "main", onclick: () => run(false) });

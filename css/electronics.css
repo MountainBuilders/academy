@@ -1,0 +1,141 @@
+/* electronics.css = circuit diagrams, the workbench, charts, breadboards and the pin recorder.
+   Everything here is used by the electronics course. The colors come from css/base.css. */
+
+/* ---------- PICTURES IN A LESSON ---------- */
+.diagram { justify-self: stretch; padding: 16px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--white); }
+.diagram-scroll { overflow-x: auto; display: grid; justify-items: center; justify-content: safe center; }
+/* A soft shadow at an edge says: there's more, swipe sideways. The white pieces move along with the drawing and cover the shadow at its end. */
+.diagram-scroll, .bench-board {
+  background:
+    linear-gradient(to right, var(--white) 50%, transparent) left / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--white) 50%, transparent) right / 36px 100% no-repeat local,
+    linear-gradient(to right, rgba(11, 42, 64, .22), transparent) left 1px center / 14px calc(100% - 4px) no-repeat scroll,
+    linear-gradient(to left, rgba(11, 42, 64, .22), transparent) right 1px center / 14px calc(100% - 4px) no-repeat scroll;
+}
+.diagram svg { max-width: 100%; height: auto; }
+.diagram figcaption { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--ink-soft); text-align: center; }
+
+/* ---------- SYMBOLS ---------- */
+.circuit text { font: 500 13px var(--font); fill: var(--ink-soft); }
+.circuit .part-name { font-weight: 660; fill: var(--ink); }
+.circuit .part-letter { font-weight: 700; fill: var(--ink); }
+.circuit .part-small { font-size: 11.5px; fill: var(--ink); }
+.part-line { fill: none; stroke: var(--black); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.part-thin { stroke-width: 1.5; }
+.part-dashed { stroke-dasharray: 6 5; }
+.part-solid, .part-dot { fill: var(--black); }
+.part-solid { stroke: var(--black); stroke-width: 1; stroke-linejoin: round; }
+.part-arrow { stroke: #257de0; }
+.part-solid.part-arrow { fill: #257de0; }
+.part-body { fill: var(--white); stroke: var(--black); stroke-width: 2; }
+.part-chip { fill: #eef3f7; stroke: var(--black); stroke-width: 2; }
+.part-box { fill: #eef3f7; stroke: var(--black); stroke-width: 1.5; }
+.part-area { fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.part-shape { stroke: rgb(11 42 64 / .35); stroke-width: 1; }
+.part-led { stroke: var(--black); stroke-width: 1.5; stroke-linejoin: round; }
+.led-red { fill: #e8483a; } .led-yellow { fill: #f3c623; } .led-green { fill: #3fb364; } .led-blue { fill: #3d86e8; } .led-white { fill: #fdfdf4; }
+
+/* Things that change on the workbench */
+.glow-yellow { fill: #ffe27a; } .glow-green { fill: #97e3ae; } .glow-blue { fill: #a5cbff; } .glow-white { fill: #fff0a8; }
+.glow-red { fill: #ff9a8f; }
+.part-glow { filter: blur(6px); }
+.part-danger { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 2; stroke-dasharray: 5 4; }
+.part-turning { fill: none; stroke: #257de0; stroke-width: 3; stroke-dasharray: 14 10; stroke-linecap: round; }
+.part-touch { fill: transparent; cursor: pointer; }
+.part-switch, .part-button { cursor: pointer; }
+.probe-point circle { fill: var(--black); }
+.circuit .probe-point text { font-size: 12px; font-weight: 700; fill: var(--white); }
+.probe-red circle { fill: var(--bad); }
+.probe-black circle { fill: #000; stroke: var(--gold); stroke-width: 2.5; }
+
+/* ---------- THE WORKBENCH ---------- */
+.bench { display: grid; gap: 16px; justify-self: stretch; min-width: 0; padding: 16px; border: 1px solid var(--black); border-radius: var(--corner); background: var(--white); }
+.bench-board { overflow-x: auto; display: grid; justify-content: safe center; padding: 6px 0; }
+.bench-board svg { height: auto; max-width: 100%; min-width: min(100%, 300px); touch-action: manipulation; user-select: none; }
+.bench-board .probe-point { cursor: pointer; }
+.bench-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 22px; align-items: end; padding-top: 16px; border-top: 1px solid var(--line); }
+.explorer .bench-controls { padding-top: 0; border-top: 0; }
+.bench-controls .field { align-self: start; }
+.bench-controls .field label { display: flex; justify-content: space-between; gap: 12px; }
+.bench-controls input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--black); cursor: pointer; }
+.bench-controls .button[aria-pressed="true"] { background: var(--black); color: var(--white); }
+.slider-value { font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.bench-warnings { display: grid; gap: 8px; }
+.bench-warnings:empty { display: none; }
+.bench-warnings li { display: flex; gap: 11px; padding: 11px 14px; background: var(--bad-soft); border: 1px solid #e3b8b3; border-radius: var(--corner); }
+.bench-warnings .icon { margin-top: 3px; color: var(--bad); }
+.readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 1px; padding: 1px; }
+.readings > div { display: grid; gap: 2px; align-content: space-between; padding: 11px 14px; box-shadow: 0 0 0 1px var(--line); }
+.readings dt { font-size: .875rem; line-height: 1.35; color: var(--ink-soft); }
+.readings dd { font-size: 1.1875rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+.explorer-note { max-width: 68ch; }
+
+.meter { display: grid; gap: 12px; padding: 16px; background: var(--grey-1); border: 1px solid var(--line); border-radius: var(--corner); }
+.meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.meter-modes { display: flex; }
+.meter-mode { min-height: 40px; padding: 0 14px; background: var(--white); border: 1px solid var(--black); cursor: pointer; font-size: .9375rem; font-weight: 600; }
+.meter-mode + .meter-mode { border-left: 0; }
+.meter-mode[aria-pressed="true"] { background: var(--black); color: var(--white); }
+.meter-display { justify-self: stretch; padding: 14px 18px; background: var(--black); border-radius: var(--corner); color: var(--white); font: 600 1.875rem/1.2 var(--mono); text-align: right; }
+.probe-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.probe-row > span { display: flex; align-items: center; gap: 8px; min-width: 176px; font-weight: 600; }
+.probe-row .icon { fill: currentColor; }
+.probe-row-red .icon { color: var(--bad); }
+.probe-button { min-width: 42px; min-height: 42px; background: var(--white); border: 1px solid var(--edge); border-radius: var(--corner); font-weight: 680; cursor: pointer; }
+.probe-button:hover { background: var(--grey-2); }
+.probe-button[aria-pressed="true"] { background: var(--black); border-color: var(--black); color: var(--white); }
+
+/* ---------- CHARTS ---------- */
+.chart-figure { display: grid; gap: 10px; min-width: 0; justify-self: stretch; }
+.chart-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: .9375rem; }
+.diagram .chart-figure figcaption { margin-top: 0; padding-top: 0; border-top: 0; text-align: left; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.chart-legend li { display: flex; align-items: center; gap: 8px; }
+.chart-legend i, .chart-tip i { flex: none; width: 14px; height: 3px; border-radius: 2px; }
+.chart-holder { position: relative; }
+.chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.chart text { font: 500 13px var(--font); fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chart .chart-label { fill: var(--ink-soft); font-weight: 600; }
+.chart .chart-name { fill: var(--ink); font-weight: 660; }
+.chart-grid { fill: none; stroke: #e6e6ea; stroke-width: 1; }
+.chart-axis { fill: none; stroke: var(--edge); stroke-width: 1; }
+.chart-mark { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart-fill { opacity: .1; }
+.chart-dot { stroke: var(--white); stroke-width: 2; }
+.chart-hair { fill: none; stroke: var(--black); stroke-width: 1; }
+.chart-tip { position: absolute; top: 8px; z-index: 2; display: grid; gap: 3px; padding: 9px 12px; background: var(--white); border: 1px solid var(--black); border-radius: var(--corner); font-size: .875rem; line-height: 1.4; pointer-events: none; white-space: nowrap; }
+.chart-tip span { display: flex; align-items: center; gap: 8px; }
+.chart-figure details summary { font-size: .9375rem; }
+
+/* ---------- BREADBOARDS ---------- */
+.breadboard .hole { fill: #3c4a55; }
+.breadboard .hole-touch { fill: transparent; cursor: pointer; }
+.breadboard .hole-lit { fill: #f47230; }
+.breadboard text { font: 500 10px var(--font); fill: var(--ink-soft); }
+.breadboard .part-name { font-size: 12.5px; font-weight: 660; fill: var(--ink); paint-order: stroke; stroke: #f7f7f5; stroke-width: 4px; stroke-linejoin: round; }
+.breadboard .board-body { fill: #f7f7f5; stroke: var(--edge); }
+.breadboard .rail-plus { stroke: var(--bad); stroke-width: 1.5; }
+.breadboard .rail-minus { stroke: #257de0; stroke-width: 1.5; }
+.breadboard .jumper { fill: none; stroke-width: 4; stroke-linecap: round; }
+.breadboard .jumper-edge { fill: none; stroke: var(--white); stroke-width: 6; stroke-linecap: round; }
+.breadboard .leg { fill: none; stroke: #7d8a94; stroke-width: 2.5; stroke-linecap: round; }
+
+/* ---------- SAFETY, PARTS AND THE ENGINEERING REPORT ---------- */
+.why-note { padding: 2px 0 2px 18px; border-left: 3px solid var(--gold); }
+.why-note h3 { margin-bottom: 4px; }
+.safety { display: flex; gap: 14px; justify-self: stretch; padding: 16px 18px; background: #fdf8ea; border: 1px solid var(--gold); border-radius: var(--corner); }
+.safety > .icon { flex: none; margin-top: 2px; }
+.safety h3 { margin-bottom: 4px; }
+.parts-list { display: grid; gap: 6px; padding-left: 1.3em; list-style: disc; max-width: 68ch; }
+.report-table { width: 100%; border-collapse: collapse; }
+.report-table th { padding: 6px 8px 6px 0; font-size: .875rem; text-align: left; }
+.report-table td { padding: 0 8px 8px 0; vertical-align: top; }
+.report-table input { width: 100%; }
+@media (max-width: 720px) {
+  .diagram, .bench { padding: 12px; }
+  .probe-row > span { flex-basis: 100%; }
+  .report-table, .report-table tbody, .report-table tr, .report-table td { display: block; }
+  .report-table thead { display: none; }
+  .report-table tr { margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+}

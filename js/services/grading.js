@@ -30,7 +30,15 @@ window.MB = window.MB || {};
     if (!quizDone) return 0;
     return average(lesson.quiz.map((question, i) => (Number.isInteger(firsts?.[i]) && !question.options[firsts[i]]?.right ? 0.7 : 1)));
   };
-  const moduleBuilt = (course, module) => module.lessons.some((lesson) => MB.projects.forLesson(course.id, lesson.id)?.completedAt);
+  // Normally one finished project from any lesson is enough for a module. A level has one project that counts: its level project.
+  const countingLessons = (module) => (module.project ? module.lessons.filter((lesson) => lesson.id === module.project) : module.lessons);
+  const moduleBuilt = (course, module) => countingLessons(module).some((lesson) => MB.projects.forLesson(course.id, lesson.id)?.completedAt);
+  // Where a missing project can be done: at the project if it was started, otherwise at the last step of the lesson
+  const missingProject = (course, module) => {
+    const lessons = countingLessons(module);
+    const begun = lessons.map((one) => MB.projects.forLesson(course.id, one.id)).find(Boolean);
+    return begun ? `#/projects/${begun.id}` : `#/lesson/${course.id}/${lessons[lessons.length - 1].id}/6`;
+  };
 
   const result = (course) => {
     const lessons = MB.lessonsOf(course);
@@ -49,10 +57,7 @@ window.MB = window.MB || {};
     const lesson = lessons.find((one) => !MB.progress.isDone(course.id, one.id));
     if (lesson) open.push([`Finish all lessons. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`]);
     const module = course.modules.find((one) => !moduleBuilt(course, one));
-    if (module) {
-      const begun = module.lessons.map((one) => MB.projects.forLesson(course.id, one.id)).find(Boolean);
-      open.push([`Complete a project from every module. Next: ${module.title}`, begun ? `#/projects/${begun.id}` : `#/lesson/${course.id}/${module.lessons[module.lessons.length - 1].id}/6`]);
-    }
+    if (module) open.push([`${course.levels ? "Complete every level project" : "Complete a project from every module"}. Next: ${module.title}`, missingProject(course, module)]);
     if (!finalProject(course)?.completedAt) open.push(["Complete the final project", `#/final/${course.id}`]);
     else if (!review(course)) open.push(["Review your final project", `#/final/${course.id}`]);
     if (!open.length && total < MB.grading.pass) open.push([`Reach ${MB.grading.pass} points. Improve the final project and review it again`, `#/final/${course.id}`]);
@@ -74,38 +79,61 @@ window.MB = window.MB || {};
     return `MB-${new Date().getFullYear()}-${picks.slice(0, 4)}-${picks.slice(4)}`;
   };
 
-  const forCourse = (courseId) => MB.store.data.certificates.find((one) => one.courseId === courseId);
+  // part = 0 is the certificate for the whole course. Big courses also give one for every level.
+  const forLevel = (courseId, part) => MB.store.data.certificates.find((one) => one.courseId === courseId && (one.part || 0) === part);
+  const forCourse = (courseId) => forLevel(courseId, 0);
+  const titleOf = (certificate) => (certificate.level ? `${certificate.course}, ${certificate.level}` : certificate.course);
+
+  // Makes and saves a certificate. Without a name it waits: gives back "name".
+  const make = (course, more) => {
+    const name = MB.store.data.fullName;
+    if (!name) return "name";
+    const certificate = { id: newNumber(), courseId: course.id, course: course.title, level: "", part: 0, name, at: Date.now(), ...more };
+    MB.store.change((data) => { data.certificates.unshift(certificate); });
+    MB.store.log("certificate", `Earned the certificate for "${titleOf(certificate)}"`, `#/certificate/${certificate.id}`);
+    MB.toast(`Certificate earned: ${titleOf(certificate)}`);
+    return certificate;
+  };
+
+  // What is still missing for one level: [words, link]
+  const levelOpen = (course, part) => {
+    const lesson = part.lessons.find((one) => !MB.progress.isDone(course.id, one.id));
+    const module = part.modules.find((one) => !moduleBuilt(course, one));
+    return [lesson && [`Finish all lessons of this level. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`], module && ["Complete the level project with its report", missingProject(course, module)]].filter(Boolean);
+  };
   const cleanNumber = (typed) => typed.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   MB.certificates = {
     all: () => MB.store.data.certificates,
-    forCourse,
+    forCourse, forLevel, titleOf, levelOpen,
     // Finds a certificate, also if somebody typed the number without dashes or in small letters
     find: (id) => MB.store.data.certificates.find((one) => cleanNumber(one.id) === cleanNumber(id)),
 
-    // Makes the certificate if everything is done. Without a name it waits: gives back "name".
+    // Makes the certificate if everything is done
     issue(course) {
       const { passed, total } = result(course);
       if (!passed) return null;
-      if (forCourse(course.id)) return forCourse(course.id);
-      const name = MB.store.data.fullName;
-      if (!name) return "name";
-      const certificate = { id: newNumber(), courseId: course.id, course: course.title, name, at: Date.now(), score: total, skills: [...(MB.courseExtras[course.id]?.skills || [])] };
-      MB.store.change((data) => { data.certificates.unshift(certificate); });
-      MB.store.log("certificate", `Earned the certificate for "${course.title}"`, `#/certificate/${certificate.id}`);
-      MB.toast(`Certificate earned: ${course.title}`);
-      return certificate;
+      return forCourse(course.id) || make(course, { score: total, skills: [...(MB.courseExtras[course.id]?.skills || [])] });
     },
 
-    // Asks for the full name once, then makes the certificate
-    async claim(course) {
+    // The same for one level. part = one entry of MB.progress.partsOf(course)
+    issueLevel(course, part) {
+      if (!course.levels || levelOpen(course, part).length) return null;
+      return forLevel(course.id, part.number) || make(course, {
+        part: part.number, level: `Level ${part.number}: ${part.title}`,
+        score: Math.round(average(part.lessons.map((lesson) => quizScore(course, lesson))) * 100), skills: part.modules.flatMap((module) => module.skills || [])
+      });
+    },
+
+    // Asks for the full name once, then makes the certificate for the course, or for one level of it
+    async claim(course, part) {
       const answer = await MB.askForm({
         title: "Your name on the certificate", yes: "Make my certificate",
         fields: [{ name: "name", label: "Full name", value: MB.store.data.fullName, required: true, max: 60, hint: "Check the spelling. The name can't be changed on a finished certificate. It stays in this browser." }]
       });
       if (!answer) return null;
       MB.store.change((data) => { data.fullName = answer.name; });
-      return this.issue(course);
+      return part ? this.issueLevel(course, part) : this.issue(course);
     }
   };
 })();

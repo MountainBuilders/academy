@@ -1,7 +1,7 @@
 // store.js = the site's memory.
 // Everything a student does is kept in localStorage, a small notebook inside their own
-// browser. Nothing is sent anywhere. To move to real accounts later, this is the file
-// that would talk to a database instead: the rest of the site only uses MB.store.
+// browser. This file sends nothing anywhere. For students who sign in, js/services/account.js
+// also keeps a copy online: it listens to the changes here.
 window.MB = window.MB || {};
 
 (() => {
@@ -40,12 +40,16 @@ window.MB = window.MB || {};
   const list = (value) => (Array.isArray(value) ? value : []);
   const time = (value) => (Number.isFinite(value) ? value : null);
 
+  const tidyReport = (report) => ({
+    requirements: text(report.requirements), decisions: text(report.decisions), faults: text(report.faults), next: text(report.next),
+    tests: list(report.tests).filter(isObject).map((test) => ({ what: text(test.what), expected: text(test.expected), measured: text(test.measured) }))
+  });
   const tidyProject = (project) => ({
     id: text(project.id) || MB.newId(),
     name: text(project.name, "Untitled project"),
     description: text(project.description),
     category: text(project.category),
-    kind: ["python", "javascript", "web", "general"].includes(project.kind) ? project.kind : "general",
+    kind: ["python", "javascript", "web", "arduino", "general"].includes(project.kind) ? project.kind : "general",
     steps: list(project.steps).filter(isObject).map((step) => ({ text: text(step.text), done: step.done === true })),
     learned: text(project.learned),
     link: text(project.link),
@@ -54,6 +58,8 @@ window.MB = window.MB || {};
     open: list(project.open).filter((file) => typeof file === "string"),
     active: text(project.active),
     lesson: isObject(project.lesson) ? { courseId: text(project.lesson.courseId), lessonId: text(project.lesson.lessonId) } : null,
+    report: isObject(project.report) ? tidyReport(project.report) : null, // only electronics projects have one
+    handedInAt: time(project.handedInAt),
     createdAt: time(project.createdAt) || Date.now(),
     updatedAt: time(project.updatedAt) || Date.now(),
     completedAt: time(project.completedAt)
@@ -89,6 +95,7 @@ window.MB = window.MB || {};
   });
   const tidyCertificate = (one) => ({
     id: text(one.id), courseId: text(one.courseId), course: text(one.course), name: text(one.name),
+    level: text(one.level), part: time(one.part) || 0, // only for a certificate about one level of a course
     at: time(one.at) || Date.now(), score: time(one.score) || 0, skills: list(one.skills).filter((skill) => typeof skill === "string")
   });
 
@@ -171,6 +178,17 @@ window.MB = window.MB || {};
     listen(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+
+    // Swaps all the work for another version, for example the one from the student's account.
+    // Gives back false, and keeps the old version, if the new one doesn't fit in this browser.
+    replace(work) {
+      const before = data;
+      data = tidy(work);
+      const saved = save();
+      if (!saved) { data = before; save(); }
+      listeners.forEach((listener) => listener());
+      return saved;
     },
 
     // Adds a line to "Recent activity" and keeps the newest 60

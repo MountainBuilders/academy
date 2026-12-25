@@ -18,11 +18,11 @@ window.MB = window.MB || {};
       title: "New coding project", yes: "Create project",
       fields: [
         { name: "name", label: "Project name", required: true, max: 60 },
-        { name: "kind", label: "What will you write?", type: "select", value: "python", options: [["python", "Python"], ["javascript", "JavaScript"], ["web", "Web page (HTML, CSS and JavaScript)"]] }
+        { name: "kind", label: "What will you write?", type: "select", value: "python", options: [["python", "Python"], ["javascript", "JavaScript"], ["web", "Web page (HTML, CSS and JavaScript)"], ["arduino", "Arduino (C++), on a pretend Uno"]] }
       ]
     });
     if (!values) return;
-    const project = MB.projects.create({ ...values, category: values.kind === "web" ? "web-development" : "programming" });
+    const project = MB.projects.create({ ...values, category: { web: "web-development", arduino: "electronics" }[values.kind] || "programming" });
     MB.go(`#/code/${project.id}`);
   };
   MB.pages.code = ({ projectId }) => {
@@ -97,7 +97,7 @@ window.MB = window.MB || {};
         stopButton.disabled = !isRunning;
       }
     });
-    const run = () => { save(); panel.start({ files, entry: MB.mainFile[kind], answers: answerBox.value }); };
+    const run = () => { save(); panel.start({ files, entry: MB.mainFile[kind], answers: answerBox.value, world: files[MB.worldFile[kind]] }); };
     const runTests = async () => {
       const testFile = MB.testFile[kind];
       if (!(testFile in files)) {
@@ -111,7 +111,7 @@ window.MB = window.MB || {};
         openFile(testFile);
       }
       save();
-      panel.start({ files, entry: MB.mainFile[kind], tests: files[testFile], answers: answerBox.value });
+      panel.start({ files, entry: MB.mainFile[kind], tests: files[testFile], answers: answerBox.value, world: files[MB.worldFile[kind]] });
     };
 
     // ---------- THE EDITOR ----------
@@ -192,7 +192,7 @@ window.MB = window.MB || {};
     // New things go into the selected folder, or next to the selected file
     const here = () => (allFolders().includes(selected) ? selected : folderOf(selected || ""));
     const where = (folder) => (folder ? `It will be in the folder ${folder}.` : "It will be at the top of the project.");
-    const endings = { python: "helpers.py", javascript: "helpers.js", web: "about.html" };
+    const endings = { python: "helpers.py", javascript: "helpers.js", web: "about.html", arduino: "world.js" };
 
     const addFile = async () => {
       const folder = here();

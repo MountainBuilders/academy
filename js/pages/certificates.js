@@ -59,7 +59,7 @@ window.MB = window.MB || {};
         }),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" },
-            el("section", { class: "panel" }, el("h2", null, "Steps"), el("ol", { class: "build-steps" }, final.steps.map((step) => el("li", null, step)))),
+            el("section", { class: "panel" }, el("h2", null, "Steps"), el("ol", { class: "build-steps" }, final.steps.map((step) => el("li", null, MB.inline(step))))),
             el("section", { class: "panel" }, el("h2", null, "Review"),
               mine?.completedAt ? [
                 el("p", null, "Look at your project as if it were somebody else's. Better still, ask a person who knows the subject to do this with you. No teacher checks this review, so it's only worth something if it's honest."),
@@ -86,16 +86,17 @@ window.MB = window.MB || {};
     if (!certificate) return MB.pages.missing();
     const date = MB.certificateFile.longDate(certificate.at);
     const place = el("div", { class: "panel certificate" }, el("p", { class: "hint" }, "Drawing the certificate..."));
-    const words = `Certificate of completion for ${certificate.name}. Course: ${certificate.course}. Completed on ${date}. Number ${certificate.id}. Signed by Adrian Lopez, Founder, Mountain Builders.`;
+    const subject = MB.certificates.titleOf(certificate);
+    const words = `Certificate of completion for ${certificate.name}. ${certificate.level ? "Level" : "Course"}: ${subject}. Completed on ${date}. Number ${certificate.id}. Signed by Adrian Lopez, Founder, Mountain Builders.`;
     const share = async () => {
-      const text = `I completed the course "${certificate.course}" at Mountain Builders Academy on ${date}. Certificate number: ${certificate.id}`;
+      const text = `I completed ${certificate.level ? "" : "the course "}"${subject}" at Mountain Builders Academy on ${date}. Certificate number: ${certificate.id}`;
       MB.toast((await MB.copyText(text)) ? "Text copied. Paste it wherever you want to share it, and add the PDF." : "Copying didn't work", "good");
     };
     return {
-      title: `Certificate: ${certificate.course}`,
+      title: `Certificate: ${subject}`,
       content: [
         MB.pageHeader({
-          title: "Your certificate", text: certificate.course, crumbs: [["Skill profile", "#/profile"], ["Certificate"]],
+          title: "Your certificate", text: subject, crumbs: [["Skill profile", "#/profile"], ["Certificate"]],
           actions: [
             MB.button({ label: "Download PDF", icon: "download", onclick: () => MB.certificateFile.download(certificate) }),
             MB.button({ label: "Copy text to share", icon: "copy", kind: "plain", onclick: share })
@@ -104,9 +105,9 @@ window.MB = window.MB || {};
         place,
         el("section", { class: "panel stack" }, el("h2", null, "Send it to Mountain Builders"),
           el("p", null, "Download the PDF first, then start the email and attach the PDF yourself. A website can't attach files for you."),
-          MB.mailButtons({ subject: `My certificate: ${certificate.course}`, text: `Hi Mountain Builders,\n\nI finished the course "${certificate.course}" on ${date}.\nCertificate number: ${certificate.id}\n\nThe PDF is attached.` }),
+          MB.mailButtons({ subject: `My certificate: ${subject}`, text: `Hi Mountain Builders,\n\nI finished ${certificate.level ? "" : "the course "}"${subject}" on ${date}.\nCertificate number: ${certificate.id}\n\nThe PDF is attached.` }),
           el("p", { class: "hint" }, "Your certificate shows your name. If you're under 18, ask a parent or guardian before you send it.")),
-        el("div", { class: "panel panel-grey" }, el("p", null, "It shows that you completed the course. It isn't an accredited professional qualification. ",
+        el("div", { class: "panel panel-grey" }, el("p", null, `It shows that you completed the ${certificate.level ? "level" : "course"}. It isn't an accredited professional qualification. `,
           el("a", { href: `#/verify/${certificate.id}` }, "Look up this number")))
       ],
       ready: () => MB.certificateFile.draw(certificate).then((canvas) => {
@@ -124,7 +125,7 @@ window.MB = window.MB || {};
     const answer = !certificateId ? null
       : found ? el("section", { class: "panel" },
         el("div", { class: "solved" }, icon("circle-check", 22), el("div", null, el("strong", null, "This number is saved in this browser"), el("p", null, "Status: valid"))),
-        el("dl", { class: "why-list verify-list" }, [["Name", found.name], ["Course", found.course], ["Completed", MB.certificateFile.longDate(found.at)], ["Certificate number", found.id]]
+        el("dl", { class: "why-list verify-list" }, [["Name", found.name], ["Course", MB.certificates.titleOf(found)], ["Completed", MB.certificateFile.longDate(found.at)], ["Certificate number", found.id]]
           .map(([name, value]) => el("div", null, el("dt", null, name), el("dd", null, value)))))
         : el("section", { class: "panel" }, el("h2", null, "Not found in this browser"), el("p", null, "That doesn't mean the certificate is false. It may have been made on another device."));
     return {

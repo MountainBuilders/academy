@@ -106,6 +106,15 @@ window.MB = window.MB || {};
   MB.badgeList = (parts) => el("ul", { class: "badges" }, parts.map((part) => el("li", null, el("a", { href: `#/badge/${part.course.id}/${part.number}` }, medal(part),
     el("span", null, el("strong", null, part.title), el("span", null, part.finished ? part.course.title : `${part.done} of ${MB.plural(part.total, "lesson")}`))))));
 
+  // The certificate of one level: a button if it's earned, otherwise a list of what is still missing
+  MB.levelCertificate = (course, part) => {
+    const certificate = MB.certificates.issueLevel(course, part); // made automatically, as soon as there is a name for it
+    if (!certificate) return el("ul", { class: "needs" }, MB.certificates.levelOpen(course, part).map(([words, href]) => el("li", null, MB.tick(false, "Not yet"), el("a", { href }, words))));
+    const claim = async () => { const made = await MB.certificates.claim(course, part); if (made?.id) MB.go(`#/certificate/${made.id}`); };
+    return el("div", { class: "row" }, certificate.id ? MB.button({ label: "Open the level certificate", icon: "award", small: true, href: `#/certificate/${certificate.id}` })
+      : MB.button({ label: "Get the level certificate", icon: "award", small: true, onclick: claim }));
+  };
+
   MB.pages.badge = ({ courseId, number }) => {
     const course = MB.findCourse(courseId);
     const part = course && MB.progress.partsOf(course)[Number(number) - 1];
@@ -114,7 +123,7 @@ window.MB = window.MB || {};
     return {
       title: `Badge: ${part.title}`,
       content: [
-        MB.pageHeader({ title: part.title, text: `Part ${part.number} of ${part.of} of the course "${course.title}".`, crumbs: [["Progress", "#/progress"], [course.title, `#/course/${courseId}`], ["Badge"]] }),
+        MB.pageHeader({ title: part.title, text: `${part.word} ${part.number} of ${part.of} of the course "${course.title}".`, crumbs: [["Progress", "#/progress"], [course.title, `#/course/${courseId}`], ["Badge"]] }),
         el("div", { class: "columns" },
           el("section", { class: "panel badge-page" }, medal(part, 56),
             el("div", { class: "stack" },
@@ -122,10 +131,11 @@ window.MB = window.MB || {};
               el("p", null, part.finished ? "You solved every exercise and answered every question in this part." : `${part.done} of ${MB.plural(part.total, "lesson")} finished.`),
               !part.finished && MB.progressBar({ done: part.done, total: part.total, label: "Lessons finished" }),
               part.finished ? MB.shareMore("Share it", {
-                small: `Part ${part.number} of ${part.of}: ${course.title}`, title: part.title, feedback: false,
+                small: `${part.word} ${part.number} of ${part.of}: ${course.title}`, title: part.title, feedback: false,
                 text: `I finished "${part.title}" (${course.title}) at Mountain Builders Academy.\nThe most useful thing I learned: \n\nLearn it too, it's free: ${MB.config.site}`
-              }) : el("div", { class: "row" }, MB.button({ label: `Go to "${next.title}"`, after: "arrow-right", href: `#/lesson/${courseId}/${next.id}` })))),
-          el("section", { class: "panel panel-grey" }, el("h2", null, "Lessons in this part"),
+              }) : el("div", { class: "row" }, MB.button({ label: `Go to "${next.title}"`, after: "arrow-right", href: `#/lesson/${courseId}/${next.id}` })),
+              course.levels && el("div", { class: "stack" }, el("h3", null, "Level certificate"), MB.levelCertificate(course, part)))),
+          el("section", { class: "panel panel-grey" }, el("h2", null, `Lessons in this ${part.word.toLowerCase()}`),
             el("ul", { class: "build-list" }, part.lessons.map((lesson) => el("li", null, MB.tick(MB.progress.isDone(courseId, lesson.id)), el("a", { href: `#/lesson/${courseId}/${lesson.id}` }, lesson.title))))))
       ]
     };

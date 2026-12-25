@@ -15,9 +15,11 @@ window.MB = window.MB || {};
   const { el } = MB;
 
   // The main file of each kind of project
-  MB.mainFile = { python: "main.py", javascript: "main.js", web: "index.html" };
-  MB.testFile = { python: "tests.py", javascript: "tests.js", web: "tests.js" };
-  MB.kindNames = { python: "Python", javascript: "JavaScript", web: "Web page", general: "No code" };
+  MB.mainFile = { python: "main.py", javascript: "main.js", web: "index.html", arduino: "sketch.ino" };
+  MB.testFile = { python: "tests.py", javascript: "tests.js", web: "tests.js", arduino: "tests.js" };
+  // In a project, this file says what is connected to the pretend board (buttons, sensors)
+  MB.worldFile = { arduino: "world.js", python: "world.py" };
+  MB.kindNames = { python: "Python", javascript: "JavaScript", web: "Web page", arduino: "Arduino (C++)", general: "No code" };
 
   // Turns any value into readable text for the output, for example [1, 2, { name: "Ada" }]
   function describe(value, depth = 0, parents = []) {
@@ -68,6 +70,16 @@ window.MB = window.MB || {};
       send("output", { stream, text });
     };
     Object.assign(console, { log: print("out"), info: print("out"), debug: print("out"), table: print("out"), dir: print("out"), warn: print("err"), error: print("err") });
+    // For the pretend Arduino (js/services/arduino.js): text without a new line at the end, and the recording of its pins
+    self.screen = {
+      write(text, stream = "out") {
+        if (quiet) return;
+        if (printed.length > settings.printLimit) throw new Error("TooMuchOutput");
+        if (stream === "out") printed += text;
+        send("output", { stream, text });
+      },
+      board: (picture) => send("output", { stream: "board", text: JSON.stringify(picture) })
+    };
 
     // Count timers and downloads that are still going, to know when the program has ended
     const going = new Set();
@@ -155,7 +167,7 @@ window.MB = window.MB || {};
     .replace(/^Uncaught (\(in promise\) )?/, "")
     .replace(/Failed to execute 'importScripts' on 'WorkerGlobalScope': /, "");
 
-  const startJavaScript = ({ files, entry, tests, on }) => {
+  const startJavaScript = ({ files, entry, tests, on, source = files[entry] }) => {
     // Other .js files run before the main one, so main.js can use their functions
     const others = Object.keys(files).filter((name) => /\.js$/.test(name) && name !== entry && !/(^|\/)tests?\.js$/.test(name)).sort();
     const script = (name, code) => asAddress("text/javascript", code, name);
@@ -188,10 +200,32 @@ window.MB = window.MB || {};
     };
     on.status("running");
     worker.postMessage({
-      files: [...others, entry].map((name) => script(name, files[name])), source: files[entry],
+      files: [...others, entry].map((name) => script(name, files[name])), source,
       tests: tests && script(MB.testFile.javascript, tests), testFile: MB.testFile.javascript
     });
     return { stop: () => end() };
+  };
+
+  // ------------------------------------------------------------------- ARDUINO
+  // The sketch becomes JavaScript first (js/services/arduino.js), then it runs like any other JavaScript.
+  // world = what is connected to the pretend board, as text:  world.press(2, [1, 1.5]);
+  const startArduino = (job) => {
+    const main = MB.mainFile.arduino;
+    const fail = (message, line) => { job.on.failure({ message, file: main, line }); };
+    let sketch;
+    try {
+      sketch = MB.arduino.translate(job.files[main]);
+    } catch (problem) {
+      fail(`CompileError: ${problem.message}`, problem.line);
+      job.on.done();
+      return { stop() {} };
+    }
+    return startJavaScript({
+      ...job, source: job.files[main], entry: "start.js",
+      files: { "a-board.js": `(${MB.arduino.board})();`, "b-world.js": `self.world = (world) => { ${job.world || ""}\n};`, "c-sketch.js": sketch.js, "start.js": `self.startBoard(${JSON.stringify(sketch.warnings)});` },
+      // Errors carry the line of the sketch at the end: "DivideByZero: ... [line 12]"
+      on: { ...job.on, failure(problem) { const [, line] = problem.message.match(/\[line (\d+)\]/) || []; if (problem.file === MB.testFile.arduino) job.on.failure(problem); else fail(problem.message.replace(/^Error: /, "").replace(/ \[line \d+\]/, ""), Number(line) || undefined); } }
+    });
   };
 
   // -------------------------------------------------------------------- PYTHON
@@ -265,9 +299,13 @@ def explain(problem, entry):
     }
 
 
-def execute(source, entry, answers, screen):
+WORLD = None  # what is connected to the pretend Pico, or None if this program doesn't use a board
+
+
+def execute(source, entry, answers, screen, change=None):
     """Runs one program. Gives back its variables and, if it crashed, the error."""
     scope = {"__name__": "__main__", "__file__": entry, "__builtins__": builtins}
+    on_board = contextlib.nullcontext() if WORLD is None else OnBoard(WORLD, change)
     answers = list(answers)
 
     def ask(prompt=""):
@@ -281,15 +319,18 @@ def execute(source, entry, answers, screen):
     real_input, builtins.input = builtins.input, ask
     problem = None
     try:
-        with contextlib.redirect_stdout(screen), contextlib.redirect_stderr(screen):
+        with contextlib.redirect_stdout(screen), contextlib.redirect_stderr(screen), on_board:
             exec(compile(source, entry, "exec"), scope)
-    except SystemExit:
+    except (SystemExit, EndOfTime):
         pass
     except BaseException as error:
         problem = explain(error, entry)
     finally:
         builtins.input = real_input
         screen.flush()
+    if WORLD is not None:
+        scope["board"] = on_board.board
+        on_board.board.output = screen.text()
     return scope, problem
 
 
@@ -350,8 +391,11 @@ def run_tests(tests, scope, program, limit):
     return results
 
 
-def academy_run(files, entry, answers, tests, limit):
+def academy_run(files, entry, answers, tests, limit, world):
+    global WORLD, PICO_AGAIN
     files = json.loads(files)
+    uses_board = any(re.search(r"(?m)^\s*(from|import)\s+(machine|utime|dht)\b", text) for name, text in files.items() if name.endswith(".py"))
+    WORLD = world if uses_board else None
     # Start every run with a clean folder and forget files imported last time
     os.chdir("/")
     shutil.rmtree(HOME, ignore_errors=True)
@@ -369,8 +413,23 @@ def academy_run(files, entry, answers, tests, limit):
     if HOME not in sys.path:
         sys.path.insert(0, HOME)
 
+    def again(change):
+        """Lets tests run the program on the board once more, with other things connected to it."""
+        for name, module in list(sys.modules.items()):  # the project's own files start fresh too
+            if str(getattr(module, "__file__", "") or "").startswith(HOME):
+                del sys.modules[name]
+        quiet = Screen("out", limit, show=False)
+        with contextlib.redirect_stdout(quiet):
+            found, problem = execute(files[entry], entry, [], quiet, change)
+        assert not problem, f"In another situation your program stopped: {problem['message']}"
+        found["board"].get = found.get
+        return found["board"]
+
+    PICO_AGAIN = again
     screen = Screen("out", limit)
     scope, problem = execute(files[entry], entry, json.loads(answers), screen)
+    if uses_board:
+        send("board", json.dumps(scope["board"].picture()))
     results = []
     if tests and not problem:
         program = Program(files[entry], entry, scope, screen.text(), limit)
@@ -381,6 +440,9 @@ def academy_run(files, entry, answers, tests, limit):
             problem = explain(error, "tests.py")
     return json.dumps({"problem": problem, "tests": results})
 `;
+
+  // The pretend Raspberry Pi Pico (js/services/pico.js) comes before the part that runs the programs
+  const wholeHelper = pythonHelper.replace("\nWORLD = None", () => `${MB.pico}\nWORLD = None`);
 
   // This function also runs inside the worker, not here
   function pythonWorker(settings) {
@@ -419,7 +481,7 @@ def academy_run(files, entry, answers, tests, limit):
         await ready;
         // Fetches extra tools such as sqlite3 or numpy, only if the code imports them
         await withPage(() => python.loadPackagesFromImports(data.allCode, { messageCallback() {}, errorCallback() {} }));
-        const report = python.globals.get("academy_run")(data.files, data.entry, data.answers, data.tests, settings.printLimit);
+        const report = python.globals.get("academy_run")(data.files, data.entry, data.answers, data.tests, settings.printLimit, data.world);
         send("report", JSON.parse(report));
       } catch (problem) {
         send("crash", String(problem?.message || problem));
@@ -432,7 +494,7 @@ def academy_run(files, entry, answers, tests, limit):
 
   const wakePython = () => {
     if (python) return python;
-    const settings = { address: MB.config.pythonAddress, helper: pythonHelper, printLimit: MB.config.printLimit };
+    const settings = { address: MB.config.pythonAddress, helper: wholeHelper, printLimit: MB.config.printLimit };
     const code = `(${pythonWorker})(${JSON.stringify(settings)});`;
     // "module" is the newer kind of worker, the only kind Pyodide accepts
     const worker = new Worker(asAddress("text/javascript", code), { type: "module" });
@@ -461,7 +523,7 @@ def academy_run(files, entry, answers, tests, limit):
 
   let stopOther = null; // ends the Python program that is running now, if there is one
 
-  const startPython = ({ files, entry, tests, answers, on }) => {
+  const startPython = ({ files, entry, tests, answers, world, on }) => {
     stopOther?.(); // there is one Python, so only one program can run at a time
     const engine = wakePython();
     let over = false;
@@ -482,7 +544,7 @@ def academy_run(files, entry, answers, tests, limit):
       on.status("running");
       alarm = setTimeout(() => abort({ message: `TimeLimit: stopped after ${MB.config.pythonSeconds} seconds` }), MB.config.pythonSeconds * 1000);
       engine.worker.postMessage({
-        files: JSON.stringify(files), entry, tests: tests || "",
+        files: JSON.stringify(files), entry, tests: tests || "", world: world || "",
         answers: JSON.stringify(answers ? answers.split("\n") : []),
         allCode: Object.entries(files).filter(([name]) => /\.py$/.test(name)).map(([, code]) => code).join("\n")
       });
@@ -745,7 +807,7 @@ def academy_run(files, entry, answers, tests, limit):
         job.on.done();
         return { stop() {} };
       }
-      return { python: startPython, javascript: startJavaScript, web: startWeb }[job.kind](job);
+      return { python: startPython, javascript: startJavaScript, web: startWeb, arduino: startArduino }[job.kind](job);
     }
   };
 })();

@@ -52,6 +52,37 @@ window.MB = window.MB || {};
         });
       `
     },
+    arduino: {
+      "sketch.ino": code`
+        // sketch.ino is the program for the board. Press Run to try it on the pretend Uno.
+
+        const int LED = 13;
+
+        void setup() {
+          pinMode(LED, OUTPUT);
+          Serial.begin(9600);
+        }
+
+        void loop() {
+          digitalWrite(LED, HIGH);
+          delay(500);
+          digitalWrite(LED, LOW);
+          delay(500);
+          Serial.println("Blink");
+        }
+      `,
+      "world.js": code`
+        // What is connected to the pretend Uno. A real board doesn't need this file.
+        //   world.seconds(8)                      how long the test run lasts
+        //   world.press(2, [1, 1.5], [3, 3.2])    a button on pin 2, held from second 1 to 1.5 and from 3 to 3.2
+        //   world.volts("A0", 2.5)                2.5 V on pin A0
+        //   world.volts("A0", (t) => t / 2)       a voltage that rises by half a volt every second
+        //   world.distance(9, 10, 40)             a distance sensor (trigger 9, echo 10) with a wall at 40 cm
+
+        world.seconds(5);
+        world.name(13, "LED");
+      `
+    },
     general: {}
   };
 
@@ -86,6 +117,18 @@ window.MB = window.MB || {};
         find("#greet").click();
         equal(find("h1").textContent, "You clicked it!");
       });
+    `,
+    arduino: code`
+      // Each test looks at what the pretend Uno did.
+      //   board.rises(13)               the seconds at which pin 13 went on
+      //   board.value(13, 0.2)          what pin 13 was after 0.2 seconds
+      //   board.lines                   every line it printed
+      //   check(something, "message")   fails if something isn't true
+      //   equal(result, 5)              fails if they are different
+
+      test("The LED blinks", () => {
+        check(board.rises(13).length > 2, "Pin 13 should go on again and again");
+      });
     `
   };
 
@@ -99,13 +142,17 @@ window.MB = window.MB || {};
     project.updatedAt = Date.now();
   });
 
+  // An electronics project also has a short engineering report, see js/components/engineering-report.js
+  const emptyReport = () => ({ requirements: "", decisions: "", tests: Array.from({ length: 3 }, () => ({ what: "", expected: "", measured: "" })), faults: "", next: "" });
+
   const create = ({ name, description = "", category, kind, steps = [], files, lesson = null }) => {
     const project = {
       id: MB.newId(), name, description, category, kind,
       steps: steps.map((text) => ({ text, done: false })),
       learned: "", link: "",
       files: { ...(files || starters[kind]) }, folders: [], open: [], active: "",
-      lesson, createdAt: Date.now(), updatedAt: Date.now(), completedAt: null
+      lesson, report: category === "electronics" ? emptyReport() : null, handedInAt: null,
+      createdAt: Date.now(), updatedAt: Date.now(), completedAt: null
     };
     MB.store.change((data) => { data.projects.unshift(project); });
     MB.store.log("project", `Started the project "${name}"`, `#/projects/${project.id}`);
@@ -163,7 +210,7 @@ window.MB = window.MB || {};
   };
 
   MB.projects = {
-    find, change, create, forLesson, complete,
+    find, change, create, forLesson, complete, emptyReport,
     hasCode: (project) => project.kind !== "general",
     stepsDone: (project) => project.steps.filter((step) => step.done).length,
     reopen: (id) => change(id, (project) => { project.completedAt = null; }),

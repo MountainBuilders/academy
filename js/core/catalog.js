@@ -9,6 +9,7 @@ window.MB = window.MB || {};
     { id: "programming", title: "Programming", icon: "braces", text: "Write programs that solve real problems, starting with Python." },
     { id: "artificial-intelligence", title: "Artificial Intelligence", icon: "bot", text: "Get useful answers from AI tools, and know when to check them." },
     { id: "web-development", title: "Web Development", icon: "globe", text: "Build web pages with HTML, CSS and JavaScript." },
+    { id: "electronics", title: "Electronics and Hardware", icon: "cpu", text: "Design circuits, program microcontrollers and build devices that work." },
     { id: "animation", title: "Animation", icon: "clapperboard", text: "Make movement feel natural and tell a short story with it." },
     { id: "graphic-design", title: "Graphic Design", icon: "pen-tool", text: "Lay out posters, slides and thumbnails that people can read fast." },
     { id: "public-communication", title: "Public Communication", icon: "mic", text: "Plan a talk, open it well and speak with a steady voice." },
@@ -17,9 +18,17 @@ window.MB = window.MB || {};
   ];
 
   MB.courses = [];
+  MB.courseFiles = new Set(); // every course file that loaded. The check page uses it to find the ones that didn't.
+  const noteFile = () => MB.courseFiles.add(document.currentScript?.getAttribute("src"));
   MB.addCourse = (course) => {
-    course.file = document.currentScript?.getAttribute("src"); // the check page uses this to find files that didn't load
+    noteFile();
     MB.courses.push(course);
+  };
+  // A big course has one file for each level (see js/courses/electronics/). Each file adds its level to the course.
+  //   MB.addLevel("electronics", { title, text, skills, project: "the lesson with the level project", lessons })
+  MB.addLevel = (courseId, level) => {
+    noteFile();
+    MB.findCourse(courseId).modules.push(level);
   };
 
   // ---------- LOOKING THINGS UP ----------
@@ -59,6 +68,22 @@ window.MB = window.MB || {};
     const indents = lines.filter((line) => line.trim()).map((line) => line.match(/^ */)[0].length);
     const extra = indents.length ? Math.min(...indents) : 0;
     return lines.map((line) => line.slice(extra)).join("\n") + "\n";
+  };
+
+  // Pictures inside a lesson are written as text too. js/core/markdown.js draws them.
+  //   circuit` battery 0,4 0,0 B1 9V ... `      see js/services/circuit-solver.js
+  //   breadboard` resistor h3 h7 330 ... `      see js/components/breadboard.js
+  const picture = (name) => (parts) => `\`\`\`${name}\n${MB.code(parts)}\`\`\``;
+  MB.lessonCircuit = picture("circuit");
+  MB.lessonBreadboard = picture("breadboard");
+
+  // A chart from formulas:  chart({ x: { label: "Time", unit: "s", max: 5 }, y: { label: "Voltage", unit: "V", max: 10 }, lines: [{ name: "Capacitor", of: (t) => 9 * (1 - Math.exp(-t)) }] })
+  // The points are calculated here, so the text only holds numbers.
+  MB.lessonChart = ({ lines, ...rest }) => {
+    const { min = 0, max } = rest.x;
+    const pointsOf = ({ of, points }) => (points || Array.from({ length: 121 }, (_, i) => { const x = min + (max - min) * i / 120; return [x, of(x)]; }))
+      .map((point) => point.map((value) => Number(value.toPrecision(5))));
+    return `\`\`\`chart\n${JSON.stringify({ ...rest, lines: lines.map(({ of, ...line }) => ({ ...line, points: pointsOf({ of, ...line }) })) })}\n\`\`\``;
   };
 
   // Puts the frame that every web page needs around the part that matters:

@@ -5,7 +5,20 @@ window.MB = window.MB || {};
 (() => {
   const { el, icon } = MB;
 
-  // kind      = "python", "javascript" or "web"
+  // A list of checks, each with a tick or a cross: [{ name, passed, message }]
+  MB.testList = (tests) => {
+    const passed = tests.filter((test) => test.passed).length;
+    return el("div", { class: `tests ${passed === tests.length && tests.length ? "tests-passed" : ""}` },
+      el("h3", null, tests.length ? `${passed} of ${MB.plural(tests.length, "check")} passed` : "No checks were found"),
+      el("ul", null, tests.map((test) => el("li", { class: test.passed ? "test-good" : "test-bad" },
+        icon(test.passed ? "check" : "x", 17),
+        el("div", null,
+          el("span", { class: "only-for-screen-readers" }, test.passed ? "Passed: " : "Not yet: "),
+          el("span", null, test.name),
+          !test.passed && el("p", { class: "test-message" }, test.message))))));
+  };
+
+  // kind      = "python", "javascript", "web" or "arduino"
   // fit       = make a web preview exactly as high as its page, and leave out the line above it
   // onplace   = called when the student clicks "Go to line 3"
   // onask     = called when the student clicks "Ask about this error"
@@ -17,7 +30,8 @@ window.MB = window.MB || {};
     const screen = el("pre", { class: "screen", tabindex: 0, "aria-label": "Program output", hidden: true });
     const problemBox = el("div", { role: "alert" });
     const testBox = el("div", { role: "status" });
-    const node = el("div", { class: "output-panel" }, status, testBox, problemBox, stage, screen);
+    const pinBox = el("div", { class: "pin-recording" }); // what the pins of a pretend Arduino or Pico did
+    const node = el("div", { class: "output-panel" }, status, testBox, problemBox, stage, screen, pinBox);
 
     let job = null;       // the program that is running or showing its page
     let running = false;
@@ -56,7 +70,8 @@ window.MB = window.MB || {};
       const help = MB.explainError(problem.message);
       const place = problem.line && `line ${problem.line}${problem.file ? ` of ${problem.file}` : ""}`;
       const [, name = "Error", detail = problem.message] = problem.message.match(/^(\w+):\s*([\s\S]*)$/) || [];
-      const names = { TimeLimit: "Time ran out", TooMuchOutput: "Too much output", InputNeeded: "Waiting for an answer", PythonMissing: "Python isn't available", FileMissing: "File missing" };
+      const names = { TimeLimit: "Time ran out", TooMuchOutput: "Too much output", InputNeeded: "Waiting for an answer", PythonMissing: "Python isn't available", FileMissing: "File missing",
+        CompileError: "The compiler stopped", OutsideTheList: "Outside the list", DivideByZero: "Divided by zero", NoSuchPin: "No such pin", NoInterrupt: "No interrupt here" };
       MB.fill(problemBox, el("div", { class: "problem" },
         el("h3", null, icon("circle-alert", 18), `${names[name] || name}${place ? ` on ${place}` : ""}`),
         el("p", { class: "problem-message" }, detail),
@@ -69,27 +84,19 @@ window.MB = window.MB || {};
       if (problem.line) onplace?.(problem, false); // mark the line, but don't move the cursor
     };
 
-    const showTests = (tests) => {
-      const passed = tests.filter((test) => test.passed).length;
-      MB.fill(testBox, el("div", { class: `tests ${passed === tests.length && tests.length ? "tests-passed" : ""}` },
-        el("h3", null, tests.length ? `${passed} of ${MB.plural(tests.length, "check")} passed` : "No checks were found"),
-        el("ul", null, tests.map((test) => el("li", { class: test.passed ? "test-good" : "test-bad" },
-          icon(test.passed ? "check" : "x", 17),
-          el("div", null,
-            el("span", { class: "only-for-screen-readers" }, test.passed ? "Passed: " : "Not yet: "),
-            el("span", null, test.name),
-            !test.passed && el("p", { class: "test-message" }, test.message)))))));
-    };
+    const showTests = (tests) => { MB.fill(testBox, MB.testList(tests)); };
 
-    const start = ({ files, entry, tests, answers }) => {
+    // world = what is connected to a pretend Arduino or Pico, see js/services/arduino.js and js/services/pico.js
+    const start = ({ files, entry, tests, answers, world }) => {
       stop();
-      MB.fill(screen); MB.fill(problemBox); MB.fill(testBox);
+      MB.fill(screen); MB.fill(problemBox); MB.fill(testBox); MB.fill(pinBox);
       screen.hidden = true;
       result = { problem: null, tests: null, output: "" };
+      let recording = null;
       startedAt = performance.now();
       setRunning(true);
       job = MB.runner.start({
-        kind, files, entry, tests, answers, fit, holder: stage,
+        kind, files, entry, tests, answers, world, fit, holder: stage,
         on: {
           status(what) {
             status.textContent = what === "loading"
@@ -98,6 +105,10 @@ window.MB = window.MB || {};
             if (what === "running") startedAt = performance.now();
           },
           output(piece) {
+            if (piece.stream === "board") { // not text, but a recording of the pins
+              recording = JSON.parse(piece.text);
+              return MB.fill(pinBox, recording.pins.length > 0 && MB.pinTimeline({ ...recording, space: status.clientWidth }));
+            }
             result.output += piece.text;
             waiting.push(piece);
             drawing ||= requestAnimationFrame(draw);
@@ -120,6 +131,7 @@ window.MB = window.MB || {};
             const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
             status.textContent = result.problem ? "Stopped by an error."
               : kind === "web" ? "Your page is ready. Try it below."
+              : recording && !tests ? `Finished. That was ${Number(recording.seconds.toFixed(1))} s on the pretend board.${result.output || recording.pins.length ? "" : " It didn't print anything and used no pins."}`
               : result.output || tests ? `Finished in ${seconds} s.`
               : `Finished in ${seconds} s. It didn't print anything. Use ${kind === "python" ? "print()" : "console.log()"} to show a value.`;
             onresult?.(result);

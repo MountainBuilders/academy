@@ -52,6 +52,7 @@ window.MB = window.MB || {};
     ["progress", "progress"],
     ["profile", "profile"],
     ["settings", "settings"],
+    ["account", "account"],
     ["privacy", "privacy"],
     ["check", "check"] // only for people who write courses, so it isn't in the menu
   ];

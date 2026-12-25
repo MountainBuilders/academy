@@ -22,8 +22,9 @@ window.MB = window.MB || {};
     ["progress", "#/progress", "mountain", "Progress"],
     ["profile", "#/profile", "user", "Skill Profile"],
     ["background", "#/background", "wallpaper", "Background Editor"],
+    MB.account.on && ["account", "#/account", "shield", "Account"], // only when accounts are switched on in js/config.js
     ["settings", "#/settings", "settings", "Settings"]
-  ];
+  ].filter(Boolean);
   const links = menu.map(([page, href, picture, label]) => el("a", { href, "data-page": page }, icon(picture, 20), el("span", null, label)));
   MB.fill(document.getElementById("menu-links"), links.map((link) => el("li", null, link)));
 
@@ -72,4 +73,5 @@ window.MB = window.MB || {};
   MB.backgrounds.show();
   MB.ai.check();
   MB.startRouter();
+  MB.account.start();
 })();
