@@ -64,6 +64,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 | The address of the site in shared messages | `site` in `js/config.js` |
 | Ads and sponsors | `js/content/partners.js` (see "Ads" below) |
 | What the privacy page says | `js/pages/privacy.js` |
+| The logo | Replace `images/logo-192.png` (192 x 192, see-through corners) and `images/logo-64.png` (the same picture, 64 x 64). `js/content/logo-data.js` is the big one written as text, for certificates, and `images/share.jpg` shows it too. Ask Claude to renew those two. |
 | The founder's photo | Replace `images/founder.jpg`. Phone photos can contain the place where they were taken, so save a smaller copy without that first. |
 | The founder's words | the top of `js/pages/dashboard.js` |
 | How a certificate looks | `js/services/certificate-file.js` |
