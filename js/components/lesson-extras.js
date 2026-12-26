@@ -1,12 +1,13 @@
-// lesson-extras.js = small things around a lesson: the video player, your own video, a box for notes, and "Was this lesson helpful?"
+// lesson-extras.js = small things around a lesson: the video player, a row with a play button, your own video, a box for notes,
+// and "Was this lesson helpful?"
 window.MB = window.MB || {};
 
 (() => {
   const { el, icon } = MB;
 
   // ---------- THE YOUTUBE PLAYER ----------
-  // Your own videos and the CS50 videos (js/components/cs50.js) use the same one. It has to stay YouTube's own
-  // player, and nothing may lie on top of it: those are YouTube's rules.
+  // All videos on this site use the same one. It has to stay YouTube's own player, and nothing may lie on top of it:
+  // those are YouTube's rules.
   // start and end = only this part, in seconds. tall = a Short, which is higher than wide.
   MB.youtubePlayer = ({ code, title, tall, start, end }) => {
     const wishes = new URLSearchParams({ autoplay: 1, rel: 0 }); // rel=0: afterwards, YouTube suggests only videos of the same channel
@@ -21,6 +22,41 @@ window.MB = window.MB || {};
   // Only one video plays at a time. Whoever starts one hands over a function that closes it again.
   let closeLast = null;
   MB.onlyVideo = (close) => { closeLast?.(); closeLast = close; };
+
+  // ---------- A ROW WITH A PLAY BUTTON ----------
+  // Used for videos by other people. A click opens the player below the row, a second click closes it.
+  // YouTube is only contacted after the click.
+  //   maker = who made it   about = the words below the title   seconds = its length   start and end = only this part
+  MB.clock = (text) => text.split(":").reduce((sum, part) => sum * 60 + Number(part), 0); // MB.clock("1:24:59") = 5099 seconds
+  MB.videoRow = ({ code, title, maker, about, seconds, start = 0, end = 0, wanted }) => {
+    const watch = `https://www.youtube.com/watch?v=${code}${start ? `&t=${start}s` : ""}`;
+    const minutes = Math.max(1, Math.round(((end || seconds) - start) / 60));
+    const sign = el("span", { class: "video-sign" }, icon("play", 16));
+    const inside = [sign, el("span", { class: "lesson-words" }, el("strong", null, title), el("span", null, about)),
+      el("span", { class: "video-time" }, MB.duration(minutes))];
+    // wanted = somebody searched for this video, so the page moves here (js/core/router.js looks for these two words)
+    const line = (...parts) => el("li", { class: wanted && "video-wanted", "data-start": wanted, "data-focus": wanted }, parts);
+
+    // YouTube refuses to play inside a page that was opened with a double-click, so it opens in its own tab there
+    if (location.protocol === "file:") return line(el("a", { class: "video-row", href: watch, target: "_blank", rel: "noopener" }, inside));
+
+    const place = el("div");
+    const button = el("button", { type: "button", class: "video-row" }, inside);
+    const show = (isOpen) => {
+      button.setAttribute("aria-expanded", String(isOpen));
+      MB.fill(sign, icon(isOpen ? "x" : "play", 16));
+      MB.fill(place, isOpen && el("div", { class: "video-box" }, MB.youtubePlayer({ code, title: `${title} (${maker})`, start, end }),
+        el("a", { href: watch, target: "_blank", rel: "noopener" }, "Open on YouTube")));
+    };
+    button.addEventListener("click", () => {
+      if (place.hasChildNodes()) return MB.onlyVideo(null);
+      MB.onlyVideo(() => show(false)); // closes the video that was open before
+      show(true);
+      return place.scrollIntoView({ block: "nearest" });
+    });
+    show(false);
+    return line(button, place);
+  };
 
   // ---------- YOUR VIDEO ----------
   // The links are in js/content/lesson-videos.js. YouTube is only contacted after a student presses play.

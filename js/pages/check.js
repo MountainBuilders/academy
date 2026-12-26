@@ -153,6 +153,17 @@ window.MB = window.MB || {};
     Object.entries(more).forEach(([ours, theirs]) => {
       if (!MB.findCourse(ours) || !theirs.every((id) => cs50Courses.some((one) => one.id === id))) problems.push(`cs50-videos.js: "more" names a course that doesn't exist (${ours}).`);
     });
+    // Videos by other people: every line is complete, and every lesson has a video from this list or from CS50
+    Object.entries(MB.youtubeVideos).forEach(([place, list]) => {
+      if (!MB.findLesson(...place.split("/"))) problems.push(`youtube-videos.js: there is no lesson called "${place}".`);
+      list.forEach(([title, code, length, maker]) => {
+        if (!isText(title) || !isText(maker) || !/^[\w-]{11}$/.test(code) || !/^\d+(:\d\d)+$/.test(length)) problems.push(`youtube-videos.js: a video of "${place}" needs a title, a code with 11 signs, a length such as "7:30", and who made it.`);
+      });
+    });
+    Object.keys(MB.youtubeNotes).forEach((id) => { if (!MB.findCourse(id)) problems.push(`youtube-videos.js: there is a sentence for the course "${id}", but no such course.`); });
+    MB.courses.flatMap((course) => lessonsIn(course).map((lesson) => `${course.id}/${lesson.id}`)).forEach((place) => {
+      if (!MB.youtubeVideos[place]?.length && !lessons[place]) problems.push(`youtube-videos.js: the lesson "${place}" has no video yet.`);
+    });
     MB.showcase.forEach((one) => {
       if (one.permission !== true) problems.push(`showcase.js: "${one.title}" is hidden, because it doesn't say  permission: true .`);
       if (![one.title, one.maker, one.text].every(isText)) problems.push(`showcase.js: "${one.title || "a project without a title"}" needs a title, a maker and a text.`);
@@ -281,7 +292,7 @@ window.MB = window.MB || {};
           el("p", null, "There is probably a typing mistake inside, such as a missing comma or bracket. Press F12, open Console and reload the page. The red line names the file and the line number.")),
         el("section", { class: "panel stack" }, el("h2", null, "Challenges, videos and showcase"),
           mistakes.length ? el("ul", { class: "why-list" }, mistakes.map((words) => el("li", null, words)))
-            : el("p", null, `${MB.plural(MB.challengeList.length, "challenge")}, ${MB.plural(Object.keys(MB.lessonVideos).length, "video")} of your own, ${MB.plural(MB.cs50.videos.length, "CS50 video")} and ${MB.plural(MB.showcase.length, "showcase project")}. Nothing to fix.`)),
+            : el("p", null, `${MB.plural(MB.challengeList.length, "challenge")}, ${MB.plural(Object.keys(MB.lessonVideos).length, "video")} of your own, ${MB.plural(MB.cs50.videos.length, "CS50 video")}, ${MB.plural(Object.values(MB.youtubeVideos).flat().length, "video")} by other people and ${MB.plural(MB.showcase.length, "showcase project")}. Nothing to fix.`)),
         el("section", { class: "panel stack" }, el("h2", null, "Courses"),
           el("div", { class: "check-form" }, MB.field({ label: "What to check", input: choice }), startButton, stopButton),
           el("p", { class: "hint" }, "Keep this page in view until it's finished, because browsers slow down pages you can't see. Python code needs the internet."),

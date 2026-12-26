@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 10 courses with 131 lessons, each course with a final project and a certificate. Two are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device) and Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
+It has 10 courses with 131 lessons, each lesson with a video from YouTube, and each course with a final project and a certificate. Two are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device) and Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -22,6 +22,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
+| YouTube videos in every lesson | Finished. 127 videos by other people in 118 lessons, and the other 13 lessons have one from CS50. They were chosen by topic, maker and length, and nobody has watched all of them to the end yet. Videos can disappear from YouTube, so play a few now and then. The rules for using them are at the top of `js/content/youtube-videos.js`. |
 | Videos from CS50 | Finished. 209 videos from Harvard's free computer science courses, in 23 lessons, next to our courses, and all together at `index.html#/cs50`. They play from YouTube, so YouTube has to stay reachable. Read the rules at the top of `js/content/cs50-videos.js`. |
 | Quick Review | Finished. Questions from finished lessons come back after 2, 7, 21, 60 and 120 days. |
 | Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 36 in total. |
@@ -51,6 +52,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 | Tax rates, retirement limits and other money numbers that change every year | `js/content/money-facts.js`. Its first lines say where to look them up. |
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
+| YouTube videos by other people, and which lesson shows which one | `js/content/youtube-videos.js` |
 | CS50 videos, and which lesson shows which one | `js/content/cs50-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |
 | Mission, values, Bible verse, your email address, your social media, and links to use instead of email | `js/config.js` |
@@ -321,7 +323,7 @@ The site has places for ads, but they are switched off. Open the site with `?spa
 
 **Your own sponsors** work right away: add a sponsor, change `on` to `true`, and upload the file. They use no cookies and no tracking.
 
-Pages with CS50 videos never show ads. CS50 shares its videos only for things that don't earn money, so ask CS50 before this site earns anything, or take the videos out.
+Pages with videos by other people never show your ads. That means the first step of every lesson and the CS50 pages. YouTube can still show its own ads inside its player. You can't switch them off, and you earn nothing from them. CS50, Khan Academy and TED-Ed share their videos only for things that don't earn money, so ask the makers before this site earns anything, or take the videos out.
 
 **Google AdSense** needs more:
 
@@ -337,5 +339,7 @@ Never click your own ads and never ask others to. Google closes accounts for tha
 ## Made by others
 
 CodeMirror 5.65 (code editor), Lucide (icons) and Archivo and Great Vibes (fonts) are in this folder with their licenses in `vendor/`. Python for browsers is called Pyodide and comes from cdn.jsdelivr.net.
+
+The YouTube videos in the lessons belong to the people who made them. Their names stand next to each video and in `js/content/youtube-videos.js`. Mountain Builders isn't connected with them.
 
 The CS50 videos belong to CS50 at Harvard University and its teachers. They are under the license [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and play from YouTube. Mountain Builders isn't connected with Harvard or CS50.

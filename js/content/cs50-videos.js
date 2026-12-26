@@ -7,7 +7,8 @@
 // 2. We say who made them. CS50 shares its courses under the license CC BY-NC-SA 4.0:
 //    https://cs50.harvard.edu/x/license/  "BY" means: name the makers and link to the license.
 // 3. We don't earn money with them. That is the "NC" in the license (non-commercial). So pages with these
-//    videos never show ads. Before this site earns money in any other way, ask CS50 or take the videos out.
+//    videos never show ads of ours. Before this site earns money in any other way, ask CS50 or take the videos out.
+//    (YouTube can show its own ads in its player. We can't switch them off, and we get nothing from them.)
 // 4. Nobody may think that Harvard or CS50 works with us. So: no logos, and the page says it clearly.
 // 5. The privacy page names YouTube and links to its rules (js/pages/privacy.js).
 // 6. The site isn't made for children under 13. If that ever changes, YouTube has to be told first:

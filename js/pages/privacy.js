@@ -39,7 +39,8 @@ window.MB = window.MB || {};
           MB.usesGoogleAds() ? [
             el("p", null, "This site shows ads from Google. Google and its partners use cookies to show and count ads, and may use earlier visits to this or other websites. We ask Google not to base the ads on what you did before."),
             el("p", null, "You can switch off personalized ads in ", out("https://adssettings.google.com", "Google's Ads Settings"), ". Read ", out("https://policies.google.com/technologies/partner-sites", "how Google uses information from sites like this one"), ".")
-          ] : el("p", null, on && sponsors.length ? "Some pages show a sponsor. It's a normal picture and link from this site, without cookies or tracking." : "This site has no ads right now. If that changes, this page will say how they work.")),
+          ] : el("p", null, on && sponsors.length ? "Some pages show a sponsor. It's a normal picture and link from this site, without cookies or tracking." : "We show no ads right now. If that changes, this page will say how they work."),
+          el("p", null, "YouTube can show its own ads in its player, for example before a video starts. We can't switch them off, and we earn nothing from ads in videos by other people.")),
         part("Questions", el("p", null, `Write to ${email}.`))
       ]
     };
