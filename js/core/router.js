@@ -50,6 +50,8 @@ window.MB = window.MB || {};
     ["tools", "tools"],
     ["tools/:part", "tools"],
     ["background", "background"],
+    ["fitness", "fitness"],
+    ["fitness/:part", "fitness"],
     ["projects", "projects"],
     ["projects/:projectId", "project"],
     ["teams", "teams"],

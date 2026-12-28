@@ -247,6 +247,7 @@ window.MB = window.MB || {};
     eraseEverything() {
       data = fresh();
       try { localStorage.removeItem(DATA); } catch { /* nothing was stored */ }
+      MB.fitness?.erase(); // the Fitness Planner keeps its answers in a drawer of its own
       this.setPhoto("");
       listeners.forEach((listener) => listener());
     }

@@ -16,6 +16,7 @@ window.MB = window.MB || {};
     ["chat", "#/chat", "message-square", "AI Chat"],
     ["toolkit", "#/toolkit", "layers", "Prompt Toolkit"],
     ["tools", "#/tools", "compass", "AI Tools"],
+    ["fitness", "#/fitness", "dumbbell", "Fitness Planner"],
     ["projects", "#/projects", "folder-kanban", "Projects"],
     ["showcase", "#/showcase", "star", "Showcase"],
     ["join", "#/join", "users", "Join the Team"],

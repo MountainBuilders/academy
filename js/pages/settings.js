@@ -74,7 +74,7 @@ window.MB = window.MB || {};
       }
     });
     const erase = async () => {
-      const sure = await MB.askConfirm({ title: "Erase everything?", text: "Your progress, projects, prompts, conversations and background will be deleted from this browser" + (MB.account.state === "in" ? " and from your account" : "") + ". Without a backup, they can't be brought back.", yes: "Erase everything", danger: true });
+      const sure = await MB.askConfirm({ title: "Erase everything?", text: "Your progress, projects, prompts, conversations, fitness plan and background will be deleted from this browser" + (MB.account.state === "in" ? " and from your account" : "") + ". Without a backup, they can't be brought back.", yes: "Erase everything", danger: true });
       if (!sure) return;
       MB.store.eraseEverything();
       MB.backgrounds.show();
