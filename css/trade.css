@@ -1,0 +1,89 @@
+/* trade.css = the pictures, tests and simulators of the trades courses (Elevator Mechanics). */
+
+/* ---------- drawings: js/components/trade-drawing.js ---------- */
+.trade-text { font: 620 14px var(--font); fill: var(--ink); }
+.trade-small { font-size: 12px; font-weight: 560; }
+.trade-big { font-size: 18px; font-weight: 720; }
+.trade-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.trade-body { fill: var(--white); stroke-width: 2; stroke-linejoin: round; }
+.trade-soft { fill: #e6eef4; stroke-width: 2; stroke-linejoin: round; }
+
+/* ---------- parts of a lesson ---------- */
+.objectives { justify-self: stretch; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--corner); }
+.objectives h3 { margin: 0 0 10px; }
+.objectives .badge { float: right; }
+.terms { display: grid; justify-self: stretch; margin: 0; border-top: 1px solid var(--line); }
+.terms > div { display: grid; grid-template-columns: minmax(130px, 1fr) 3fr; gap: 4px 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.terms dt { font-weight: 680; }
+.terms dd { margin: 0; max-width: 62ch; }
+.worked { justify-self: stretch; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--corner); background: var(--white); }
+.worked h3 { margin: 0 0 10px; }
+.worked ol { display: grid; gap: 7px; margin: 10px 0 0; padding-left: 24px; }
+.more-exercises { display: grid; gap: 10px; justify-items: start; justify-self: stretch; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--corner); }
+.why-note ul { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
+.level-test { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- tests: js/pages/tests.js ---------- */
+.option-picked { border-color: var(--black); background: var(--grey-2); }
+.option:disabled { cursor: default; color: inherit; opacity: 1; }
+.option:disabled:hover { border-color: var(--edge); }
+.option-right:disabled, .option-right:disabled:hover { background: var(--good-soft); border-color: var(--good); }
+.option-wrong:disabled, .option-wrong:disabled:hover { background: var(--bad-soft); border-color: var(--bad); }
+.test-bar { position: sticky; top: calc(var(--top) + 8px); z-index: 5; display: grid; gap: 8px; padding: 12px 18px; }
+.test-bar > div:first-child { display: flex; align-items: center; gap: 10px; }
+.test-bar span { margin-left: auto; color: var(--ink-soft); }
+.test-bar strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.test-bar .is-late { color: var(--bad); }
+.passage { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--corner); }
+.passage h3 { margin: 0 0 8px; }
+.score-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.score-row { display: grid; gap: 6px; }
+.score-row > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.score-row.is-weak span { color: var(--bad); font-weight: 620; }
+.test-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.test-list a { display: flex; align-items: center; gap: 13px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.test-list a:hover { background: var(--grey-1); }
+.test-list a > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
+.test-list a > span:nth-child(2) > span, .test-best { color: var(--ink-soft); font-size: .9375rem; }
+.test-best { text-align: right; }
+.fact-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; list-style: none; }
+.fact-tiles li { display: grid; align-content: start; gap: 2px; }
+.fact-tiles strong { font-size: 1.75rem; line-height: 1.15; }
+.fact-tiles span { color: var(--ink-soft); font-size: .9375rem; }
+
+/* ---------- ladder logic: js/components/ladder-logic.js ---------- */
+.ladder-wire, .ladder-rail { fill: none; stroke: var(--black); stroke-width: 2; }
+.ladder-rail { stroke-width: 4; }
+.ladder-contact rect, .ladder-coil rect, .ladder-coil circle { fill: var(--white); stroke: none; }
+.ladder-contact path, .ladder-coil circle, .ladder-coil rect { stroke: var(--black); stroke-width: 2.4; fill: none; }
+.ladder-contact rect { fill: none; }
+.ladder-contact.is-on rect, .ladder-coil.is-on circle, .ladder-coil.is-on rect { fill: #bfe8d6; }
+.ladder-gap { fill: var(--grey-1); stroke: var(--edge); stroke-dasharray: 5 4; }
+.ladder-inputs .button { touch-action: none; user-select: none; }
+.ladder-inputs .button[aria-pressed="true"] { background: var(--black); color: var(--white); }
+.ladder-lamps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.ladder-lamps li { display: flex; align-items: center; gap: 8px; }
+.ladder-lamp { width: 14px; height: 14px; border: 1.5px solid var(--black); border-radius: 50%; }
+.ladder-lamps .is-on .ladder-lamp { background: #19a974; }
+.ladder-box { font-family: var(--mono); }
+.ladder-keys .button { font-family: var(--mono); }
+
+/* ---------- the elevator: js/components/elevator-sim.js ---------- */
+.elevator { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 22px; align-items: start; }
+.elevator-shaft svg { width: 100%; height: auto; }
+.elevator-state { font-size: 1.125rem; font-weight: 680; }
+.elevator-panel h3 { margin: 4px 0 0; font-size: 1rem; }
+.elevator-panel .button[aria-pressed="true"] { background: var(--black); color: var(--white); }
+.elevator-halls { display: grid; gap: 6px; }
+.elevator-halls .row { align-items: center; }
+.elevator-halls span:first-child { min-width: 58px; }
+.elevator-fault { display: flex; align-items: center; gap: 10px; }
+.elevator-log { min-height: 120px; margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: .9375rem; }
+.elevator-log li:first-child { color: var(--ink); }
+
+@media (max-width: 720px) {
+  .terms > div { grid-template-columns: 1fr; }
+  .elevator { grid-template-columns: 1fr; }
+  .elevator-shaft { justify-self: center; max-width: 260px; }
+  .test-best { display: none; }
+}

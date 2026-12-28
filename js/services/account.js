@@ -83,6 +83,7 @@ window.MB = window.MB || {};
       courses: joinCourses(online.courses, here.courses),
       projects: byId(online.projects, here.projects, "updatedAt"),
       certificates: byId(online.certificates, here.certificates, "at"),
+      tests: byId(online.tests, here.tests, "at").sort((a, b) => b.at - a.at),
       toolkit: { marks: { ...online.toolkit?.marks, ...here.toolkit?.marks }, prompts: byId(online.toolkit?.prompts, here.toolkit?.prompts, "createdAt") },
       reviews: newest(online.reviews, here.reviews),
       recall: newest(online.recall, here.recall),

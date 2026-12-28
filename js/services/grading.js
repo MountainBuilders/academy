@@ -58,6 +58,8 @@ window.MB = window.MB || {};
     if (lesson) open.push([`Finish all lessons. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`]);
     const module = course.modules.find((one) => !moduleBuilt(course, one));
     if (module) open.push([`${course.levels ? "Complete every level project" : "Complete a project from every module"}. Next: ${module.title}`, missingProject(course, module)]);
+    const test = course.gate && course.modules.map((_, i) => MB.tests.levelTest(course, i + 1)).find((one, i) => !MB.tests.passed(course, i + 1)); // courses with level tests
+    if (test) open.push([`Pass every level test. Next: ${test.title}`, `#/test/${course.id}/${test.id}`]);
     if (!finalProject(course)?.completedAt) open.push(["Complete the final project", `#/final/${course.id}`]);
     else if (!review(course)) open.push(["Review your final project", `#/final/${course.id}`]);
     if (!open.length && total < MB.grading.pass) open.push([`Reach ${MB.grading.pass} points. Improve the final project and review it again`, `#/final/${course.id}`]);
@@ -99,7 +101,8 @@ window.MB = window.MB || {};
   const levelOpen = (course, part) => {
     const lesson = part.lessons.find((one) => !MB.progress.isDone(course.id, one.id));
     const module = part.modules.find((one) => !moduleBuilt(course, one));
-    return [lesson && [`Finish all lessons of this level. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`], module && [course.category === "electronics" ? "Complete the level project with its report" : "Complete the level project", missingProject(course, module)]].filter(Boolean);
+    const test = MB.tests.levelTest(course, part.number);
+    return [lesson && [`Finish all lessons of this level. Next: ${lesson.title}`, `#/lesson/${course.id}/${lesson.id}`], module && [course.category === "electronics" ? "Complete the level project with its report" : "Complete the level project", missingProject(course, module)], test && !MB.tests.passed(course, part.number) && ["Pass the level test", `#/test/${course.id}/${test.id}`]].filter(Boolean);
   };
   const cleanNumber = (typed) => typed.toUpperCase().replace(/[^A-Z0-9]/g, "");
 

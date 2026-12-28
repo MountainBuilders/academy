@@ -42,6 +42,7 @@ window.MB = window.MB || {};
       answers: [
         ["mic", "Speaking without freezing up", "At school, on camera, in a team", "speak-so-people-listen", "You want people to listen when you talk. You plan one short talk and practice it step by step.", "content-production"],
         ["briefcase", "Turning an idea into a business", "Find out if people want it", "business-basics", "You have ideas and want to know if they can work. You learn to ask people and check the numbers first.", "speak-so-people-listen"],
+        ["hammer", "Getting into a skilled trade", "Math, mechanics, electricity, elevators", "elevator-mechanics", "You want a trade with a paid apprenticeship. This course starts at zero and prepares you for the aptitude test, the interview and the first lessons of an elevator apprenticeship.", "electronics"],
         ["wallet", "Handling my own money well", "Budget, taxes, debt, investing", "financial-literacy", "You want to be in charge of your money. You start with one honest look at where it goes, and you finish with a complete plan.", "business-basics"]
       ]
     },

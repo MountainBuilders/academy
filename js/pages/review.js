@@ -12,7 +12,7 @@ window.MB = window.MB || {};
   //   showAnswer: say what is right and why, then wait for "Next"
   //   notSure:    adds the choice "I'm not sure"
   const askOne = (box, { question, count, place, showAnswer, notSure }) => new Promise((resolve) => {
-    const heading = el("h2", { tabindex: "-1", class: "ask" }, MB.inline(question.ask));
+    const heading = el("h2", { tabindex: "-1", class: "ask" }, MB.inline(question.ask), question.picture && MB.markdown(question.picture));
     const after = el("div", { class: "stack" });
     const choose = (picked) => {
       if (!showAnswer) return resolve(picked?.right === true);

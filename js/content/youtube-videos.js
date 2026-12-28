@@ -172,12 +172,81 @@ MB.youtubeVideos = {
   "electronics/iot-systems": [["What is MQTT and How It Works", "EIxdz-2rhLs", "4:05", "Rui Santos"]],
   "electronics/pcb-architecture": [["Ground Balance, PCB Design Best Practices, and Common Pitfalls", "DcninUyq0Pw", "13:08", "Sierra Circuits, with Rick Hartley"]],
   "electronics/prototyping": [["EVT DVT PVT Explained: How Many Units to Build and What to Prove", "xhTppltlP7Y", "6:23", "LA New Product Development Team"]],
-  "electronics/reliability-testing": [["What Is Failure Mode and Effects Analysis (FMEA)?", "WXqsNNrFMY8", "5:51", "MATLAB"]]
+  "electronics/reliability-testing": [["What Is Failure Mode and Effects Analysis (FMEA)?", "WXqsNNrFMY8", "5:51", "MATLAB"]],
+
+  "elevator-mechanics/numbers": [
+    ["Introduction to order of operations", "ClYdw4d4OmA", "9:40", "Khan Academy"],
+    ["Adding and Subtracting Integers Using a Simple Method", "jVvvUiExjes", "12:54", "The Organic Chemistry Tutor"]],
+  "elevator-mechanics/fractions-decimals": [["Adding and Subtracting Fractions with Unlike Denominators", "mzHNameg1zE", "6:08", "Mashup Math"]],
+  "elevator-mechanics/percent-ratio": [["Percent of a number: 3 easy methods", "6t3BXCzCyCA", "8:32", "MooMooMath and Science"]],
+  "elevator-mechanics/equations": [["Multi-Step Equations", "p9KxtRgfVvs", "10:48", "TabletClass Math"]],
+  "elevator-mechanics/formulas": [["Literal Equations: Solving for a Variable", "GgCk-1C-EQI", "4:55", "Mario's Math Tutoring"]],
+  "elevator-mechanics/powers": [["Exponent Rules and Scientific Notation", "kmNFw-HZAng", "23:27", "Marisa May"]],
+  "elevator-mechanics/systems-functions": [["Solving Systems of Equations by Elimination and Substitution", "oKqtgz2eo-Y", "10:27", "The Organic Chemistry Tutor"]],
+  "elevator-mechanics/geometry": [["Volume and Surface Area of a Cylinder", "aEpkAtf2L54", "11:14", "The Organic Chemistry Tutor"]],
+  "elevator-mechanics/trigonometry": [["Basic Trigonometry: Sin Cos Tan", "bSM7RNSbWhM", "12:25", "NancyPi"]],
+  "elevator-mechanics/applied-math": [["How to Read an Inch Ruler or Tape Measure", "RQOBkOJQFwE", "6:19", "WeldNotes"]],
+  "elevator-mechanics/physics": [["Kinetic Energy, Work, and Power", "hY6Tn_dwUGU", "7:49", "The Physics Universe"]],
+  "elevator-mechanics/levers-pulleys": [
+    ["Understanding Pulleys", "su1SxFrGGaU", "7:18", "iPREP"],
+    ["Hydraulics Basics: How a Hydraulic System Actually Works", "AvbwbwA5cns", "3:14", "e - MIND"]],
+  "elevator-mechanics/gears-torque": [["Never be confused by gear ratios again", "txQs3x-UN34", "8:06", "driving 4 answers"]],
+  "elevator-mechanics/motors": [["Induction Motor Explained", "EWZkFX48vu0", "4:42", "Engineering Explained"]],
+  "elevator-mechanics/mechanical-reasoning": [["Mechanical Aptitude Tests: Questions and Answers", "RPvwCpaChUA", "8:37", "CareerVidz"]],
+  "elevator-mechanics/tools-measuring": [["Exploring Basic Hand Tools", "5b5UaXjFBZs", "13:08", "Wm.T.Spaeder"]],
+  "elevator-mechanics/electricity": [["How Electricity Works", "mc979OhitAg", "10:11", "The Engineering Mindset"]],
+  "elevator-mechanics/ohms-law": [["Ohm's Law Explained", "HsLLq6Rm5tU", "10:00", "The Engineering Mindset"]],
+  "elevator-mechanics/series-parallel": [["Series and Parallel Circuits", "x2EuYqj_0Uk", "8:05", "Bozeman Science"]],
+  "elevator-mechanics/combination-circuits": [["How to Combine Resistors with both Series and Parallel", "mKV4xE9OhUw", "8:39", "Dan the Tutor"]],
+  "elevator-mechanics/electrical-components": [
+    ["How Relays Work", "n594CkrP6xE", "14:02", "The Engineering Mindset"],
+    ["What is a Contactor?", "08ozhRb7HEU", "9:47", "RealPars"]],
+  "elevator-mechanics/electrical-drawings": [["How to Read Electrical Diagrams", "GHhcyH99inE", "10:54", "Upmation"]],
+  "elevator-mechanics/electronics-basics": [
+    ["Diodes Explained", "Fwj_d3uO5g8", "11:32", "The Engineering Mindset"],
+    ["Transistor (BJT) as a Switch", "WRm2oUw4owE", "6:05", "GreatScott!"]],
+  "elevator-mechanics/sensors": [["Inductive, Capacitive and Photoelectric Sensors Explained", "j2wKUtIiz_I", "4:22", "Engineering Easy"]],
+  "elevator-mechanics/control-electronics": [["Understanding Logic Gates", "INEtYZqtjTo", "7:28", "Spanning Tree"]],
+  "elevator-mechanics/electronic-troubleshooting": [["How to Use a Multimeter", "SLkPtmnglOI", "10:33", "SparkFun Electronics"]],
+  "elevator-mechanics/automation": [["Industrial Automation Control Systems 101", "ofvYvwBkGyY", "9:32", "RealPars"]],
+  "elevator-mechanics/plc": [
+    ["What is Ladder Logic?", "Q4g2o4nTJqI", "1:30", "RealPars"],
+    ["Ladder Logic Tutorial for Beginners: Basic PLC Instructions", "v5rTUwdDmqw", "5:57", "PLC Academy"]],
+  "elevator-mechanics/control-logic": [
+    ["Principle of a Finite State Machine", "vrUJrG6xzr4", "2:56", "Sylvester Solutions"],
+    ["PLC Ladder Logic Latching Circuit for Beginners", "O6J20A_3bdI", "4:39", "Shane Welcher SR"]],
+  "elevator-mechanics/programming": [["How to Write a While Loop and If Statement in Python", "km7S2yxl1Ac", "12:29", "Joe Lapsansky"]],
+  "elevator-mechanics/elevator-types": [
+    ["How Does an Elevator Work?", "rKp4pe92ljg", "11:33", "Jared Owen"],
+    ["Types of Elevators: Hydraulic, Traction, and MRL Explained", "X8sKAAjP714", "24:17", "Young Architect"]],
+  "elevator-mechanics/hoistway-car": [["What Is an Elevator Shaft? Structure, Components, Pit, Overhead", "fJ2_Oh4r-GQ", "5:49", "EKCNE"]],
+  "elevator-mechanics/doors-signals": [["Elevator Door Operator", "VGaqNfzvf4A", "1:28", "SAFE ELEVATOR"]],
+  "elevator-mechanics/elevator-control": [["The Science Behind Elevators", "xOayymoIl8U", "4:31", "Spanning Tree"]],
+  "elevator-mechanics/elevator-safety": [["What Is an Overspeed Governor?", "yEnuCG3IOHA", "7:25", "VISUAL ELEVATORS"]],
+  "elevator-mechanics/codes-safety": [
+    ["The Six Steps of a Lockout Tagout Procedure", "llakj9-maBE", "3:21", "XO Safety"],
+    ["Construction Safety: Focus Four", "9jlZEQuVTAM", "3:23", "Tri-North Builders"]],
+  "elevator-mechanics/blueprints": [
+    ["Plans, Elevations, Sections and Details", "GiAhzL2BSKA", "6:09", "Compass&Square"],
+    ["Understanding Engineering Drawings", "ht9GwXQMgpo", "22:34", "The Efficient Engineer"]],
+  "elevator-mechanics/documentation": [["How Good Documentation Will Make You a Better Technician", "WPi0_fu-Hhg", "18:39", "HumbleMechanic"]],
+  "elevator-mechanics/diagnostic-thinking": [["5 Whys: a simple method for root cause analysis", "JLDKPj1TG1k", "4:00", "iProcess Consulting"]],
+  "elevator-mechanics/fault-recognition": [["Vibration Analysis for Beginners", "BPMjYJ_HoWk", "9:10", "ADASH"]],
+  "elevator-mechanics/technical-problem-solving": [["Electrical Troubleshooting Basics", "zdrUX6_LGmE", "5:22", "RSP Supply"]],
+  "elevator-mechanics/aptitude-math-mechanical": [["Mechanical Pulleys, Gears and Levers: Simple Examples", "ohLbU-zscc8", "4:34", "Fire Recruitment Australia"]],
+  "elevator-mechanics/aptitude-reading-space": [
+    ["Top 10 Tips for the SAT Reading Section", "fSJ28iZ9AwI", "7:25", "Magoosh"],
+    ["7 Spatial Reasoning Test Questions, Answers and Tips", "FiMKdjEifUU", "11:01", "CareerVidz"]],
+  "elevator-mechanics/application": [
+    ["Learning by Doing: NEIEP and the Apprentice-Mechanic Partnership", "zbWXrCHU7Sc", "1:52", "ElevatorInfo"],
+    ["STAR Interview Method Explained", "dWK26jZgsM8", "8:56", "EPM"]],
+  "elevator-mechanics/readiness": [["Retrieval Practice: Spaced Repetition", "nuqWGfcBd6s", "5:41", "AAMC"]]
 };
 
 // A sentence below the videos of a whole course. Leave a course out if it doesn't need one.
 MB.youtubeNotes = {
   "ai-basics": "AI tools change fast, so buttons and names in a video can look different today.",
   "financial-literacy": "A video can be a few years old or come from another country. For tax rates and limits, use the numbers in the lesson.",
-  "electronics": "Some videos show wall power. Only watch that, and never copy it. In this course you work with batteries and USB."
+  "electronics": "Some videos show wall power. Only watch that, and never copy it. In this course you work with batteries and USB.",
+  "elevator-mechanics": "Some videos show wall power, machines or elevator equipment from the inside. Only watch that, and never copy it. That work is for trained people with a license."
 };

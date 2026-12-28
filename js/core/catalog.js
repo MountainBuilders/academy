@@ -10,6 +10,7 @@ window.MB = window.MB || {};
     { id: "artificial-intelligence", title: "Artificial Intelligence", icon: "bot", text: "Get useful answers from AI tools, and know when to check them." },
     { id: "web-development", title: "Web Development", icon: "globe", text: "Build web pages with HTML, CSS and JavaScript." },
     { id: "electronics", title: "Electronics and Hardware", icon: "cpu", text: "Design circuits, program microcontrollers and build devices that work." },
+    { id: "skilled-trades", title: "Skilled Trades", icon: "hammer", text: "Prepare for an apprenticeship: math, mechanics, electricity and the systems of the trade." },
     { id: "animation", title: "Animation", icon: "clapperboard", text: "Make movement feel natural and tell a short story with it." },
     { id: "graphic-design", title: "Graphic Design", icon: "pen-tool", text: "Lay out posters, slides and thumbnails that people can read fast." },
     { id: "public-communication", title: "Public Communication", icon: "mic", text: "Plan a talk, open it well and speak with a steady voice." },
@@ -77,6 +78,8 @@ window.MB = window.MB || {};
   const picture = (name) => (parts) => `\`\`\`${name}\n${MB.code(parts)}\`\`\``;
   MB.lessonCircuit = picture("circuit");
   MB.lessonBreadboard = picture("breadboard");
+  MB.lessonTrade = picture("trade");   // gears, levers, triangles, see js/components/trade-drawing.js
+  MB.lessonLadder = picture("ladder"); // PLC programs, see js/components/ladder-logic.js
 
   // A chart from formulas:  chart({ x: { label: "Time", unit: "s", max: 5 }, y: { label: "Voltage", unit: "V", max: 10 }, lines: [{ name: "Capacitor", of: (t) => 9 * (1 - Math.exp(-t)) }] })
   // The points are calculated here, so the text only holds numbers.

@@ -1,5 +1,5 @@
 // charts.js = line charts, charts with sliders ("explorers"), and the pin recorder of the virtual boards.
-//   MB.lineChart({ x: { label, unit, max }, y: { label, unit, max }, lines: [{ name, points: [[0, 0], [1, 5]] }], marks: [{ y: 3.3, name: "Limit" }] })
+//   MB.lineChart({ x: { label, unit, max }, y: { label, unit, max }, lines: [{ name, points: [[0, 0], [1, 5]] }], marks: [{ y: 3.3, name: "Limit" }] })   (a mark with  atStart: true  has its name on the left)
 //   MB.explorer({ sliders, chart, reads, say })   see the electronics course for examples
 //   MB.pinTimeline({ seconds, pins, space })      what the pins of a board did over time. space = how many pixels wide it can be
 window.MB = window.MB || {};
@@ -71,7 +71,7 @@ window.MB = window.MB || {};
     for (const mark of marks) {
       const upright = mark.x !== undefined;
       picture.append(draw("path", { class: "chart-mark", d: upright ? `M${toX(mark.x)},${top} V${bottom}` : `M${left},${toY(mark.y)} H${right}` }),
-        draw("text", { x: upright ? toX(mark.x) + (mark.x > xMax * 0.75 ? -6 : 6) : right, y: upright ? top + 10 : toY(mark.y) - 6, "text-anchor": upright && mark.x <= xMax * 0.75 ? "start" : "end" }, mark.name));
+        draw("text", { x: upright ? toX(mark.x) + (mark.x > xMax * 0.75 ? -6 : 6) : mark.atStart ? left + 6 : right, y: upright ? top + 10 : toY(mark.y) - 6, "text-anchor": mark.atStart || (upright && mark.x <= xMax * 0.75) ? "start" : "end" }, mark.name));
     }
     lines.forEach((one, i) => {
       const color = paint(one, i);

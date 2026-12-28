@@ -38,6 +38,12 @@ window.MB = window.MB || {};
       [4, () => fields.length > 0 && fields.every((field) => isText(field.label) && isText(field.help) && Number.isFinite(field.answer)), "Each field needs a label, a help text and an answer that is a number."],
       [4, () => isText(solution), "It needs a solution that explains the sums."]
     ],
+    ladder: ({ ladder, rungs, tests, solution }) => [
+      [4, () => isText(rungs) && (ladder.match(/^\s*rung \? ->/gm) || []).length === rungs.length, "Every gap ( rung ? -> ) needs a label in rungs."],
+      [4, () => MB.checkLadder({ ladder, tests }, rungs.map(() => "")).some((one) => !one.passed), "The empty ladder already passes every test."],
+      [4, () => MB.checkLadder({ ladder, tests }, solution.rungs).every((one) => one.passed), `The solution fails: ${(() => { try { return MB.checkLadder({ ladder, tests }, solution.rungs).filter((one) => !one.passed).map((one) => `${one.name} (${one.message})`).join(", "); } catch (problem) { return problem.message; } })()}`],
+      [4, () => isText(solution.text), "It needs a solution with a text that explains it."]
+    ],
     circuit: ({ bench, goals, solution }) => [
       [4, () => goals.length > 0 && goals.every(([name, isTrue]) => isText(name) && typeof isTrue === "function"), "A circuit exercise needs goals, each with a name and a check."],
       [4, () => !MB.checkCircuit({ bench, goals }, {}).every((goal) => goal.passed), "The circuit that students start with already reaches every goal, so there is nothing to solve."],
@@ -65,11 +71,11 @@ window.MB = window.MB || {};
 
   // Every drawing in a lesson is drawn once, to see whether it works. Gives back what went wrong.
   const drawingProblem = (parts) => {
-    const texts = [...(JSON.stringify(parts) || "").matchAll(/```(circuit|breadboard|chart)\\n(.*?)```/g)].map(([, name, text]) => [name, JSON.parse(`"${text}"`)]);
+    const texts = [...(JSON.stringify(parts) || "").matchAll(/```(circuit|breadboard|chart|trade|ladder)\\n(.*?)```/g)].map(([, name, text]) => [name, JSON.parse(`"${text}"`)]);
     for (const [name, text] of texts) {
       try {
         if (name === "chart") MB.lineChart(JSON.parse(text));
-        else (name === "circuit" ? MB.circuitFigure : MB.breadboardFigure)(text);
+        else ({ circuit: MB.circuitFigure, breadboard: MB.breadboardFigure, trade: MB.tradeFigure, ladder: MB.ladderFigure })[name](text);
       } catch (problem) { return `${name}: ${problem.message} (${text.trim().split("\n")[0]})`; }
     }
     return "";
@@ -89,6 +95,8 @@ window.MB = window.MB || {};
       [1, () => !course.levels || (isText(lesson.why) && !/^\s*```/.test(lesson.explain[0])), "A lesson in a big course needs why (\"Why it matters\"), and explain has to start with words."],
       [1, () => !course.levels || !/:\s*$/.test(lesson.explain[0]), "The first paragraph ends with a colon, but \"Why it matters\" comes right after it."],
       [2, () => demo.text || demo.before || demo.files, "The demo needs text, files, or before and after."],
+      [2, () => !demo?.ladder || canDraw(() => MB.ladderLab({ ladder: demo.ladder }).node.querySelector("svg")), "The ladder of the demo doesn't work. Look at the console (F12)."],
+      [2, () => !course.gate || [lesson.objectives, lesson.summary, lesson.terms?.flat(), lesson.stage].every(isText) && lesson.worked?.every((one) => isText(one.title) && isText(one.steps)), "A lesson in this course needs stage, objectives, terms, worked examples and a summary."],
       [2, () => !demo?.bench || canDraw(() => MB.circuitBench({ ...demo.bench, live: false })), "The workbench of the demo doesn't work. Look at the console (F12)."],
       [2, () => !demo?.explorer || canDraw(() => MB.explorer(demo.explorer)), "The chart with sliders doesn't work. Look at the console (F12)."],
       [3, () => !practice?.bench || canDraw(() => MB.circuitBench({ ...practice.bench, live: false })), "The workbench of the practice doesn't work. Look at the console (F12)."],
@@ -96,7 +104,7 @@ window.MB = window.MB || {};
       [2, () => !demo?.files || (hasMainFile(demo) && (!demo.open || demo.open in demo.files)), "The demo needs a kind and its main file, and open must be the name of one of its files."],
       [3, () => practice.steps.length > 0 && practice.steps.every((step) => isText(step.task)), "The practice needs steps, each with a task."],
       [3, () => !practice?.files || hasMainFile(practice), "The practice needs a kind and its main file."],
-      [4, () => makeExerciseRules, "The kind of the exercise must be python, javascript, web, arduino, circuit, written or numbers."],
+      [4, () => makeExerciseRules, "The kind of the exercise must be python, javascript, web, arduino, circuit, ladder, written or numbers."],
       [4, () => isText(exercise.task) && isText(exercise.hints), "The exercise needs a task and at least one hint."],
       ...(makeExerciseRules?.(exercise) || []),
       [5, () => quiz.length > 0, "The quiz has no questions."],
@@ -167,6 +175,14 @@ window.MB = window.MB || {};
     MB.showcase.forEach((one) => {
       if (one.permission !== true) problems.push(`showcase.js: "${one.title}" is hidden, because it doesn't say  permission: true .`);
       if (![one.title, one.maker, one.text].every(isText)) problems.push(`showcase.js: "${one.title || "a project without a title"}" needs a title, a maker and a text.`);
+    });
+    // Tests: every level has one, every subject has a name, and every lesson that is recommended exists
+    Object.entries(MB.courseTests).forEach(([id, tests]) => {
+      const course = MB.findCourse(id);
+      if (!course) return problems.push(`course-tests.js: there is no course called "${id}".`);
+      if (course.gate) course.modules.forEach((_, i) => { if (!MB.tests.levelTest(course, i + 1)) problems.push(`course-tests.js: level ${i + 1} of "${id}" has no test.`); });
+      tests.forEach((test) => test.sections.forEach(({ subject }) => { if (!MB.testSubjects[subject]) problems.push(`course-tests.js: there is no subject called "${subject}".`); }));
+      Object.values(MB.testSubjects).flatMap(([, list]) => list).concat(MB.questionBank.map((one) => one.lesson)).forEach((lesson) => { if (!MB.findLesson(id, lesson)) problems.push(`The tests name a lesson that doesn't exist: "${lesson}".`); });
     });
     const { on, sponsors, google } = MB.partners;
     sponsors.forEach((one) => { if (!isText(one.name) || !/^https?:\/\/\S+\.\S+/.test(one.link || "")) problems.push(`partners.js: "${one.name || "a sponsor without a name"}" needs a name and a link that starts with https://`); });

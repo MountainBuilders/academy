@@ -295,6 +295,50 @@ window.MB = window.MB || {};
           ["Documentation", "A stranger could build it again, and the documents say honestly what it can't do."]
         ]
       }
+    },
+    "elevator-mechanics": {
+      foundations: ["None. The first level starts with plus, minus and fractions, and every technical word is explained.", "It's a long course: 45 lessons in 9 levels. Each level opens when you pass the test of the one before. If you already know a level, take its test right away.", "It prepares you for the aptitude test, the interview and the first months of an apprenticeship. It **doesn't make you an elevator mechanic**. That takes four to five years of paid training, and in most states a license."],
+      skills: ["Technical math without a calculator", "Forces, levers, gears, pulleys and hydraulics", "Reading schematics and ladder diagrams", "Measuring and finding faults in simulated circuits", "Reading simple PLC programs", "Explaining how elevators work and which safety systems they have", "Reading blueprints, manuals and procedures", "Writing clear work records", "Preparing for an aptitude test and an interview"],
+      ai: {
+        used: "Elevator companies use software that watches doors, brakes and motors and reports when a value slowly changes. Mechanics use AI tools to search long manuals and to write reports. What's safe is still decided by a trained person at the machine.",
+        tools: ["Claude", "ChatGPT", "Gemini"],
+        can: ["Explain a math question in a second way", "Write practice questions with solutions", "Ask you interview questions and comment on your answers", "Turn rough notes into a tidy record"],
+        human: ["Deciding whether an elevator is safe", "Every job with your hands", "Checking numbers in the original manual", "Telling only true stories in an interview"],
+        prompt: "I'm preparing for the aptitude test and the interview of an elevator apprenticeship. My weakest subject is [SUBJECT]. Give me one question at a time without the solution. After my answer, tell me what was right, show the way to the solution, and make the next question a little harder.",
+        check: ["Calculate every solution yourself", "Compare facts about the apprenticeship with neiep.org or your local", "Never follow an AI's advice on real equipment", "Leave out names and addresses when you paste notes"],
+        faster: "Paste your wrong answers from a practice test and ask for a pattern: which kind of mistake comes again and again? Then practice only that.",
+        pros: "Mechanics take limits and procedures only from the manufacturer's documents for exactly this machine. An answer from a chat isn't a document."
+      },
+      final: {
+        title: "Your apprenticeship folder",
+        brief: "Put together everything that shows you're ready to start: your test results, your technical work, your application and your plan. You could hand this folder to somebody in an interview tomorrow.",
+        needs: [
+          "The Apprenticeship Readiness Assessment is passed: 80% in total and at least 60% in each area",
+          "Everything in the folder is true and your own work",
+          "No sentence says that you're a certified or licensed elevator mechanic",
+          "No photos or measurements from inside elevator equipment. You look at elevators only as a passenger",
+          "Private data of other people, such as names and phone numbers of customers, is left out"
+        ],
+        steps: [
+          "**Take the assessment.** Save the report with your results by subject. If you haven't passed yet, repeat the weak lessons first",
+          "**Choose three pieces of technical work** from the level projects, for example a drawing, a circuit with measurements, and a solved case. Improve each one after a second look",
+          "**Explain an elevator.** One page or a video of three minutes: how a ride works, and five safety systems with what each one does. Let somebody without technical knowledge tell you what they understood",
+          "**Write a case report.** A simulated fault from the first call to the handover: given, wanted, explanations, tests, conclusion, and the point at which you stop and call a qualified person",
+          "**Check the conditions** on the official pages of the program you want. Make a table with \"have\", \"missing\" and \"done by\"",
+          "**Write your resume.** One page, facts with numbers, and this course named as what it is",
+          "**Prepare the interview.** Five true stories in STAR form, two questions of your own, and one practice interview with another person",
+          "**Make a plan for three months** with days, times, a date for the next test, and something practical outside of this course",
+          "**Let two people read the folder.** One of them should work in a trade, if you can find somebody. Fix what they didn't understand"
+        ],
+        hand: ["The performance report of the assessment", "Three pieces of technical work", "The explanation of an elevator, as text or video", "The case report", "The table of conditions and the resume", "Five STAR answers", "The plan for three months"],
+        criteria: [
+          ["Technical understanding", "The explanations are right and in your own words. Calculations have units and a check."],
+          ["Safety", "It's always clear where you stop and who takes over. No protective device is ever defeated, not even in a story."],
+          ["Reading and writing", "Records contain facts, times and measurements. A stranger understands them without asking."],
+          ["Honesty", "Results, gaps and experience are described as they are."],
+          ["Preparation", "Conditions, dates and next steps are concrete and checked at the official source."]
+        ]
+      }
     }
   };
 
@@ -360,6 +404,7 @@ window.MB = window.MB || {};
     { id: "business", title: "Business development", courses: ["business-basics", "ai-basics"], gap: "law, taxes and sales" },
     { id: "finance", title: "Personal finance and bookkeeping", courses: ["financial-literacy", "business-basics"], gap: "accounting rules, and an exam such as AFC or CFP if you want to advise others" },
     { id: "testing", title: "Quality assurance and testing", courses: ["python-foundations", "first-web-page"], gap: "test tools and test plans" },
-    { id: "electronics", title: "Electronics and robotics", courses: ["electronics", "python-foundations"], gap: "wall power, high-frequency circuits and certified products" }
+    { id: "electronics", title: "Electronics and robotics", courses: ["electronics", "python-foundations"], gap: "wall power, high-frequency circuits and certified products" },
+    { id: "trades", title: "Skilled trades and elevators", courses: ["elevator-mechanics", "electronics"], gap: "everything you do with your hands: supervised hours at work, wall power, and the license that most states ask for" }
   ];
 })();

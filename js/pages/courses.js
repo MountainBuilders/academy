@@ -157,13 +157,14 @@ window.MB = window.MB || {};
       const mine = MB.projects.forLesson(course.id, lesson.id);
       return el("details", { class: "level", open: part.lessons.includes(stats.next) },
         el("summary", null, el("span", { class: "level-number" }, part.number),
-          el("span", { class: "level-words" }, el("strong", null, part.title), el("span", null, `${part.done} of ${MB.plural(part.total, "lesson")} finished`)),
+          el("span", { class: "level-words" }, el("strong", null, part.title), el("span", null, `${part.done} of ${MB.plural(part.total, "lesson")} finished${MB.tests.isOpen(course, part.number) ? "" : ". Opens with the test before it"}`)),
           part.finished && el("span", { class: "badge badge-done" }, icon("award", 14), "Badge earned")),
         el("div", { class: "level-body" },
           el("p", null, module.text), moduleList(module, true),
           el("div", { class: "level-project panel-grey" }, icon("hammer", 22), el("div", null,
             el("strong", null, `Level project: ${lesson.project.title}`), el("p", null, MB.inline(lesson.project.brief[0])),
             el("a", { href: mine ? `#/projects/${mine.id}` : `#/lesson/${course.id}/${lesson.id}/6` }, mine?.completedAt ? "Completed. Look at it again" : mine ? "Continue the project" : "See the project"))),
+          course.gate && el("p", { class: "level-test" }, MB.tick(MB.tests.passed(course, part.number), MB.tests.passed(course, part.number) ? "Passed" : "Not passed yet"), el("a", { href: `#/test/${course.id}/${MB.tests.levelTest(course, part.number).id}` }, MB.tests.levelTest(course, part.number).title)),
           el("h4", null, "Level certificate"), MB.levelCertificate(course, part)));
     };
 
@@ -178,13 +179,14 @@ window.MB = window.MB || {};
           crumbs: [["Courses", "#/courses"], [category.title, `#/courses/${category.id}`], [course.title]],
           extra: el("div", { class: "course-top" }, facts(course), courseProgress(course, stats),
             el("div", { class: "row" }, courseButton(course, stats),
-              !stats.finished && MB.button({ label: "I already know some of this", icon: "compass", kind: "plain", href: `#/find-my-start/${courseId}` })))
+              MB.tests.of(courseId).length > 0 && MB.button({ label: "Tests and your performance", icon: "gauge", kind: "plain", href: `#/performance/${courseId}` }),
+              !stats.finished && !course.gate && MB.button({ label: "I already know some of this", icon: "compass", kind: "plain", href: `#/find-my-start/${courseId}` })))
         }),
         extras && stages(),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" }, el("section", { class: "panel" },
             el("h2", null, course.levels ? "Levels" : "Lessons"),
-            el("p", { class: "hint" }, course.levels ? "Take the levels in order. Each one builds on the one before and ends with a project. Finish its lessons and its project to earn the level certificate." : "Take it one part at a time. Every finished part gives you a badge."),
+            el("p", { class: "hint" }, course.gate ? "Every level ends with a test. Pass it with 80%, and the next level opens. If you know a subject already, take its test right away." : course.levels ? "Take the levels in order. Each one builds on the one before and ends with a project. Finish its lessons and its project to earn the level certificate." : "Take it one part at a time. Every finished part gives you a badge."),
             MB.progress.partsOf(course).map(course.levels ? levelBlock : partBlock)),
             final && el("section", { class: "panel final-card" }, el("h2", null, "Final project"), el("h3", null, final.title), el("p", null, final.brief),
               MB.button({ label: "See the final project", after: "arrow-right", kind: "plain", href: `#/final/${courseId}` })),

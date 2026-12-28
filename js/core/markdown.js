@@ -43,6 +43,8 @@ window.MB = window.MB || {};
   const pictures = {
     circuit: (text) => MB.circuitFigure(text),
     breadboard: (text) => MB.breadboardFigure(text),
+    trade: (text) => MB.tradeFigure(text),   // see js/components/trade-drawing.js
+    ladder: (text) => MB.ladderFigure(text), // see js/components/ladder-logic.js
     chart: (text) => { const data = JSON.parse(text); return el("figure", { class: "diagram" }, MB.lineChart(data), data.title && el("figcaption", null, data.title)); }
   };
   const drawPicture = (name, text) => {

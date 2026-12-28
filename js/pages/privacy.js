@@ -14,12 +14,12 @@ window.MB = window.MB || {};
         MB.pageHeader({ title: "Privacy", text: "What this site saves, and who else is involved." }),
         part("What we save",
           MB.account.on
-            ? el("p", null, "You don't need an account. Without one, your name, progress, notes, projects, chats and certificates are saved only in your own browser, on your own device, and Mountain Builders can't see them.")
-            : el("p", null, "There are no accounts. Your name, progress, notes, projects, chats and certificates are saved in your own browser, on your own device. Mountain Builders can't see them."),
+            ? el("p", null, "You don't need an account. Without one, your name, progress, test results, learning time, notes, projects, chats and certificates are saved only in your own browser, on your own device, and Mountain Builders can't see them.")
+            : el("p", null, "There are no accounts. Your name, progress, test results, learning time, notes, projects, chats and certificates are saved in your own browser, on your own device. Mountain Builders can't see them."),
           el("p", null, "You can delete all of it with \"Erase everything\" in ", el("a", { href: "#/settings" }, "Settings"), ".")),
         MB.account.on && part("If you make an account",
           el("p", null, `Accounts are for people aged ${MB.account.minimumAge} or older. We ask for your age, but we don't save it.`),
-          el("p", null, "We save your email address and an online copy of your work: your name, progress, notes, projects, prompts and certificates. If you use the Google button, Google also gives us the name and picture of your Google account. Chats, backgrounds and settings stay in your browser."),
+          el("p", null, "We save your email address and an online copy of your work: your name, progress, test results, learning time, notes, projects, prompts and certificates. If you use the Google button, Google also gives us the name and picture of your Google account. Chats, backgrounds and settings stay in your browser."),
           el("p", null, "We use this only to sign you in and to give you your work on any device. We don't sell it or use it for ads. Other students can't see it. The people who run Mountain Builders could open it in the database, for example to fix a problem."),
           el("p", null, "It's kept until you delete it. \"Delete account\" on the ", el("a", { href: "#/account" }, "Account page"), " removes your account and the online copy.")),
         part("When you write to us",
