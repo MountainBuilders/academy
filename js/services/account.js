@@ -165,6 +165,7 @@ window.MB = window.MB || {};
   });
 
   const place = () => fire.doc(fire.db, "students", user.uid);
+  const healthPlace = () => fire.doc(fire.db, "students", user.uid, "private", "health"); // see js/services/fitness-online.js
 
   // ---------- SOMEBODY SIGNED IN OR OUT ----------
   const arrived = async (person) => {
@@ -334,6 +335,21 @@ window.MB = window.MB || {};
     saveNow: async () => { await running; await sync(); },
     get unsaved() { return readNote()?.dirty === true; },
 
+    // The copy of the health answers, only for people who asked for it
+    health: {
+      get on() { return on && MB.config.accounts.healthCopy === true && state === "in" && Boolean(user); },
+      get id() { return user?.uid || ""; },
+      async read() { const found = await fire.getDoc(healthPlace()); return found.exists() ? found.data() : null; },
+      // rev = the version we know. If the database has another one, a different device saved in between, and nothing is overwritten.
+      write: (work, rev) => fire.runTransaction(fire.db, async (step) => {
+        const found = await step.get(healthPlace()), now = found.exists() ? found.data().rev : 0;
+        if (now !== rev) throw Object.assign(new Error("newer"), { newer: true });
+        step.set(healthPlace(), { work, rev: now + 1, savedAt: fire.serverTimestamp() });
+        return now + 1;
+      }),
+      remove: () => fire.deleteDoc(healthPlace())
+    },
+
     // keep = false also empties this browser, for computers that other people use
     async signOut({ keep }) {
       leaving = true;
@@ -362,6 +378,8 @@ window.MB = window.MB || {};
         await running;
         clearTimeout(timer);
         timer = null;
+        // A copy of the health answers goes first. "permission-denied" means that the new rules aren't published, so there can't be a copy.
+        await fire.deleteDoc(healthPlace()).catch((error) => { if (error?.code !== "permission-denied") throw error; });
         await fire.deleteDoc(place());
         await fire.deleteUser(user);
         writeNote(null);

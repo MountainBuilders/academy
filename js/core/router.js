@@ -52,6 +52,7 @@ window.MB = window.MB || {};
     ["background", "background"],
     ["fitness", "fitness"],
     ["fitness/:part", "fitness"],
+    ["fitness/:part/:id", "fitness"], // one food or one exercise
     ["projects", "projects"],
     ["projects/:projectId", "project"],
     ["teams", "teams"],

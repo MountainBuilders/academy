@@ -1,4 +1,4 @@
-/* fitness.css = only for the Fitness Planner (js/pages/fitness.js) */
+/* fitness.css = only for Health and Fitness (js/pages/fitness.js and js/pages/fitness/) */
 
 /* ---------- the tabs ---------- */
 .fit-tabs { flex-wrap: wrap; background: var(--white); }
@@ -73,3 +73,96 @@
   .fit-session > summary { gap: 10px; padding: 13px 12px; }
   .fit-session > .stack { padding: 16px 12px; }
 }
+
+/* ---------- today at a glance ---------- */
+.fit-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.fit-tile { display: flex; gap: 12px; padding: 15px 16px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--white); line-height: 1.4; text-decoration: none; }
+.fit-tile:hover { border-color: var(--black); background: var(--grey-1); }
+.fit-tile > span { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.fit-tile > span > span { font-size: .9375rem; color: var(--ink-soft); }
+.fit-tile .icon { flex: none; margin-top: 1px; }
+
+/* ---------- meals ---------- */
+.fit-stats .stat dd:not(.stat-detail) { font-size: 1.75rem; }
+.fit-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 10px 26px; }
+.fit-checks li { display: flex; gap: 10px; }
+.fit-checks .icon { flex: none; margin-top: 2px; color: var(--good); }
+.fit-checks .fit-check-open .icon { color: var(--gold-deep); }
+.fit-day { display: grid; gap: 8px; }
+.fit-day + .fit-day { margin-top: 12px; }
+.fit-meal-empty { display: grid; gap: 8px; padding: 13px 16px; border: 1px dashed var(--edge); border-radius: var(--corner); }
+.fit-steps { display: grid; gap: 7px; padding-left: 1.4em; list-style: decimal; }
+.fit-swapped { margin-top: 10px; padding: 10px 13px; border-radius: var(--corner); background: var(--grey-1); }
+.fit-bar { display: grid; gap: 6px; }
+.fit-bar > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
+.fit-bar small { color: var(--ink-soft); }
+.fit-bar-line { position: relative; height: 12px; border-radius: 6px; background: var(--grey-2); }
+.fit-bar-line i { position: absolute; inset-block: 0; border-radius: 6px; background: #9cc9ee; }
+.fit-bar-line b { position: absolute; top: -4px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--black); }
+
+/* ---------- shopping ---------- */
+.fit-aisle { display: grid; gap: 4px; }
+.fit-aisle > ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.fit-aisle label { display: flex; gap: 12px; cursor: pointer; }
+.fit-aisle label > span { display: grid; min-width: 0; }
+.fit-aisle small { color: var(--ink-soft); font-size: .9375rem; }
+.fit-aisle input[type="checkbox"], .fit-check input, .fit-table input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--black); }
+.fit-aisle details { grid-column: 1 / -1; margin-left: 32px; }
+.fit-aisle summary { width: fit-content; font-size: .9375rem; color: var(--ink-soft); }
+.fit-aisle details[open] > .stack { padding: 12px 0 8px; }
+.fit-price { font-weight: 660; font-variant-numeric: tabular-nums; }
+.fit-got strong, .fit-got .fit-price { color: var(--ink-soft); text-decoration: line-through; }
+.fit-side { display: grid; gap: 8px; }
+.fit-side li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fit-side .button { flex: none; }
+.fit-sums > div { display: flex; justify-content: space-between; gap: 14px; }
+.fit-sums dd { font-weight: 660; color: inherit; }
+.row-bottom { align-items: flex-end; }
+
+/* ---------- food list and nutrition ---------- */
+.fit-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.fit-table { min-width: 720px; }
+.fit-table td { font-variant-numeric: tabular-nums; }
+.fit-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
+.panel > .fit-two { gap: 10px 16px; }
+.fit-doctor { padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ---------- exercises ---------- */
+.fit-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.fit-move { display: grid; gap: 3px; align-content: start; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: var(--corner); line-height: 1.4; text-decoration: none; }
+.fit-move:hover { border-color: var(--black); }
+.fit-move > span:last-child { font-size: .9375rem; color: var(--ink-soft); }
+.fit-move-picture { display: grid; place-items: center; height: 96px; margin-bottom: 6px; border-radius: var(--corner); background: var(--grey-1); }
+.fit-move-picture .icon { color: var(--ink-soft); }
+.fit-move-picture svg.ex-drawing { max-height: 92px; }
+.fit-picture { padding: 14px; border-radius: var(--corner); background: var(--grey-1); }
+.ex-drawing { display: block; width: 100%; height: auto; margin-inline: auto; fill: none; stroke: var(--black); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.ex-things { stroke: #8a969e; stroke-width: 2; }
+.ex-far { stroke: #9aa7b0; }
+.ex-solid { fill: var(--black); stroke: none; }
+.ex-arrow { stroke: var(--gold-deep); stroke-width: 2; }
+
+/* ---------- progress ---------- */
+.fit-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px 10px; align-items: end; max-width: 620px; }
+.fit-weeks li { display: grid; justify-items: center; gap: 4px; }
+.fit-weeks i { width: min(100%, 30px); border-radius: 4px 4px 0 0; background: #257de0; }
+.fit-weeks small { font-size: .8125rem; color: var(--ink-soft); white-space: nowrap; }
+
+/* ---------- the assistant ---------- */
+.fit-talk { display: grid; gap: 14px; max-height: 620px; overflow-y: auto; }
+.fit-you { justify-self: end; max-width: 85%; padding: 10px 15px; border-radius: 14px 14px 3px 14px; background: var(--black); color: var(--white); overflow-wrap: anywhere; }
+.fit-guide { display: grid; gap: 10px; max-width: 95%; padding: 14px 17px; border: 1px solid var(--line); border-radius: 14px 14px 14px 3px; }
+.fit-guide-care { border-color: var(--gold-deep); background: #fdf8ea; }
+.fit-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fit-chips button { padding: 9px 14px; border: 1px solid var(--edge); border-radius: 20px; background: var(--white); line-height: 1.35; text-align: left; cursor: pointer; }
+.fit-chips button:hover { border-color: var(--black); background: var(--grey-1); }
+.fit-askline { display: flex; gap: 10px; }
+.fit-askline input { flex: 1; min-width: 0; }
+
+@media (max-width: 560px) {
+  .fit-weeks { gap: 2px 4px; }
+  .fit-weeks small { font-size: .6875rem; white-space: normal; text-align: center; line-height: 1.15; }
+  .fit-aisle details { margin-left: 0; }
+}
+.fit-results { min-width: 0; } /* without this, the wide table pushes the page wider than a phone */
+.fit-numbers dd.hint { font-size: .9375rem; font-weight: 400; }

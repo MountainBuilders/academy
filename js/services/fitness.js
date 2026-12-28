@@ -1,8 +1,8 @@
-// fitness.js = the brain of the Fitness Planner. It turns answers into a plan and changes the plan after every check-in.
-// It follows fixed rules, there is no AI in it. The exercises and foods are in js/content/fitness-data.js.
+// fitness.js = the brain of Health and Fitness. It turns answers into a plan and changes the plan after every check-in.
+// It follows fixed rules, there is no AI in it. The exercises are in js/content/fitness-data.js, everything about food is in js/services/food.js.
 //
 // PRIVACY: answers about health are kept in their own drawer in this browser ("mb-fitness"). They are never
-// part of the online copy of an account and never part of a backup file. "Erase everything" deletes them too.
+// part of the course progress in an account and never part of a backup file. Adults can ask for a separate copy (fitness-online.js). "Erase everything" deletes them too.
 window.MB = window.MB || {};
 
 (() => {
@@ -19,20 +19,25 @@ window.MB = window.MB || {};
     experience: ["new", "some", "regular"], activity: ["low", "middle", "high"], minutes: [15, 25, 40, 55],
     gear: ["pack", "band", "dumbbell", "bar", "bike", "gym"], spare: ["knees", "back", "shoulders", "wrists", "jumping"],
     sleep: ["under6", "6to7", "7to8", "8to9", "over9"], morning: ["fresh", "okay", "tired"],
-    diet: ["all", "nopork", "vegetarian", "vegan"], avoid: ["dairy", "gluten", "egg", "nuts", "fish", "soy", "sesame"], budget: ["tight", "middle", "free"]
+    diet: ["all", "nopork", "nobeef", "pescatarian", "vegetarian", "vegan"], avoid: ["dairy", "gluten", "egg", "nuts", "fish", "shellfish", "soy", "sesame"], budget: ["tight", "middle", "free"],
+    region: ["", "ne", "mw", "so", "we", "other"], meals: [3, 4, 5], cookTime: [15, 30, 45, 120], kitchen: ["stove", "oven", "microwave", "fridge", "freezer"], shops: ["super", "discount", "warehouse", "market", "corner"],
+    fit: ["low", "middle", "high"], track: ["training", "tests", "sleep", "water", "move", "plants", "money"]
   };
-  const range = (pair, high) => (Array.isArray(pair) && pair.length === 2 && pair.every((n) => Number.isFinite(n) && n > 0 && n < high) ? pair : null);
+  const text = (value, most) => (typeof value === "string" ? value.slice(0, most) : "");
 
   // Saved data can be old or damaged, so every value is checked before it's used
   const tidyAnswers = (a) => ({
     age: number(Math.round(a.age), 6, 100, 0), health: known(a.health, D.health.map((one) => one.id)), cleared: a.cleared === true,
-    goals: list(a.goals).filter((id) => D.goals.some((goal) => goal.id === id)).slice(0, 3), words: typeof a.words === "string" ? a.words.slice(0, 300) : "",
+    goals: list(a.goals).filter((id) => D.goals.some((goal) => goal.id === id)).slice(0, 4), foodGoals: known(a.foodGoals, D.foodGoals.map(([id]) => id)), words: text(a.words, 300),
     experience: oneOf(a.experience, choices.experience, "new"), activity: oneOf(a.activity, choices.activity, "low"),
     days: [...new Set(list(a.days).filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))].sort(), minutes: oneOf(a.minutes, choices.minutes, 25),
     gear: known(a.gear, choices.gear), spare: known(a.spare, choices.spare), sleep: oneOf(a.sleep, choices.sleep, "7to8"), morning: oneOf(a.morning, choices.morning, "okay"),
-    diet: oneOf(a.diet, choices.diet, "all"), avoid: known(a.avoid, choices.avoid), dislike: typeof a.dislike === "string" ? a.dislike.slice(0, 200) : "",
-    budget: oneOf(a.budget, choices.budget, "middle"),
-    energy: range(a.energy, 7000), protein: range(a.protein, 300) // two ranges for adults. Height and weight themselves are not saved.
+    diet: oneOf(a.diet, choices.diet, "all"), avoid: known(a.avoid, choices.avoid), dislike: text(a.dislike, 200), likes: text(a.likes, 200),
+    budget: oneOf(a.budget, choices.budget, "middle"), money: number(a.money, 0, 3000, 0), people: number(Math.round(a.people), 1, 10, 1), region: oneOf(a.region, choices.region, ""), shops: known(a.shops, choices.shops), bulk: a.bulk === true,
+    meals: oneOf(a.meals, choices.meals, 4), cookTime: oneOf(a.cookTime, choices.cookTime, 30), skill: oneOf(a.skill, choices.experience, "some"), kitchen: Array.isArray(a.kitchen) ? known(a.kitchen, choices.kitchen) : [...choices.kitchen],
+    fit: Object.fromEntries(["strength", "breath", "bend", "balance"].map((id) => [id, oneOf(a.fit?.[id], choices.fit, "middle")])), enjoys: known(a.enjoys, D.cardio.map((one) => one.id)),
+    // Height, weight and sex are only for the food numbers of healthy adults. For everybody else they aren't kept.
+    sex: oneOf(a.sex, ["", "f", "m"], ""), ...(a.age >= 18 && !list(a.health).length ? { cm: number(a.cm, 100, 250, null), kg: number(a.kg, 25, 350, null) } : { cm: null, kg: null })
   });
   const measures = ["push", "plank", "walk", "reach", "balance"];
   const tidyWeek = (w) => ({
@@ -42,20 +47,29 @@ window.MB = window.MB || {};
     tests: Object.fromEntries(measures.filter((id) => Number.isFinite(w.tests?.[id])).map((id) => [id, number(w.tests[id], 0, 999, 0)])),
     change: oneOf(w.change, ["up", "same", "down", "stop"], "same"), why: list(w.why).filter((line) => typeof line === "string")
   });
+  const isDate = (day) => /^\d{4}-\d\d-\d\d$/.test(day);
+  const daysOf = (saved, check) => Object.fromEntries(Object.entries(isObject(saved) ? saved : {}).filter(([day, value]) => isDate(day) && check(value)).slice(-400));
+  const tidyDay = (day) => Object.fromEntries([["sleep", 24], ["water", 40], ["move", 600]].filter(([id]) => Number.isFinite(day[id])).map(([id, most]) => [id, number(day[id], 0, most, 0)]));
   const tidy = (saved) => (!isObject(saved) || !isObject(saved.answers) || !saved.answers.age ? null : {
     answers: tidyAnswers(saved.answers), madeAt: number(saved.madeAt, 0, 1e14, Date.now()), step: number(Math.round(saved.step), 0, 11, 0),
-    easy: saved.easy === true, good: number(saved.good, 0, 9, 0), stopped: saved.stopped === true, meals: number(saved.meals, 0, 999, 0),
+    easy: saved.easy === true, good: number(saved.good, 0, 9, 0), stopped: saved.stopped === true, online: saved.online === true,
+    menu: MB.food.tidyMenu(saved.menu), home: list(saved.home).filter((id) => MB.food.foods[id]), prices: Object.fromEntries(Object.entries(isObject(saved.prices) ? saved.prices : {}).filter(([id, value]) => MB.food.foods[id] && value > 0 && value < 1000)),
+    spent: list(saved.spent).filter((one) => isObject(one) && isDate(one.day) && one.money >= 0 && one.money < 10000).map(({ day, money }) => ({ day, money })).slice(-200),
+    // Somebody who worries about food starts without the food trackers. They can switch them on.
+    off: Array.isArray(saved.off) ? known(saved.off, choices.track) : list(saved.answers.health).includes("food") ? ["water", "plants", "money"] : [],
+    days: Object.fromEntries(Object.entries(daysOf(saved.days, isObject)).map(([day, value]) => [day, tidyDay(value)])), plants: Object.fromEntries(Object.entries(daysOf(saved.plants, Array.isArray)).map(([day, value]) => [day, value.filter((id) => MB.food.foods[id])]).slice(-60)),
+    read: list(saved.read).filter((id) => typeof id === "string").slice(0, 60),
     weeks: list(saved.weeks).filter(isObject).map(tidyWeek).slice(-104),
     swaps: Object.fromEntries(Object.entries(isObject(saved.swaps) ? saved.swaps : {}).filter(([, id]) => D.exercises.some((one) => one.id === id))),
-    log: list(saved.log).filter((day) => /^\d{4}-\d\d-\d\d$/.test(day)).slice(-60)
+    log: list(saved.log).filter(isDate).slice(-60), trained: [...new Set(list(saved.trained).filter(isDate))].slice(-400)
   });
 
   const load = () => { try { return tidy(JSON.parse(localStorage.getItem(DRAWER))); } catch { return null; } };
   const save = (state) => {
-    try { localStorage.setItem(DRAWER, JSON.stringify(state)); return true; }
+    try { localStorage.setItem(DRAWER, JSON.stringify(state)); MB.fitnessOnline?.changed(state); return true; }
     catch { MB.toast?.("This browser couldn't save your plan. Its storage may be full or blocked.", "bad"); return false; }
   };
-  const erase = () => { try { localStorage.removeItem(DRAWER); } catch { /* nothing was stored */ } };
+  const erase = () => { try { localStorage.removeItem(DRAWER); } catch { /* nothing was stored */ } MB.fitnessOnline?.forget(); };
 
   // ==================== WHO IS THIS FOR? ====================
   const groupOf = (age) => (age < 13 ? "child" : age < 18 ? "teen" : age < 65 ? "adult" : "older");
@@ -68,21 +82,6 @@ window.MB = window.MB || {};
   const sleepHours = { under6: 5.5, "6to7": 6.5, "7to8": 7.5, "8to9": 8.5, over9: 9.5 };
   const sleepsEnough = (age, sleep) => sleepHours[sleep] >= sleepNeed(age)[0];
 
-  // ==================== FOOD NUMBERS FOR ADULTS ====================
-  // Energy to KEEP the present weight: the Mifflin-St Jeor formula times an activity factor, shown as a wide range.
-  // There is no number for losing weight on purpose. size: { cm, kg, sex: "f", "m" or "" }
-  const estimate = (a, { cm, kg, sex }) => {
-    if (!mayHaveNumbers(a) || !(cm >= 130 && cm <= 220) || !(kg >= 35 && kg <= 250)) return null;
-    const bulk = kg / (cm / 100) ** 2;
-    if (bulk < 18.5) return "ask"; // a formula isn't good enough here, a professional is
-    const base = 10 * kg + 6.25 * cm - 5 * a.age;
-    const bases = sex === "f" ? [base - 161] : sex === "m" ? [base + 5] : [base - 161, base + 5];
-    const factor = { low: 1.4, middle: 1.6, high: 1.8 }[a.activity];
-    const round = (value) => Math.round(value / 50) * 50;
-    const forProtein = Math.min(kg, 30 * (cm / 100) ** 2); // above this weight, protein doesn't need to rise with it
-    return { energy: [round(Math.min(...bases) * factor * 0.93), round(Math.max(...bases) * factor * 1.07)], protein: [Math.round(forProtein * 1.2 / 5) * 5, Math.round(forProtein * 1.6 / 5) * 5] };
-  };
-
   // ==================== IS THE WISH REALISTIC? ====================
   // Reads the student's own words. Gives back goals that fit, and honest answers to wishes nobody can promise.
   const readWish = (words) => {
@@ -92,7 +91,7 @@ window.MB = window.MB || {};
 
   // ==================== THE TRAINING PLAN ====================
   const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  const strengthGoals = ["strength", "muscle", "balanced", "endurance", "core"];
+  const strengthGoals = ["strength", "upper", "lower", "muscle", "balanced", "endurance", "core", "power"];
   const nextTo = (a, b) => [1, 6].includes(Math.abs(a - b)); // Sunday and Monday are neighbors too
 
   // Chooses which training days are for strength. Two strength days never follow each other, so muscles can recover.
@@ -112,7 +111,7 @@ window.MB = window.MB || {};
     const forStrength = a.goals.some((id) => strengthGoals.includes(id));
     const wanted = days.length === 2 && !forStrength ? 1 : days.length >= 3 && forStrength && a.experience !== "new" ? 3 : 2;
     const strong = strengthDays(days, Math.min(wanted, days.length));
-    const others = [...new Set(a.goals.flatMap((id) => ({ athletic: "agility", agility: "agility", cardio: "cardio", mobility: "mobility" })[id] || []))];
+    const others = [...new Set(a.goals.flatMap((id) => ({ athletic: "agility", agility: "agility", speed: "agility", balance: "agility", cardio: "cardio", habits: "cardio", mobility: "mobility", recovery: "mobility" })[id] || []))];
     if (!others.length) others.push("cardio");
     const rest = days.filter((day) => !strong.includes(day));
     const kinds = Object.fromEntries(strong.map((day) => [day, "strength"]));
@@ -123,7 +122,8 @@ window.MB = window.MB || {};
   // How hard an exercise may be: it starts low and rises with the steps of the plan
   const levelNow = (a, step) => {
     const start = a.experience === "regular" && !gentle(a) ? (a.age < 18 || a.age >= 65 ? 2 : 3) : a.experience === "some" && !gentle(a) ? 2 : 1;
-    return Math.min(gentle(a) ? 2 : 3, start + Math.floor(step / 4));
+    const weak = a.fit.strength === "low" && start > 1 ? 1 : 0; // they told us that they don't feel strong yet
+    return Math.min(gentle(a) ? 2 : 3, start - weak + Math.floor(step / 4));
   };
   const allowed = (a, one, spare = a.spare) => (!one.gear.length || one.gear.some((thing) => a.gear.includes(thing))) && !one.loads.some((area) => spare.includes(area));
 
@@ -138,7 +138,8 @@ window.MB = window.MB || {};
     const long = a.goals.includes("endurance") && !heavy;
     let [low, high] = heavy ? [5, 8] : young ? [8, 12] : long ? [12, 18] : [8, 12];
     if (one.id === "slow-down" || one.id === "pull-up") [low, high] = [3, 5];
-    const extra = phase % 2 ? (heavy ? 1 : 2) : 0;
+    if (one.group === "power") { sets = Math.min(sets, 3); [low, high] = [4, 6]; } // few and fast, never until you're tired
+    const extra = one.group === "power" ? 0 : phase % 2 ? (heavy ? 1 : 2) : 0;
     const each = one.sides ? " on each side" : "";
     const text = one.unit === "seconds" ? `${long ? 25 + extra * 5 : 15 + extra * 5} to ${long ? 40 + extra * 5 : 30 + extra * 5} seconds${each}`
       : one.unit === "steps" ? `${20 + extra * 5} steps${each}` : `${low + extra} to ${high + extra} times${each}`;
@@ -151,12 +152,23 @@ window.MB = window.MB || {};
     A: ["squat", "push", "pull", "core", "hinge", "carry", "single"],
     B: ["hinge", "pull", "push", "core", "single", "balance", "squat"]
   };
+  // Upper or lower body first, but never without the rest of the body
+  const orderFor = (a, letter) => {
+    const upper = a.goals.includes("upper"), lower = a.goals.includes("lower");
+    if (upper === lower) return [...orders[letter]];
+    if (upper) return letter === "A" ? ["push", "pull", "squat", "push", "pull", "core", "hinge"] : ["pull", "push", "hinge", "pull", "push", "core", "carry"];
+    return letter === "A" ? ["squat", "hinge", "push", "single", "core", "pull", "hinge"] : ["hinge", "single", "pull", "squat", "core", "push", "balance"];
+  };
+  // Fast movements only for people who have trained for a while and have nothing to be careful about
+  const mayBeFast = (a) => a.experience !== "new" && !gentle(a) && a.age < 65 && a.goals.some((id) => ["power", "speed", "athletic"].includes(id));
+  const needsBalance = (a) => a.age >= 65 || a.fit.balance === "low" || a.goals.some((id) => ["agility", "balance"].includes(id));
 
   const strengthSession = (a, state, turn) => {
     const letter = turn % 2 ? "B" : "A", top = levelNow(a, state.step);
-    const order = [...orders[letter]];
+    const order = orderFor(a, letter);
     if (a.goals.includes("core")) order.splice(1, 0, "core");          // core comes early, and once more later
-    if (a.age >= 65 || a.goals.includes("agility")) { order.splice(order.indexOf("balance"), order.includes("balance") ? 1 : 0); order.splice(2, 0, "balance"); }
+    if (needsBalance(a)) { if (order.includes("balance")) order.splice(order.indexOf("balance"), 1); order.splice(2, 0, "balance"); }
+    if (mayBeFast(a)) order.unshift("power"); // fast movements come first, while you're fresh
     const budget = (a.minutes - 8) * 60; // warm-up and cool-down take about 8 minutes
     const chosen = []; let used = 0;
     for (const group of order) {
@@ -183,13 +195,13 @@ window.MB = window.MB || {};
     return { kind: "strength", title: `Full-body strength ${letter}`, warmup: D.warmups.strength, exercises: chosen, finish: Math.min(10, finish), minutes: Math.round((used + 480) / 60) + Math.min(10, finish) };
   };
 
-  const cardioWays = (a) => D.cardio.filter((one) => allowed(a, one) && !(one.loads.includes("jumping") && (a.experience === "new" || a.age >= 65 || gentle(a))));
+  const cardioWays = (a) => D.cardio.filter((one) => allowed(a, one) && !(one.loads.includes("jumping") && (a.experience === "new" || a.age >= 65 || gentle(a)))).sort((x, y) => a.enjoys.includes(y.id) - a.enjoys.includes(x.id)); // what they like comes first
 
   const cardioSession = (a, state, turn) => {
-    const start = { new: 10, some: 18, regular: 25 }[a.experience] * (gentle(a) ? 0.8 : 1);
+    const start = { new: 10, some: 18, regular: 25 }[a.experience] * (gentle(a) || a.fit.breath === "low" ? 0.8 : 1);
     const grown = start * (1 + 0.1 * state.step) * (state.easy ? 0.7 : 1);
     const minutes = Math.max(5, Math.min(a.minutes - 8, Math.round(grown)));
-    const quick = turn % 2 === 1 && a.experience !== "new" && !gentle(a) && a.age < 65 && !state.easy && a.goals.some((id) => ["cardio", "athletic"].includes(id));
+    const quick = turn % 2 === 1 && a.experience !== "new" && !gentle(a) && a.age < 65 && !state.easy && a.goals.some((id) => ["cardio", "athletic", "speed"].includes(id));
     return { kind: "cardio", title: quick ? "Heart and lungs, with faster minutes" : "Heart and lungs, steady", warmup: D.warmups.cardio, ways: cardioWays(a), main: minutes,
       text: quick ? `${minutes} minutes: 1 minute faster, 2 minutes easy, and again. In the faster minute you can say only a few words.` : `${minutes} minutes without a break if you can. You should still be able to talk, but not sing.`, minutes: minutes + 8 };
   };
@@ -198,7 +210,8 @@ window.MB = window.MB || {};
     const top = Math.min(levelNow(a, state.step), a.age >= 65 || gentle(a) ? 1 : 3);
     const fits = D.agility.filter((one) => one.level <= top && !one.loads.some((area) => a.spare.includes(area)));
     const count = a.minutes >= 40 ? 4 : 3, rounds = Math.max(1, (a.minutes >= 40 ? 3 : 2) + (state.step % 4 >= 2 ? 1 : 0) - (state.easy ? 1 : 0));
-    const sorted = [...fits].sort((x, y) => y.level - x.level);
+    const steady = ["cross-step", "one-leg-catch", "box-steps"], first = (one) => (a.goals.includes("balance") && !a.goals.includes("speed") && steady.includes(one.id) ? 5 : 0);
+    const sorted = [...fits].sort((x, y) => first(y) + y.level - first(x) - x.level);
     const drills = Array.from({ length: Math.min(count, sorted.length) }, (_, i) => sorted[(i + turn) % sorted.length]);
     const used = drills.length * rounds * 65 / 60, rest = Math.max(0, Math.min(15, Math.floor(a.minutes - 8 - used)));
     return { kind: "agility", title: "Coordination and agility", warmup: D.warmups.agility, drills, text: `${MB.plural(rounds, "round")} of each: 25 seconds, then 40 seconds rest. Clean steps count more than fast ones.`, easy: rest >= 5 ? rest : 0, ways: cardioWays(a), minutes: Math.round(used + 8 + (rest >= 5 ? rest : 0)) };
@@ -222,7 +235,7 @@ window.MB = window.MB || {};
     const sessions = weekOf(a).map(({ day, kind }) => {
       const turn = turns[kind] = (turns[kind] ?? -1) + 1;
       const session = makers[kind](a, state, turn);
-      return { day, dayName: dayNames[day], ...session, cooldown: kind === "mobility" ? [] : stretches(a, day, a.minutes >= 40 || a.goals.includes("mobility") ? 3 : 2) };
+      return { day, dayName: dayNames[day], ...session, cooldown: kind === "mobility" ? [] : stretches(a, day, a.minutes >= 40 || a.goals.includes("mobility") || a.fit.bend === "low" ? 3 : 2) };
     });
     const strong = sessions.filter((one) => one.kind === "strength").length;
     const notes = [];
@@ -279,38 +292,16 @@ window.MB = window.MB || {};
     return next;
   };
 
-  // ==================== FOOD ====================
-  const contains = (id) => D.ingredients[id][2].split(" ").filter(Boolean);
-  const banned = (a) => new Set([...a.avoid, ...({ nopork: ["pork"], vegetarian: ["meat", "fish"], vegan: ["meat", "fish", "dairy", "egg"] })[a.diet] || []]);
-  const eats = (a, id) => {
-    const no = banned(a);
-    const words = a.dislike.toLowerCase().split(/[,;\n]| and /).map((word) => word.trim().replace(/s$/, "")).filter((word) => word.length > 2);
-    return !contains(id).some((thing) => no.has(thing)) && !words.some((word) => D.ingredients[id][0].toLowerCase().includes(word) || id.includes(word));
-  };
-  const isCheap = (meal) => meal.parts.every((id) => D.ingredients[id][3]);
-  const mealsFor = (a, kind) => {
-    const fits = D.meals.filter((meal) => meal.kind === kind && meal.parts.every((id) => eats(a, id)));
-    const cheap = fits.filter(isCheap);
-    if (a.budget === "tight" && cheap.length) return cheap;
-    return a.budget === "middle" ? [...cheap, ...fits.filter((meal) => !isCheap(meal))] : fits;
-  };
-  // Seven days of meals. With little money the same meal comes twice in a row, because leftovers save the most.
-  const mealWeek = (state) => {
-    const a = state.answers;
-    return dayNames.map((dayName, day) => ({ dayName, meals: ["breakfast", "lunch", "dinner", "snack"].map((kind) => {
-      const pool = mealsFor(a, kind);
-      return { kind, meal: pool.length ? pool[((a.budget === "tight" ? day >> 1 : day) + state.meals * 3) % pool.length] : null };
-    }) }));
-  };
-  const shopping = (week) => {
-    const ids = [...new Set(week.flatMap(({ meals }) => meals.flatMap(({ meal }) => (meal ? meal.parts : []))))];
-    const parts = {};
-    for (const id of ids) (parts[D.ingredients[id][1]] ||= []).push(D.ingredients[id][0]);
-    return Object.entries(parts).map(([name, items]) => [name, items.sort()]);
-  };
-  const foodsFor = (a) => D.foodGroups.map(([name, why, ids]) => ({ name, why, foods: ids.split(" ").filter((id) => eats(a, id)).map((id) => ({ name: D.ingredients[id][0], cheap: !!D.ingredients[id][3] })) }));
-  const swapsFor = (a) => D.swaps.filter(([from, id]) => (!id || eats(a, id)) && !(banned(a).has("meat") && /chicken|meat|beef|fish/i.test(from))).filter(([from], i, all) => all.findIndex((one) => one[0] === from) === i) // every food only once
-    .map(([from, id, why, other]) => [from, other || (id ? D.ingredients[id][0] : /drinks/.test(from) ? "Water" : "Store brands"), why]);
+  // ==================== THE EXERCISE LIBRARY ====================
+  const groupNames = { squat: "Squat and stand up", single: "One leg at a time", hinge: "Hips and lifting", push: "Push", pull: "Pull", core: "Core", carry: "Carry", balance: "Balance", power: "Fast movements", cardio: "Heart and lungs", agility: "Coordination and agility", mobility: "Mobility and flexibility" };
+  const library = () => [
+    ...D.exercises.map((one) => ({ ...one, ...MB.exerciseDetails[one.id] })),
+    ...D.cardio.map((one) => ({ ...one, group: "cardio", muscles: "Heart, lungs and legs", level: one.loads.includes("jumping") ? 2 : 1, drawing: MB.moveDrawings[one.id] })),
+    ...D.agility.map((one) => ({ ...one, group: "agility", gear: [], muscles: "Feet, reactions and coordination" })),
+    ...D.mobility.map((one) => ({ ...one, group: "mobility", level: 1, gear: [], muscles: "Freer movement", drawing: MB.moveDrawings[one.id] }))
+  ];
+  // An easier exercise of the same kind that this person can do
+  const easier = (one, a) => D.exercises.filter((other) => other.group === one.group && other.level < one.level && (!a || allowed(a, other))).sort((x, y) => y.level - x.level).slice(0, 2);
 
-  MB.fitness = { choices, load, save, erase, tidy, groupOf, mustAsk, gentle, careful, mayHaveNumbers, sleepNeed, sleepsEnough, estimate, readWish, dayNames, makePlan, checkIn, mealWeek, mealsFor, shopping, foodsFor, swapsFor, eats, measures, DAY };
+  MB.fitness = { choices, load, save, erase, tidy, groupOf, mustAsk, gentle, careful, mayHaveNumbers, sleepNeed, sleepsEnough, readWish, dayNames, makePlan, checkIn, library, easier, groupNames, allowed, measures, DAY, DRAWER };
 })();

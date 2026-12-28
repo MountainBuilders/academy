@@ -34,6 +34,16 @@ Firebase sometimes renames its buttons, so the words may differ a little. Choose
 
 These four values aren't secret. Every visitor's browser needs them, and the rules protect the data. A **service account key** (a `.json` file) is secret: this site doesn't need one, so never make one for it or upload one.
 
+## Health answers (switched off until you do this)
+
+Health and Fitness keeps its answers in the browser. Adults can also save a copy in their account, so they have it on another device. To allow that:
+
+1. Publish the newest `firestore.rules` again (step 5 above). The new part has the name `private/health`.
+2. In `js/config.js`, change `healthCopy: false` to `healthCopy: true`, and upload the site.
+3. Try it with your own account: **Health and Fitness > My answers > Save a copy in my account**. Switch it off again and check in the Firebase console that `students/<id>/private/health` is gone.
+
+Think about it first. These are health answers, and everybody who can open your Firebase project can read them. Give as few people as possible access to the project, and turn on two-step sign-in for them.
+
 ## Test it before you tell students
 
 1. Make an account with your own email, finish an exercise and wait until the Account page says "Saved online".

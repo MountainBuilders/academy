@@ -21,7 +21,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Financial Literacy | Finished: 8 levels, each with a level project and its own certificate, and a financial plan as the final project. It uses the rules of the United States and the numbers of 2027. All exercises were recalculated, but nobody who works in finance has reviewed the lessons yet. **Once a year**, in November or December, update `js/content/money-facts.js`. |
 | Elevator Mechanics | Finished: 9 levels, each with a test, a level project and its own certificate, and an application folder as the final project. A level opens when the test of the level before is passed. It prepares for the aptitude test, the interview and the first lessons. **It doesn't make anybody an elevator mechanic, so never advertise it that way.** All sums, circuits and programs were checked by the site, but no elevator mechanic has reviewed the lessons yet. **Once a year**, compare the facts about the apprenticeship in `js/courses/elevator-mechanics/level-9.js` with neiep.org. |
 | Practice tests with a clock, "Your performance", "More exercises" | Finished, for the elevator course. The questions are mixed anew every time. The real aptitude test has other questions, and its time limit isn't published. The 90 minutes are our own choice. |
-| Fitness Planner | Finished. It makes a training week and food ideas from the person's answers and changes them after every check-in. Fixed rules, no AI. It has its own safety rules at the top of `js/content/fitness-data.js`. No doctor, trainer or dietitian has reviewed it yet. The answers stay in the browser and never go into accounts or backups. |
+| Health and Fitness | Finished: questions in six steps, training week, meal plans with recipes, shopping list with prices, food list, nutrition lessons, exercise library, progress and an assistant. Fixed rules, no AI. No doctor, trainer or dietitian has reviewed it yet. The safety rules are at the top of `js/content/fitness-data.js`. Open `tools/fitness-tests.html` after every change: it runs about 100 tests by itself. (The folder `tools` is only on the owner's computer.) The answers stay in the browser and never go into backups. Adults can save a copy in their account once you switch that on (`ACCOUNTS.md`). Prices are US averages from the month in `food-values.js`. |
 | Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
@@ -55,7 +55,11 @@ Every file starts with a comment that says what it does. Save your change, then 
 | Tests: how many questions, how much time, how many percent | `js/content/course-tests.js` |
 | Questions for the tests | `js/content/trade-questions/`: `calculated.js` (sums with new numbers every time), `knowledge.js` (fixed questions) and `reading.js` (texts) |
 | Tax rates, retirement limits and other money numbers that change every year | `js/content/money-facts.js`. Its first lines say where to look them up. |
-| Exercises, foods, meals and goals of the Fitness Planner | `js/content/fitness-data.js` |
+| Exercises and goals in Health and Fitness | `js/content/fitness-data.js`, and the usual mistakes and drawings in `js/content/fitness/exercise-details.js` |
+| Recipes and food swaps | `js/content/fitness/meals.js` |
+| Food values and prices | Don't type them in. Run `tools/make-food-values.py` again, its first lines say how. New prices once or twice a year are enough. |
+| How meals, costs and needs are calculated | `js/services/food.js` |
+| What the Health and Fitness assistant answers | `js/services/fitness-ask.js` |
 | When a fitness plan gets harder or easier | `js/services/fitness.js` |
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |

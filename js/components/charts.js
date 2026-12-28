@@ -56,9 +56,9 @@ window.MB = window.MB || {};
   };
 
   // ==================== LINE CHART ====================
-  MB.lineChart = ({ x, y, lines, marks = [], high = 270, table = true, title }) => {
+  MB.lineChart = ({ x, y, lines, marks = [], high = 270, table = true, title, small }) => {
     const [xMin, xMax, yMin, yMax] = [x.min || 0, x.max, y.min || 0, y.max];
-    const wide = width();
+    const wide = small ? 400 : width(); // small = the chart stands in a narrow column
     const longest = Math.max(...ticksFor(yMin, yMax).map((value) => short(value).length)); // long numbers such as 400,000 need more room on the left
     const [left, right, top, bottom] = [Math.max(54, longest * 7 + 16), wide - 16, 16, high - 44];
     const toX = (value) => left + (value - xMin) / (xMax - xMin) * (right - left);

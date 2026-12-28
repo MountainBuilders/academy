@@ -43,6 +43,7 @@ window.MB = window.MB || {};
   const describeContext = (context) => {
     if (!context) return "";
     const parts = [];
+    if (context.facts) parts.push(context.facts); // from Health and Fitness, see js/services/fitness-ask.js
     const found = context.courseId && MB.findLesson(context.courseId, context.lessonId);
     if (found) {
       parts.push(`The student is in the course "${found.course.title}", lesson "${found.lesson.title}".`,

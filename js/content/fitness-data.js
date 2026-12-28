@@ -24,7 +24,35 @@ window.MB = window.MB || {};
       train: "Your heart and lungs adapt to regular movement. Walking fast is enough to begin.",
       genes: "Two people can follow the same plan and improve by different amounts.",
       time: "Stairs and brisk walks often feel easier after 4 to 6 weeks.", words: /cardio|heart|run|jog|marathon|5 ?k|10 ?k|breath|stairs|cycl|bike|swim|hike|hiking|endurance|stamina/ },
-    { id: "athletic", icon: "zap", title: "Athletic performance", more: "Speed, jumping, sport",
+    { id: "upper", icon: "hammer", title: "Stronger upper body", more: "Push, pull, carry, reach overhead",
+      train: "Chest, back, shoulders and arms get stronger when you push and pull twice a week or more. Your legs stay in the plan, because a strong body works together.",
+      genes: "The length of your arms and the shape of your shoulders decide which exercises feel easy. They're different for everybody.",
+      time: "Expect clear progress after 2 to 3 months.", words: /upper body|\barms?\b|chest|shoulders|\bback stronger|push.?ups?|pull.?ups?/ },
+    { id: "lower", icon: "mountain", title: "Stronger lower body", more: "Stairs, hills, lifting from the floor",
+      train: "Thighs, hips and calves are your biggest muscles and respond well to training. They carry you through every day.",
+      genes: "How deep you can squat depends on the shape of your hips and ankles. A higher squat is a good squat too.",
+      time: "Stairs often feel easier after 4 to 6 weeks.", words: /lower body|\blegs?\b|thighs? strong|glutes|squat|stairs|climb/ },
+    { id: "speed", icon: "zap", title: "Speed", more: "Short, fast runs and quick feet",
+      train: "Short runs with long breaks, good technique and stronger legs make you faster.",
+      genes: "Top speed depends a lot on genes. Your own best is still trainable.",
+      time: "Plan 2 to 3 months for a change you can measure.", words: /speed|faster|sprint|quick/ },
+    { id: "power", icon: "flag", title: "Power, the safe way", more: "Move fast and land softly",
+      train: "Power is strength done quickly. You begin with fast movements without weights, and small jumps come later.",
+      genes: "Some people are born springier than others. Technique and strength still help everybody.",
+      time: "Get stronger for a few weeks first. Then plan 2 months.", words: /power|explosive|jump|dunk|throw/ },
+    { id: "balance", icon: "compass", title: "Balance", more: "Stand steady, trip less",
+      train: "Balance improves quickly at every age when you practice a few minutes on most days.",
+      genes: "Eyes, ears, feet and some medicines affect balance. If you fall or feel dizzy, see a doctor.",
+      time: "Many people notice a difference after 3 to 6 weeks.", words: /balance|steady|fall(ing)?|trip|wobbl/ },
+    { id: "habits", icon: "check", title: "Exercise regularly", more: "Make it a habit first",
+      train: "A habit grows when the session is short, on fixed days, and easy enough to start on a bad day.",
+      genes: "Some people love training from the first day, others need longer. Both can stay with it.",
+      time: "A new habit often takes 2 to 3 months, and a missed day doesn't ruin it.", words: /habit|regular|consisten|routine|motivat|discipline|start exercis/ },
+    { id: "recovery", icon: "moon", title: "Recover better", more: "Sleep, easy days, less stiffness",
+      train: "Regular sleep, rest days and easy movement help your body adapt to training.",
+      genes: "How fast you recover depends on age, stress and genes.",
+      time: "Better sleep can help within days. Give new habits a month.", words: /recover|sleep|rest\b|sore|tired|burn.?out/ },
+    { id: "athletic", icon: "star", title: "Athletic conditioning", more: "Ready for your sport",
       train: "Strength, technique and short fast efforts all help in sport. Practicing the sport itself helps most.",
       genes: "Top speed and jump height depend a lot on genes. Your own best is still trainable.",
       time: "Plan 2 to 3 months for a change you can measure.", words: /sport|athlet|faster|speed|sprint|jump|dunk|basketball|soccer|football|tennis|volleyball|martial|boxing|dance|team/ },
@@ -49,6 +77,11 @@ window.MB = window.MB || {};
       genes: "How much muscle you build, how fast, and what shape it has depend strongly on genes, age and hormones. Nobody can choose the shape.",
       time: "It's slow. Plan 3 to 6 months, and expect strength to come first.", words: /muscle|bulk|bigger|arms|biceps|chest|shoulders|gain/ }
   ];
+
+  // The same goals in groups, for the questions
+  const goalGroups = [["Strength", ["strength", "upper", "lower", "core", "endurance", "muscle"]], ["Athletic performance", ["cardio", "speed", "agility", "balance", "power", "athletic"]], ["General fitness", ["balanced", "mobility", "habits", "recovery"]]];
+  // Goals about food. They change the meal plans and the tips, never the training.
+  const foodGoals = [["variety", "Eat more different foods"], ["balance", "Build balanced meals"], ["prep", "Cook and plan ahead"], ["learn", "Understand protein, carbs and fat"], ["saving", "Eat well on my budget"]];
 
   // ==================== WORDS THAT NEED AN HONEST ANSWER ====================
   // The planner reads the wish in the student's own words. Each rule: what to look for, what to say, what to do instead.
@@ -126,6 +159,12 @@ window.MB = window.MB || {};
     ["split-squat", "Split squat, holding on", "single", 2, "", "knees", "reps", true, "One foot forward, one back, a hand on a wall. Lower the back knee toward the floor, then come up.", "Smaller steps down are fine. The front heel stays on the floor."],
     ["reverse-lunge", "Step back into a lunge", "single", 2, "", "knees", "reps", true, "Step back, bend both knees, push back to standing.", "Go slowly. Hold on to something if you wobble."],
     ["rear-split", "Split squat with the back foot raised", "single", 3, "", "knees", "reps", true, "Put the back foot on a low, steady step. Lower straight down and come up through the front leg.", "Try it without weight first, near a wall."],
+
+    ["calf-raise", "Calf raise", "single", 1, "", "", "reps", false, "Stand beside a wall. Rise onto your toes, stay up for 1 second, and lower your heels slowly.", "Keep a hand on the wall."],
+
+    ["quick-stand", "Fast stand-up from a chair", "power", 1, "", "", "reps", false, "Sit on a steady chair. Stand up as fast as you can, then sit down slowly.", "Put the chair against a wall. Stop when you get slower."],
+    ["quick-push", "Fast push away from the wall", "power", 1, "", "", "reps", false, "Hands on the wall. Bend your elbows slowly, then push away fast.", "Your feet stay on the floor, close to the wall."],
+    ["small-jump", "Small jump with a soft landing", "power", 2, "", "knees jumping", "reps", false, "Bend your knees a little, jump a few inches up, and land quietly with soft knees. Stand still before the next one.", "Use a flat floor and good shoes. Skip it if you hear loud landings or your knees hurt."],
 
     ["bridge", "Bridge", "hinge", 1, "", "", "reps", false, "Lie on your back, knees bent. Press your feet down and lift your hips until your body is a straight line.", "Don't arch your back at the top. Squeeze your bottom instead."],
     ["hip-hinge", "Hip hinge with a broomstick", "hinge", 1, "", "", "reps", false, "Hold a stick along your back: head, upper back and bottom touch it. Push your hips back, then stand tall.", "The stick keeps touching all three places. That's how your back should feel when you lift."],
@@ -230,94 +269,19 @@ window.MB = window.MB || {};
     ["Family walk or dance", "Everybody chooses one song, or one turn on the way."]
   ];
 
-  // ==================== FOOD ====================
-  // id: [name, part of the shopping list, what it contains (for allergies and diets), costs little?]
-  const ingredients = {
-    oats: ["Oats", "Grains and bread", "gluten", 1], rice: ["Rice", "Grains and bread", "", 1], pasta: ["Whole-grain pasta", "Grains and bread", "gluten", 1], bread: ["Whole-grain bread", "Grains and bread", "gluten", 1],
-    potato: ["Potatoes or sweet potatoes", "Fruit and vegetables", "", 1], tortilla: ["Corn tortillas", "Grains and bread", "", 1], ricecakes: ["Rice cakes", "Grains and bread", "", 1], quinoa: ["Quinoa", "Grains and bread", "", 0],
-    banana: ["Bananas", "Fruit and vegetables", "", 1], apple: ["Apples", "Fruit and vegetables", "", 1], berries: ["Frozen berries", "Fruit and vegetables", "", 0], orange: ["Oranges", "Fruit and vegetables", "", 1],
-    frozenveg: ["Frozen mixed vegetables", "Fruit and vegetables", "", 1], carrot: ["Carrots", "Fruit and vegetables", "", 1], cabbage: ["Cabbage", "Fruit and vegetables", "", 1], spinach: ["Frozen spinach", "Fruit and vegetables", "", 1],
-    tomato: ["Canned tomatoes", "Cans and jars", "", 1], salad: ["Lettuce, cucumber, tomatoes", "Fruit and vegetables", "", 0], pepper: ["Bell peppers", "Fruit and vegetables", "", 0], onion: ["Onions", "Fruit and vegetables", "", 1], avocado: ["Avocado", "Fruit and vegetables", "", 0],
-    beans: ["Canned or dried beans", "Cans and jars", "", 1], lentils: ["Lentils", "Cans and jars", "", 1], chickpeas: ["Chickpeas", "Cans and jars", "", 1], hummus: ["Hummus", "Cans and jars", "sesame", 0], tofu: ["Tofu", "Protein foods", "soy", 1],
-    eggs: ["Eggs", "Protein foods", "egg", 1], chicken: ["Chicken thighs or breast", "Protein foods", "meat", 0], turkey: ["Ground turkey", "Protein foods", "meat", 0], beef: ["Lean ground beef", "Protein foods", "meat", 0], pork: ["Pork loin", "Protein foods", "meat pork", 0],
-    tuna: ["Canned tuna", "Cans and jars", "fish", 1], salmon: ["Salmon, fresh or canned", "Protein foods", "fish", 0],
-    milk: ["Milk", "Milk and yogurt", "dairy", 1], soymilk: ["Soy milk with calcium", "Milk and yogurt", "soy", 1], yogurt: ["Plain yogurt", "Milk and yogurt", "dairy", 1], cottage: ["Cottage cheese", "Milk and yogurt", "dairy", 0], cheese: ["Cheese", "Milk and yogurt", "dairy", 0],
-    peanut: ["Peanut butter", "Cans and jars", "nuts", 1], nuts: ["Nuts", "Cans and jars", "nuts", 0], seeds: ["Sunflower or pumpkin seeds", "Cans and jars", "", 1], oil: ["Olive or canola oil", "Cans and jars", "", 1], salsa: ["Salsa", "Cans and jars", "", 1], broth: ["Vegetable broth", "Cans and jars", "", 1]
-  };
-
-  // [name, kind, ingredients, how]. A meal that costs little has only cheap ingredients, js/services/fitness.js checks that.
-  const meals = [
-    ["Oatmeal with banana and peanut butter", "breakfast", "oats banana peanut milk", "Cook the oats in milk, stir in the rest."],
-    ["Oatmeal with apple and seeds", "breakfast", "oats apple seeds soymilk", "Cook the oats in soy milk with small pieces of apple."],
-    ["Eggs on toast with an orange", "breakfast", "eggs bread orange", "Fry or boil the eggs."],
-    ["Yogurt with berries and oats", "breakfast", "yogurt berries oats", "Mix it the evening before and it's ready."],
-    ["Potato and egg pan", "breakfast", "potato eggs onion spinach oil", "Good for leftover potatoes."],
-    ["Beans in warm tortillas", "breakfast", "beans tortilla salsa", "Warm the beans, mash a few, roll them up."],
-    ["Rice porridge with banana and seeds", "breakfast", "rice banana seeds", "Cook leftover rice with water until it's soft."],
-    ["Peanut butter toast with banana", "breakfast", "bread peanut banana", "Ready in 3 minutes."],
-    ["Tofu scramble with peppers", "breakfast", "tofu pepper onion potato oil", "Crumble the tofu and fry it with the vegetables."],
-    ["Cottage cheese with fruit", "breakfast", "cottage berries bread", "With a slice of bread on the side."],
-
-    ["Lentil soup with bread", "lunch", "lentils carrot onion tomato broth bread", "Make a big pot and freeze some."],
-    ["Lentil and potato stew", "lunch", "lentils potato carrot onion broth", "Everything in one pot, about 30 minutes."],
-    ["Tuna and bean salad", "lunch", "tuna beans onion carrot oil", "Mix it in a bowl. No cooking."],
-    ["Chickpea and cabbage bowl with rice", "lunch", "chickpeas cabbage carrot rice oil", "Fry the chickpeas until they're crisp."],
-    ["Bean and rice bowl", "lunch", "beans rice salsa frozenveg", "Good with leftover rice."],
-    ["Egg fried rice", "lunch", "eggs rice frozenveg onion oil", "Use cold rice from yesterday."],
-    ["Chicken and salad wrap", "lunch", "chicken tortilla salad yogurt", "Use leftover chicken."],
-    ["Hummus sandwich with vegetables", "lunch", "hummus bread salad carrot", "Easy to take with you."],
-    ["Baked potato with cottage cheese", "lunch", "potato cottage salad", "Bake several potatoes at once."],
-    ["Quinoa bowl with chickpeas and avocado", "lunch", "quinoa chickpeas avocado pepper", "Cook the quinoa for two days."],
-
-    ["Chicken, rice and vegetables", "dinner", "chicken rice frozenveg oil", "One pan, about 25 minutes."],
-    ["Bean chili with rice", "dinner", "beans tomato onion carrot rice", "Tastes even better the next day."],
-    ["Pasta with lentil tomato sauce", "dinner", "pasta lentils tomato onion oil", "Lentils instead of meat, and it fills you up."],
-    ["Tuna pasta with spinach", "dinner", "pasta tuna spinach tomato", "Ready when the pasta is."],
-    ["Turkey and bean tacos", "dinner", "turkey beans tortilla salsa cabbage", "Half meat, half beans costs less."],
-    ["Baked salmon with potatoes", "dinner", "salmon potato frozenveg oil", "Canned salmon works as patties."],
-    ["Tofu and vegetable stir-fry with rice", "dinner", "tofu frozenveg cabbage rice oil", "Press the tofu dry first, so it gets crisp."],
-    ["Chickpea curry with rice", "dinner", "chickpeas tomato spinach onion rice", "With curry powder. Good for freezing."],
-    ["Beef and cabbage pan with potatoes", "dinner", "beef cabbage onion potato", "A little beef goes a long way."],
-    ["Pork loin with sweet potatoes and cabbage", "dinner", "pork potato cabbage oil", "Leftovers fit in tortillas."],
-    ["Egg and vegetable pan with potatoes", "dinner", "eggs potato frozenveg onion oil", "Use whatever vegetables you have."],
-
-    ["Apple with peanut butter", "snack", "apple peanut", ""],
-    ["Yogurt with a banana", "snack", "yogurt banana", ""],
-    ["Boiled egg and carrots", "snack", "eggs carrot", ""],
-    ["Rice cakes with mashed beans", "snack", "ricecakes beans", ""],
-    ["Orange and a handful of seeds", "snack", "orange seeds", ""],
-    ["Fruit and nuts", "snack", "apple nuts", ""],
-    ["Carrots and hummus", "snack", "carrot hummus", ""],
-    ["Glass of milk and a slice of bread", "snack", "milk bread", ""],
-    ["Roasted chickpeas and an apple", "snack", "chickpeas apple oil", ""]
-  ].map(([name, kind, parts, how]) => ({ name, kind, parts: parts.split(" "), how }));
-
-  // What each part of a plate is good for, with foods from the list above
-  const foodGroups = [
-    ["Protein foods", "They repair and build muscle. Have some at every meal.", "beans lentils chickpeas eggs tofu tuna chicken turkey beef pork salmon yogurt cottage milk soymilk peanut"],
-    ["Carbohydrates", "They're the fuel for training and thinking. Choose whole grains often.", "oats rice pasta bread potato tortilla quinoa banana"],
-    ["Healthy fats", "Your body needs them for hormones and vitamins.", "oil peanut nuts seeds avocado salmon hummus"],
-    ["Fruit and vegetables", "Vitamins and fiber. Frozen and canned ones count too.", "frozenveg cabbage carrot spinach tomato onion banana apple orange berries salad pepper"]
-  ];
-
-  // [instead of, take, why, other words for "take"]. A swap is only shown when the new food fits the person's diet.
-  const swaps = [
-    ["Protein powder or bars", "yogurt", "Normal food has protein too, and costs less"], ["Protein powder or bars", "beans", "Normal food has protein too, and costs less"],
-    ["Fresh berries", "berries", "Frozen ones last longer and often cost less"], ["Fresh fish", "tuna", "Canned fish is cheaper and keeps for months"],
-    ["Chicken breast", "chicken", "Thighs cost less and stay juicy", "Chicken thighs"], ["Half of the meat in a sauce", "lentils", "You'll hardly notice, and it costs less"],
-    ["Fresh vegetables that go bad", "frozenveg", "Nothing gets thrown away"], ["Quinoa", "rice", "Same job on the plate for less"],
-    ["Small instant oatmeal packs", "oats", "A big bag costs much less per bowl"], ["Beef", "tofu", "Protein for less"], ["Nuts", "seeds", "Sunflower seeds are often the cheapest"],
-    ["Sports drinks", "", "Water is enough for training up to about an hour"], ["Brand names", "", "They cost less, and you often can't taste a difference"]
-  ];
-
   // Where the general rules come from. Shown on the page, so people can read more.
   const sources = [
     ["Physical Activity Guidelines for Americans", "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know"],
     ["CDC: how much sleep people need", "https://www.cdc.gov/sleep/about/"],
     ["ACSM: strength training guidelines of 2026", "https://acsm.org/resistance-training-guidelines-update-2026/"],
     ["Position statement on strength training for young people", "https://pubmed.ncbi.nlm.nih.gov/24055781/"],
+    ["USDA FoodData Central: what's in every food", "https://fdc.nal.usda.gov/"],
+    ["Bureau of Labor Statistics: average food prices", "https://www.bls.gov/charts/consumer-price-index/consumer-price-index-average-price-data.htm"],
+    ["USDA: prices of fruit and vegetables", "https://www.ers.usda.gov/data-products/fruit-and-vegetable-prices"], ["USDA: Purchase to Plate food prices", "https://www.ers.usda.gov/data-products/purchase-to-plate"],
+    ["USDA: what a careful week of food costs", "https://www.fns.usda.gov/research/cnpp/usda-food-plans/cost-food-monthly-reports"],
+    ["Dietary Guidelines 2020 to 2025, Appendix 1: daily needs", "https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf"],
     ["Dietary Guidelines for Americans 2025 to 2030, a summary", "https://www.aafp.org/pubs/afp/issues/2026/0700/practice-guidelines-dietary-guidelines.html"]
   ];
 
-  MB.fitnessData = { goals, honest, health, exercises, cardio, agility, mobility, warmups, kids, ingredients, meals, foodGroups, swaps, sources };
+  MB.fitnessData = { goals, goalGroups, foodGoals, honest, health, exercises, cardio, agility, mobility, warmups, kids, sources };
 })();

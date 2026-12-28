@@ -26,7 +26,7 @@ window.MB = window.MB || {};
     ["AI Chat", "#/chat", "help ask question tutor"], ["AI Prompt Toolkit", "#/toolkit", "prompts"], ["AI Tools", "#/tools", "chatgpt claude gemini apps"],
     ["Elevator Mechanics: tests and your performance", "#/performance/elevator-mechanics", "aptitude test eiat exam practice timed elevator apprenticeship math mechanical reading"],
     ["CS50 videos", "#/cs50", "harvard lecture lectures video youtube computer science malan watch"], ["Weekly Quick Challenge", "#/challenge", "task week"], ["Showcase", "#/showcase", "show projects students"], ["Join the Team", "#/join", "discord member homework community"],
-    ["Fitness Planner", "#/fitness", "exercise workout training strength cardio muscle sport health food meals nutrition grocery protein stretching gym plan"],
+    ["Health and Fitness", "#/fitness", "planner recipe budget shopping list vitamin mineral iron calcium sleep water carbs fiber cheap food price exercise workout training strength cardio muscle sport health food meals nutrition grocery protein stretching gym plan"],
     ["Team projects", "#/teams", "group together friends"], ["My notes", "#/notes", "write notebook"], ["My Progress and badges", "#/progress", "streak weeks milestones badge"],
     ["Skill profile and certificates", "#/profile", "certificate diploma points"], ["Settings and backup", "#/settings", "name save restore move device erase movement"],
     ["Background Editor", "#/background", "color photo wallpaper mountain"], ["How this site works", "#/about", "free cost who made about teacher certificate real"], ["Privacy", "#/privacy", "data cookies accounts ads"], ...(MB.account.on ? [["Account", "#/account", "sign in login log in password email google save online sync delete"]] : [])

@@ -76,6 +76,8 @@ window.MB = window.MB || {};
     const erase = async () => {
       const sure = await MB.askConfirm({ title: "Erase everything?", text: "Your progress, projects, prompts, conversations, fitness plan and background will be deleted from this browser" + (MB.account.state === "in" ? " and from your account" : "") + ". Without a backup, they can't be brought back.", yes: "Erase everything", danger: true });
       if (!sure) return;
+      // A copy of the health answers in the account has to go too. If that fails, nothing is erased yet.
+      if (MB.fitness.load()?.online && !(await MB.fit.forgetOnline())) return;
       MB.store.eraseEverything();
       MB.backgrounds.show();
       MB.go("#/");
