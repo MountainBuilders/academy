@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 11 courses with 176 lessons, each lesson with a video from YouTube, and each course with a final project and a certificate. Three are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device), Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan) and Elevator Mechanics (9 levels, 45 lessons, from the first fraction to the application for an apprenticeship). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
+It has 15 courses with 277 lessons, and each course has a final project and a certificate. Four of them are the High School courses (Math, Science, English, Social Studies) with 19 classes and 101 lessons. The other 11 courses have a video from YouTube in every lesson. Three of those are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device), Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan) and Elevator Mechanics (9 levels, 45 lessons, from the first fraction to the application for an apprenticeship). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -20,7 +20,8 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Electronics & Hardware Engineering | Finished: 7 levels, each with a level project and its own certificate, and a final project. Circuits run in the site's own simulator, Arduino and Raspberry Pi Pico programs run on pretend boards. Everything was tested there, but not with real parts, and no engineer has reviewed the lessons yet. |
 | Financial Literacy | Finished: 8 levels, each with a level project and its own certificate, and a financial plan as the final project. It uses the rules of the United States and the numbers of 2027. All exercises were recalculated, but nobody who works in finance has reviewed the lessons yet. **Once a year**, in November or December, update `js/content/money-facts.js`. |
 | Elevator Mechanics | Finished: 9 levels, each with a test, a level project and its own certificate, and an application folder as the final project. A level opens when the test of the level before is passed. It prepares for the aptitude test, the interview and the first lessons. **It doesn't make anybody an elevator mechanic, so never advertise it that way.** All sums, circuits and programs were checked by the site, but no elevator mechanic has reviewed the lessons yet. **Once a year**, compare the facts about the apprenticeship in `js/courses/elevator-mechanics/level-9.js` with neiep.org. |
-| Practice tests with a clock, "Your performance", "More exercises" | Finished, for the elevator course. The questions are mixed anew every time. The real aptitude test has other questions, and its time limit isn't published. The 90 minutes are our own choice. |
+| High School | Finished: 19 classes, from Algebra 1 to Geography, each with its own test, class project and certificate. A class covers the main ideas and is shorter than a school year. **It gives no school credit, so never advertise it that way.** The site checked all sums and built every test 300 times, but no teacher has reviewed the lessons yet. There are no videos in these lessons yet. |
+| Practice tests with a clock, "My performance" (in the menu), "More exercises" | Finished, for the elevator course and the high school classes. The questions are mixed anew every time. The real aptitude test has other questions, and its time limit isn't published. The 90 minutes are our own choice. |
 | Health and Fitness | Finished: questions in six steps, training week, meal plans with recipes, shopping list with prices, food list, nutrition lessons, exercise library, progress and an assistant. Fixed rules, no AI. No doctor, trainer or dietitian has reviewed it yet. The safety rules are at the top of `js/content/fitness-data.js`. Open `tools/fitness-tests.html` after every change: it runs about 100 tests by itself. (The folder `tools` is only on the owner's computer.) The answers stay in the browser and never go into backups. Adults can save a copy in their account once you switch that on (`ACCOUNTS.md`). Prices are US averages from the month in `food-values.js`. |
 | Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
@@ -51,7 +52,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 
 | To change | Open |
 |---|---|
-| Lessons | `js/courses/`, one file for each course. The big courses have one file for each level, in `js/courses/electronics/`, `js/courses/financial-literacy/` and `js/courses/elevator-mechanics/`. |
+| Lessons | `js/courses/`, one file for each course. The big courses have one file for each level, in `js/courses/electronics/`, `js/courses/financial-literacy/` and `js/courses/elevator-mechanics/`. The high school classes have one file each in `js/courses/high-school/`. |
 | Tests: how many questions, how much time, how many percent | `js/content/course-tests.js` |
 | Questions for the tests | `js/content/trade-questions/`: `calculated.js` (sums with new numbers every time), `knowledge.js` (fixed questions) and `reading.js` (texts) |
 | Tax rates, retirement limits and other money numbers that change every year | `js/content/money-facts.js`. Its first lines say where to look them up. |
@@ -208,6 +209,16 @@ MB.addLevel("electronics", { title, text, skills: ["..."], project: "id-of-the-l
 A level gives a certificate when all its lessons and its level project are finished. Every new file needs its own line in `index.html`, below the course.
 
 With `gate: true`, as in the elevator course, a level stays closed until the test of the level before is passed. Such a course needs a test with `level: 1`, `level: 2` and so on in `js/content/course-tests.js`.
+
+### A high school class
+
+The four high school courses have `classes: true`, so the site says "class" and not "level", and all classes are open from the start. A class is one file in `js/courses/high-school/`, written in a shorter form that is explained at the top of `js/courses/high-school.js`:
+
+```js
+MB.schoolClass("high-school-math", { id, title, text, skills: ["..."], project: "id-of-the-lesson-with-the-class-project", resources }, [ lesson, lesson ]);
+```
+
+It makes the lessons, the class test and the extra exercises by itself. Quote only literature that is old enough to be in the public domain.
 
 ### Drawings for trades
 

@@ -1079,7 +1079,7 @@
         ],
         project: {
           title: "From the breadboard to a real device",
-          brief: ["Take the night light from level 2 or another small circuit, and solder it on a perforated board. After that, it no longer falls apart, and you can give it to somebody."],
+          brief: ["Take the [night light from level 2](#/lesson/electronics/ics-datasheets/6) or another small circuit, and solder it on a perforated board. After that, it no longer falls apart, and you can give it to somebody."],
           parts: ["Perforated board", "Parts of your circuit", "Soldering iron with a stand, lead-free solder, flux", "Side cutters, safety glasses, desoldering braid", "Multimeter", "For practice: a bag of cheap resistors"],
           simulate: "Without an iron, draw the layout of the board on squared paper: parts on top, connections below. Check it as if you were going to solder it.",
           safety: "Read the safety box of the first step again. Work with an adult if you're under 18. Plan for breaks. Most burns happen to tired people.",
@@ -1301,7 +1301,7 @@
           ]
         },
         practice: {
-          text: "You design a board for the temperature monitor from level 4. Go through it like a checklist.",
+          text: "You design a board for the [temperature monitor from level 4](#/lesson/electronics/no-delay/6). Go through it like a checklist.",
           steps: [
             { task: "Which three parts do you place first?", answer: "Those that can't choose their place: the USB plug at the edge, the mounting holes, and the button where a finger can reach it. Everything else follows." },
             { task: "Where does the temperature sensor go?", answer: "At the edge, far away from the regulator and the processor. Best with a slot in the board between them. Otherwise it measures the heat of your own circuit." },

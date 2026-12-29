@@ -144,7 +144,7 @@
         ],
         project: {
           title: "Concept for your own product",
-          brief: ["Write the concept for a device that you'd really like to have, or that somebody you know needs. No building yet. At the end, another person should be able to understand from three pages what you want to build, why, and how you'll know that it works.", "Choose something you care about. You can use this concept for your final project."],
+          brief: ["Write the concept for a device that you'd really like to have, or that somebody you know needs. No building yet. At the end, another person should be able to understand from three pages what you want to build, why, and how you'll know that it works.", "Choose something you care about. You can use this concept for your [final project](#/final/electronics)."],
           parts: ["Paper, a pen and an eraser", "Somebody who would use the device", "The internet, for datasheets and prices"],
           simulate: "This project happens on paper. If you like, draw the blocks on the computer.",
           steps: [
@@ -1099,7 +1099,7 @@
         minutes: 60,
         words: ["pcb", "layers", "four layers", "ground plane", "return current", "emc", "interference", "antenna", "thermal", "floor plan", "decoupling", "inductance", "zones", "placement"],
         explain: [
-          "In level 5, you learned how to make a board. Now it's about **where things go**. Two boards can have exactly the same circuit. One works perfectly, and the other one crashes whenever a motor starts.",
+          "In level 5, you learned [how to make a board](#/lesson/electronics/pcb-design). Now it's about **where things go**. Two boards can have exactly the same circuit. One works perfectly, and the other one crashes whenever a motor starts.",
           "**Every current goes back.** What flows out has to return to its source. If there's an area of copper below, the current returns right under the trace, because that's the easiest way for fast signals. If somebody has cut the area there, it has to make a detour.",
           circuit`
             title Left: the way back is right below. Right: a cut in the ground forces it into a big loop.
@@ -1227,7 +1227,7 @@
         ],
         project: {
           title: "Version 2 of your board",
-          brief: ["Take the board from level 5, or a friend's board, and plan it again from the beginning. This time you start with zones and ways back, and not with traces. In the end, you compare both versions."],
+          brief: ["Take the [board from level 5](#/lesson/electronics/pcb-design/6), or a friend's board, and plan it again from the beginning. This time you start with zones and ways back, and not with traces. In the end, you compare both versions."],
           parts: ["Computer with KiCad", "The files of version 1", "Two colored pencils: one for the ways out, one for the ways back", "Somebody for the design review"],
           simulate: "This project works completely on the computer. You don't need to order anything.",
           safety: "Stay below 50 V, better below 12 V.",
@@ -1395,7 +1395,7 @@
           ]
         },
         practice: {
-          text: "Make an FMEA for the automatic plant care from level 6.",
+          text: "Make an FMEA for the [automatic plant care from level 6](#/lesson/electronics/automation/6).",
           steps: [
             { task: "Name three failures that could happen, and what each one would cause.", answer: "For example: the pump doesn't switch off (flood), the container is empty (the plant dries up), the sensor's cable breaks (no watering or too much), the program hangs, the hose slips out of the pot." },
             { task: "The pump doesn't stop: bad 9, often 2, hard to notice 8. The container is empty: bad 6, often 8, hard to notice 5. Which one comes first?", answer: "`9 × 2 × 8 = 144` and `6 × 8 × 5 = 240`. The empty container comes first, although the flood sounds worse. But everything with a 9 or 10 for *bad* needs a cure in any case, whatever the product is." },
@@ -1536,7 +1536,7 @@
         project: {
           title: "A product you can trust",
           brief: [
-            "Bring your own product to a state that you'd put your name on. Take the device from the last lesson or a new idea. You find out how it can fail, test it like life does, repair what breaks, and prove with a report that it's reliable.",
+            "Bring your own product to a state that you'd put your name on. Take the [device from the last lesson](#/lesson/electronics/prototyping/6) or a new idea. You find out how it can fail, test it like life does, repair what breaks, and prove with a report that it's reliable.",
             "This is the last project before your final one. Work the way you'd work in a company: with a plan, with numbers and with honest results."
           ],
           parts: ["Your product, if possible two or three pieces", "Multimeter, thermometer, stopwatch", "A freezer bag, a warm place, a cool place", "Something that presses a button for you, for example a servo", "A notebook or a spreadsheet"],

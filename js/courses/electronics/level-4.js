@@ -1122,7 +1122,7 @@
           `,
           "- **R1 (220 Ω)** protects the pin from the short gulp of current that the gate takes.\n- **R2 (10 kΩ)** keeps the motor off while the board is starting and its pins aren't set yet.\n- **D1** catches the voltage spike of the coil. Without it, Q1 dies sooner or later.\n- **Common ground:** the minus of the motor supply and the GND of the board are connected. Without that wire, the signal has no way back, and nothing works. It's the most common mistake of all.",
           "**How strong does everything have to be?** Look for the **stall current** in the datasheet of the motor. That's what it takes when it's blocked, and also at every start. The transistor, the wires and the supply have to survive it.",
-          "| Load | Typical current | Driver |\n|---|---|---|\n| LED | 10 mA | pin with a resistor |\n| Buzzer, small relay | 30 to 80 mA | small transistor (2N2222) |\n| Small motor, pump, light strip | 0.2 to 2 A | logic level MOSFET |\n| Motor that has to go in both directions | 0.2 to 2 A | driver chip, see level 6 |",
+          "| Load | Typical current | Driver |\n|---|---|---|\n| LED | 10 mA | pin with a resistor |\n| Buzzer, small relay | 30 to 80 mA | small transistor (2N2222) |\n| Small motor, pump, light strip | 0.2 to 2 A | logic level MOSFET |\n| Motor that has to go in both directions | 0.2 to 2 A | driver chip, see [Motors and the chips that drive them](#/lesson/electronics/motors-drivers) |",
           "**Why not power the motor from the board?** The motor pulls the voltage down when it starts. The microcontroller then restarts, and your program begins again. A device that restarts whenever the motor moves almost always has this problem."
         ],
         why: "Everything that moves, heats or shines brightly needs a driver. This one circuit works for thousands of projects. You only change the load.",
@@ -1270,7 +1270,7 @@
             "Load the program from the exercise and find the lowest value at which your motor still turns.",
             "Touch the MOSFET after five minutes. Is it as cool as you calculated?",
             "Block the fan for one second with a pencil. What do the current and the board do?",
-            "Extra: add the temperature sensor from the last lesson, so the fan starts by itself."
+            "Extra: add the temperature sensor from [the last lesson](#/lesson/electronics/read-sensors), so the fan starts by itself."
           ]
         }
       },

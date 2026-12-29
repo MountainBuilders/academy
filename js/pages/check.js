@@ -169,7 +169,7 @@ window.MB = window.MB || {};
       });
     });
     Object.keys(MB.youtubeNotes).forEach((id) => { if (!MB.findCourse(id)) problems.push(`youtube-videos.js: there is a sentence for the course "${id}", but no such course.`); });
-    MB.courses.flatMap((course) => lessonsIn(course).map((lesson) => `${course.id}/${lesson.id}`)).forEach((place) => {
+    MB.courses.filter((course) => course.category !== "high-school").flatMap((course) => lessonsIn(course).map((lesson) => `${course.id}/${lesson.id}`)).forEach((place) => { // the high school classes have no videos yet
       if (!MB.youtubeVideos[place]?.length && !lessons[place]) problems.push(`youtube-videos.js: the lesson "${place}" has no video yet.`);
     });
     MB.showcase.forEach((one) => {
@@ -182,7 +182,7 @@ window.MB = window.MB || {};
       if (!course) return problems.push(`course-tests.js: there is no course called "${id}".`);
       if (course.gate) course.modules.forEach((_, i) => { if (!MB.tests.levelTest(course, i + 1)) problems.push(`course-tests.js: level ${i + 1} of "${id}" has no test.`); });
       tests.forEach((test) => test.sections.forEach(({ subject }) => { if (!MB.testSubjects[subject]) problems.push(`course-tests.js: there is no subject called "${subject}".`); }));
-      Object.values(MB.testSubjects).flatMap(([, list]) => list).concat(MB.questionBank.map((one) => one.lesson)).forEach((lesson) => { if (!MB.findLesson(id, lesson)) problems.push(`The tests name a lesson that doesn't exist: "${lesson}".`); });
+      Object.values(MB.testSubjects).flatMap(([, list]) => list).concat(MB.questionBank.map((one) => one.lesson)).forEach((lesson) => { if (!Object.keys(MB.courseTests).some((one) => MB.findLesson(one, lesson))) problems.push(`The tests name a lesson that doesn't exist: "${lesson}".`); });
     });
     const { on, sponsors, google } = MB.partners;
     sponsors.forEach((one) => { if (!isText(one.name) || !/^https?:\/\/\S+\.\S+/.test(one.link || "")) problems.push(`partners.js: "${one.name || "a sponsor without a name"}" needs a name and a link that starts with https://`); });

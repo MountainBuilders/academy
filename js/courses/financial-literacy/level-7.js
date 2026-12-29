@@ -416,7 +416,7 @@
             { task: "Two roommates share a flat for $1,500. One room is twice as big as the other. How could they split it?", answer: "For example, half of the rent for the shared rooms, so $375 each, and the other $750 by room size: $500 and $250. That makes **$875 and $625**. What counts is that both agree *before* they move in." },
             { task: "Your brother asks for $800 for his car. You have $1,500 in your emergency fund. What do you say?", answer: "For example: *I can't lend you $800 without risking my own rent. I can give you $100, and on Saturday we'll look for the cheapest solution together.*" },
             { task: "Friends want to go to a restaurant that doesn't fit your budget.", answer: "*I'm saving for something right now. How about cooking at my place, or I'll join you for dessert.* You don't owe anyone an excuse." },
-            { task: "Your partner tells you about $9,000 of card debt. What's a good first sentence?", answer: "*Thank you for telling me. Let's make a list together.* Then the debt plan from level 4. If honesty gets punished, the next debt stays secret." },
+            { task: "Your partner tells you about $9,000 of card debt. What's a good first sentence?", answer: "*Thank you for telling me. Let's make a list together.* Then [the debt plan from level 4](#/lesson/financial-literacy/debt-plan). If honesty gets punished, the next debt stays secret." },
             { task: "Someone wants to give $200 a month and has $4,000 of debt at 25%. What could a middle way look like?", answer: "Give a smaller amount or time for now, and write down that it goes up to $200 when the debt is gone. That's a personal decision. The plan makes sure the bills aren't forgotten." }
           ]
         },

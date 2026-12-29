@@ -21,6 +21,7 @@ window.MB = window.MB || {};
     ["showcase", "#/showcase", "star", "Showcase"],
     ["join", "#/join", "users", "Join the Team"],
     ["progress", "#/progress", "mountain", "Progress"],
+    ["performance", "#/performance", "gauge", "My Performance"], // tests and results of every course
     ["profile", "#/profile", "user", "Skill Profile"],
     ["background", "#/background", "wallpaper", "Background Editor"],
     MB.account.on && ["account", "#/account", "shield", "Account"], // only when accounts are switched on in js/config.js

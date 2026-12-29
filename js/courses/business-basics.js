@@ -189,7 +189,7 @@
             exercise: {
               kind: "written",
               task: [
-                "Take the problem you chose in lesson 1. Write five questions for the people who have it.",
+                "Take the problem you chose in [lesson 1](#/lesson/business-basics/problem). Write five questions for the people who have it.",
                 "Then talk to one of them for ten minutes. It can be somebody in your family or a friend. Write down what you heard, in their words, and what surprised you."
               ],
               minWords: 80,

@@ -384,7 +384,7 @@
             project: {
               title: "A style for your page",
               kind: "web",
-              brief: ["Take the page you wrote in the last lesson, or start a new one, and give it a look that fits the topic."],
+              brief: ["Take [the page you wrote in the last lesson](#/lesson/first-web-page/html/6), or start a new one, and give it a look that fits the topic."],
               steps: [
                 "Copy your HTML into `index.html`, and keep the line that loads `style.css`.",
                 "Choose one font, one dark color, one light color and one accent color.",

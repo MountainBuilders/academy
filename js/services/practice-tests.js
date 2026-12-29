@@ -100,7 +100,7 @@ window.MB = window.MB || {};
     if (isFirstPass) {
       MB.habits.countThisWeek();
       MB.store.log("badge", `Passed "${test.title}"`, `#/test/${courseId}/${test.id}`);
-      if (test.level) MB.toast(test.level < testsOf(courseId).filter((one) => one.level).length ? `Level ${test.level + 1} is open` : "You passed the final assessment");
+      if (test.level && MB.findCourse(courseId).gate) MB.toast(test.level < testsOf(courseId).filter((one) => one.level).length ? `Level ${test.level + 1} is open` : "You passed the final assessment");
     }
     return result;
   };
@@ -108,7 +108,7 @@ window.MB = window.MB || {};
   const best = (courseId, testId) => resultsOf(courseId, testId).reduce((top, one) => (!top || one.passed > top.passed || (one.passed === top.passed && one.score > top.score) ? one : top), null);
 
   // ---------- LEVELS THAT OPEN ----------
-  const levelTest = (course, number) => (course.gate ? testsOf(course.id).find((one) => one.level === number) : null);
+  const levelTest = (course, number) => testsOf(course.id).find((one) => one.level === number) || null;
   const passed = (course, number) => { const test = levelTest(course, number); return !test || resultsOf(course.id, test.id).some((one) => one.passed); };
   // Level 1 is always open. Whoever passes the test of level 5 has shown enough to open level 6 too.
   const isOpen = (course, number) => {

@@ -249,6 +249,97 @@ window.MB = window.MB || {};
       }
     },
 
+    // ==================== HIGH SCHOOL ====================
+    // One entry for each subject. Every class has its own certificate, so the final project is only for people who finish all classes of a subject.
+    "high-school-math": {
+      foundations: ["For Algebra 1: plus, minus, times, divided by, fractions and negative numbers. The usual order is Algebra 1, Geometry, Algebra 2, Precalculus, Calculus. Statistics fits in anywhere after Algebra 1.", "You don't have to start at the beginning. Take the class test first: if you pass it, go on to the next class.", "It gives no school credit and no diploma, and no teacher has reviewed it yet. If you take the class at school, follow your teacher's way when something is explained differently."],
+      skills: ["Solving equations and systems", "Calculating with shapes, triangles and solids", "Working with functions of every kind", "Trigonometry and vectors", "Statistics and probability", "Derivatives and integrals"],
+      ai: {
+        used: "Engineers, banks and game studios let AI write calculations and look for patterns in data. Researchers use it to search for proofs. All of them check the result, because an AI can make a small mistake in the middle of a perfect-looking solution.",
+        tools: ["Claude", "ChatGPT", "Gemini", "Wolfram Alpha (a calculator, not a chat)"],
+        can: ["Explain a step in another way", "Make more exercises of one kind", "Find the line in which your mistake happened", "Draw a graph with you"],
+        human: ["Understanding why a method works", "Checking the result by putting it in", "Deciding which formula fits a real problem", "Doing your own homework and tests"],
+        prompt: "I'm learning [TOPIC]. Here is a task and my own solution, line by line: [TASK AND SOLUTION]. Don't solve it for me. Tell me the number of the first line that's wrong and ask me one question that helps me find the mistake.",
+        check: ["Put the answer back into the task", "Estimate the result before you calculate", "Compare with a graph", "Do one similar task without any help"],
+        faster: "Photograph or type three of your mistakes and ask which one idea is behind them. Then practice only that idea.",
+        pros: "Mathematicians trust a result only when they can follow every step. Do the same."
+      },
+      final: {
+        title: "One real question, six kinds of math",
+        brief: "Choose one real thing, such as a skate ramp, a small business, a bridge, a sport or a garden, and answer questions about it with the math of all six classes. In the end, someone without math should understand what you found out.",
+        needs: ["At least one calculation from every class: algebra, geometry, functions, trigonometry, statistics and calculus", "At least 20 values that you measured or looked up at a named source", "Three graphs with labeled axes", "Every result has a unit and was checked in a second way", "No private data of other people"],
+        steps: ["Choose the thing and write down six questions about it, one for each class", "Collect your data and note how exact it is", "Answer the questions one after the other, with every step", "Use a derivative to find the best size, time or price", "Use statistics to say how sure you are", "Check each result: put it in, estimate, or measure it", "Draw the graphs", "Write two pages for people who don't like math", "Present it and answer three questions"],
+        hand: ["The six questions with full solutions", "The table with your data and sources", "The graphs", "The two pages for everybody", "A list of what you're not sure about"],
+        criteria: [["Right", "The calculations are correct and were checked in a second way."], ["Wide", "All six classes are used where they really help."], ["Real", "The data is measured or has a source, and the units fit."], ["Clear", "Someone without math understands the two pages."], ["Honest", "Errors and limits are named."]]
+      }
+    },
+    "high-school-science": {
+      foundations: ["For biology and earth science: reading and simple calculations. For chemistry and physics: Algebra 1.", "You can take the classes in any order. Many schools begin with biology and end with physics.", "The experiments use harmless things from home. Read the safety notes, and work with an adult if you're under 18.", "It gives no school credit and no diploma, and no teacher has reviewed it yet. If you take the class at school, follow your teacher's way when something is explained differently."],
+      skills: ["Planning fair experiments", "Explaining cells, genes and ecosystems", "Balancing reactions and calculating with moles", "Calculating motion, energy and circuits", "Explaining the Earth, its climate and space", "Writing a lab report"],
+      ai: {
+        used: "AI predicts the shape of proteins, searches for new medicines, reads satellite images and helps with weather forecasts. Scientists then test in the lab whether the prediction is true.",
+        tools: ["Claude", "ChatGPT", "Gemini", "NotebookLM"],
+        can: ["Explain a diagram or a word", "Ask you test questions", "Look for weak points in the plan of an experiment", "Help with the graph of your data"],
+        human: ["Doing the experiment and measuring honestly", "Deciding whether an experiment is safe", "Never inventing or beautifying data", "Judging whether a result makes sense"],
+        prompt: "I'm planning this experiment: [PLAN]. Act like a strict but friendly judge at a science fair. Ask me one question at a time about variables, control group, number of tries and safety. Don't give me the solution.",
+        check: ["Compare facts with a textbook or an official site", "Ask an adult about safety, not an AI", "Recalculate every number", "Open every source yourself"],
+        faster: "Let AI turn your table into a first graph. Then check three points by hand.",
+        pros: "In science, a result only counts when others can repeat it. So write down everything, also what went wrong."
+      },
+      final: {
+        title: "Your own research",
+        brief: "Answer a question that you couldn't simply look up, with an experiment or careful observation over at least two weeks. Then write a report like a scientist.",
+        needs: ["A question that touches at least two of the four classes, for example plants and light, or batteries and temperature", "A hypothesis that could turn out to be wrong", "A control group or a comparison, and at least five tries for each group", "Only harmless materials. No experiments with people's health, with animals, with fire or with household electricity", "The real data, also the values that don't fit"],
+        steps: ["Read what is already known, and write down three sources", "Write question, hypothesis and plan", "Let an adult check the plan for safety", "Do a short test run and improve the plan", "Collect the data and note the date and everything unusual", "Calculate averages and draw a graph", "Decide: does the data support the hypothesis? How sure are you?", "Write the report: question, background, method, results, conclusion, errors", "Explain it to somebody in three minutes"],
+        hand: ["The report", "The table with all the data", "At least one graph", "Photos or drawings of the setup, without other people", "Your three sources"],
+        criteria: [["Fair", "Only one thing was changed, and there is a comparison."], ["Careful", "There are enough tries, and all data is shown."], ["Explained", "The result is explained with ideas from two classes."], ["Safe", "Risks were considered, and an adult checked the plan."], ["Honest", "Errors and doubts are named, also if the hypothesis was wrong."]]
+      }
+    },
+    "high-school-english": {
+      foundations: ["None. English 9 begins with the complete sentence.", "The four classes build on each other, but you may begin with the one that fits your grade.", "You check your texts yourself with a list. Ask a teacher, a parent or a friend to read them too.", "It gives no school credit and no diploma, and no teacher has reviewed it yet. If you take the class at school, follow your teacher's way when something is explained differently."],
+      skills: ["Writing correct sentences and strong paragraphs", "Writing essays with a thesis", "Explaining stories, poems and speeches", "Researching and citing sources", "Writing applications and emails", "Judging news and media"],
+      ai: {
+        used: "Many offices let AI write first drafts, summaries and translations. Editors use it to find mistakes. Schools and publishers ask for open rules: who wrote what?",
+        tools: ["Claude", "ChatGPT", "Gemini", "Grammarly"],
+        can: ["Ask questions about your draft", "Show where a reader could get lost", "Explain a grammar rule with examples", "Play the opponent of your argument"],
+        human: ["Having something to say", "Writing in your own voice", "Reading the book yourself", "Checking every quote and every source"],
+        prompt: "Here is my draft: [TEXT]. Don't rewrite anything. Tell me in one sentence what you think my main point is. Then name the place where you were least convinced, and ask me two questions about it.",
+        check: ["Follow the rules of your school about AI", "Open every source it names. Some don't exist", "Keep your first draft, so you can show that the work is yours", "Read the final text out loud. Does it sound like you?"],
+        faster: "Ask for the three mistakes you make most often in this text, with the rule. Correct them yourself.",
+        pros: "Good writers use AI as a first reader, not as a writer. The sentence that people remember is seldom the most likely one."
+      },
+      final: {
+        title: "Your book",
+        brief: "Put together a small book of your best texts from all four classes, with one new text that holds them together. It should be good enough to give to somebody.",
+        needs: ["At least six texts: a story or a poem, an essay with a thesis, an analysis of literature, a rhetorical analysis, a research paper and a personal essay", "At least one new text of 500 words, written for this book", "All quotes checked, and all sources listed", "Your own words. If an AI helped, say where and how", "Nothing private about other people without their permission"],
+        steps: ["Read everything you wrote and choose what still moves you", "Improve every text: first ideas and order, then sentences, then mistakes", "Find the thread that connects them, and write the new text about it", "Decide on an order", "Let two people read it and mark where they stopped", "Improve those places", "Write a preface of one page: how did your writing change?", "Design a cover and a table of contents", "Print it or make a PDF, and read one text to an audience"],
+        hand: ["The finished book", "One text in its first and its last version", "The list of sources", "The notes of your two readers", "What you decided not to change, and why"],
+        criteria: [["Content", "Every text has a clear point."], ["Craft", "The sentences are correct, clear and varied."], ["Reading", "Literature and speeches are explained with quotes."], ["Sources", "Everything borrowed is named."], ["Voice", "It sounds like one real person."]]
+      }
+    },
+    "high-school-social-studies": {
+      foundations: ["None. For economics, percent and simple equations help.", "You can take the classes in any order. World History before US History makes many things easier.", "Government and economics are explained for the United States.", "People see many of these topics differently. The lessons try to show the facts first and then the different views. If something seems unfair to you, tell us.", "It gives no school credit and no diploma, and no teacher has reviewed it yet. If you take the class at school, follow your teacher's way when something is explained differently."],
+      skills: ["Checking and comparing sources", "Explaining causes and effects", "Knowing the Constitution and your rights", "Using supply, demand and key numbers", "Reading maps and population data", "Arguing fairly"],
+      ai: {
+        used: "Historians let AI read thousands of old letters and newspapers. Cities use it to plan traffic. Campaigns and foreign states use it for fake pictures and false messages too.",
+        tools: ["Claude", "ChatGPT", "Gemini", "Perplexity"],
+        can: ["Explain an old text in today's English", "Make a timeline for you to check", "Present the view of the other side", "Ask you questions before a test"],
+        human: ["Checking dates and quotes in the original", "Judging what is right and fair", "Talking with people who see it differently", "Voting and taking part"],
+        prompt: "I have this opinion about [TOPIC]: [OPINION]. Describe the strongest view against it so that its supporters would say \"Yes, exactly\". Then ask me two questions that I have to answer if I want to convince them.",
+        check: ["Look up every quote in the original. Invented quotes are common", "Compare two sources with different interests", "Ask what is missing", "Watch out for words that judge"],
+        faster: "Let AI list the people and dates of a long text. Then check five of them yourself.",
+        pros: "Good historians and journalists ask of every sentence: how do we know that? Ask an AI the same."
+      },
+      final: {
+        title: "One question about your place",
+        brief: "Explain one real question of your town or region with everything you've learned: its history, its rules, its money and its map. Then suggest what should happen.",
+        needs: ["History: how did it become like this? At least two primary sources", "Government: who decides, and which rights are affected?", "Economics: who pays, who profits, and one calculation", "Geography: at least one map made by you", "At least two views that contradict each other, both described fairly", "No names or stories of private people without their permission"],
+        steps: ["Choose a question, such as a closed factory, a new road, water, rents or a monument", "Collect sources: old newspapers, laws, data, and talks with two people", "Make a timeline and a map", "Find out who decides and when", "Calculate costs and benefits", "Describe the views so that both sides would agree with their part", "Make a suggestion and name its largest weakness", "Write a report of four to six pages or make a video of ten minutes", "Present it to somebody who can decide something, if you want to. Take an adult with you if you're under 18"],
+        hand: ["The report or the video", "The timeline and the map", "The calculation", "The list of sources", "What you'd still have to find out"],
+        criteria: [["Proven", "Important statements have a source."], ["Connected", "History, government, economics and geography are used together."], ["Fair", "Both sides would recognize themselves."], ["Clear", "The suggestion is concrete, and its weakness is named."], ["Own work", "At least one source, map or number was collected by you."]]
+      }
+    },
+
     // ==================== ELECTRONICS ====================
     "electronics": {
       foundations: ["None. You start with a battery and a lamp. You need plus, minus, times and divided by, and the course explains every formula.", "All circuits and programs run right here in the browser. For the real projects you need a few parts. [Lesson 5](#/lesson/electronics/parts-and-bench) has the list.", "Level 4 explains the code it uses. If you've never programmed, [Python Foundations](#/course/python-foundations) makes it easier."],
@@ -280,7 +371,7 @@ window.MB = window.MB || {};
           "**Research the parts.** Compare two or three for every important block. Note voltage, current, limits and interface from the datasheet, with the page",
           "**Design the circuit.** Draw the block diagram and the circuit diagram. Calculate the current budget and every resistor. Let somebody ask you questions before you order",
           "**Build the prototype** block by block. Each block passes its own test before the next one joins. Take a photo of every stage",
-          "**Program it**, if it needs a program. Draw the states on paper first, then test the code on the pretend board in the [Coding Workspace](#/coding). What does it do when a sensor fails or the power comes back?",
+          "**Program it**, if it needs a program. Draw the states on paper first, then test the code on the pretend board in the [Coding Workspace](#/code). What does it do when a sensor fails or the power comes back?",
           "**Test it.** At least ten tests, with the expected result written down first. Three of them are faults that you make on purpose. One is a run of 24 hours. Two people who don't know the device try it",
           "**Find and repair the faults.** Keep a diary: symptom, suspicion, measurement, cause, repair. Repeat the tests after every repair",
           "**Document it** so that a stranger could build it: requirements, diagrams, parts list with prices, program, photos, results, and what it can't do",
@@ -320,7 +411,7 @@ window.MB = window.MB || {};
           "Private data of other people, such as names and phone numbers of customers, is left out"
         ],
         steps: [
-          "**Take the assessment.** Save the report with your results by subject. If you haven't passed yet, repeat the weak lessons first",
+          "**Take the assessment.** Open your [performance page](#/performance/elevator-mechanics) and scroll down to **Level tests**. The Apprenticeship Readiness Assessment is the last one in the list. Save the report with your results by subject. If you haven't passed yet, repeat the weak lessons first",
           "**Choose three pieces of technical work** from the level projects, for example a drawing, a circuit with measurements, and a solved case. Improve each one after a second look",
           "**Explain an elevator.** One page or a video of three minutes: how a ride works, and five safety systems with what each one does. Let somebody without technical knowledge tell you what they understood",
           "**Write a case report.** A simulated fault from the first call to the handover: given, wanted, explanations, tests, conclusion, and the point at which you stop and call a qualified person",

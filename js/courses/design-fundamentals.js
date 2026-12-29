@@ -258,7 +258,7 @@
             ],
             project: {
               title: "A poster for something real",
-              brief: ["Design a poster for something that will really happen: a match, a film night, a sale, a rehearsal. Use any tool you like: paper, a slide program, a design app or the Coding Workspace."],
+              brief: ["Design a poster for something that will really happen: a match, a film night, a sale, a rehearsal. Use any tool you like: paper, a slide program, a design app or the [Coding Workspace](#/code)."],
               steps: [
                 "Write down everything that must be on it. Then cross out what isn't needed.",
                 "Number what is left: 1 is what people should see first.",
@@ -495,7 +495,7 @@
               title: "Three moods, three colors",
               brief: ["Take one poster or thumbnail and give it three different color sets: one calm, one energetic and one serious. Each set has one light color, one dark color and one accent."],
               steps: [
-                "Choose a design with little text. The poster from the last lesson works well.",
+                "Choose a design with little text. [The poster from the last lesson](#/lesson/design-fundamentals/hierarchy/6) works well.",
                 "Collect three photos, one for each mood, and pick the colors from them.",
                 "Build the three versions. The layout stays the same.",
                 "Check the contrast of every text. You can use the sign from step 3 of this lesson for that.",
@@ -795,7 +795,7 @@
               notes: [
                 "Read both paragraphs. In the upper one, did you ever start the same line twice?",
                 "The lower one takes more space. On a poster or a page, space for reading is well spent.",
-                "The lower title is closer to its paragraph than to anything else, as in the last lesson."
+                "The lower title is closer to its paragraph than to anything else, as in [the last lesson](#/lesson/design-fundamentals/alignment)."
               ]
             },
             practice: {

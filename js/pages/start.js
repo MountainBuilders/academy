@@ -46,6 +46,16 @@ window.MB = window.MB || {};
         ["wallet", "Handling my own money well", "Budget, taxes, debt, investing", "financial-literacy", "You want to be in charge of your money. You start with one honest look at where it goes, and you finish with a complete plan.", "business-basics"]
       ]
     },
+    school: {
+      icon: "graduation-cap", words: "Help with my high school classes", more: "Math, science, English, social studies",
+      question: "Which subject?",
+      answers: [
+        ["pencil", "Math", "Algebra 1 to Calculus", "high-school-math", "Six classes, from the first equation to integrals. Open the class you're in right now. You don't have to begin with Algebra 1.", "high-school-science"],
+        ["flask-conical", "Science", "Biology, Chemistry, Physics, Earth Science", "high-school-science", "Four classes with calculations and safe experiments. Open the class you're in right now.", "high-school-math"],
+        ["book-open", "English", "Grammar, essays, literature", "high-school-english", "Four classes, one for each grade. You write in every lesson and check your text with a list.", "speak-so-people-listen"],
+        ["globe", "Social studies", "History, Government, Economics, Geography", "high-school-social-studies", "Five classes. Open the one you're in right now, or start with World History.", "high-school-english"]
+      ]
+    },
     unsure: {
       icon: "compass", words: "I don't know yet", more: "That's fine",
       question: "Which one sounds the most like you?",

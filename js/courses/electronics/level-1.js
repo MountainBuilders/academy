@@ -219,7 +219,7 @@
         ],
         project: {
           title: "Predict, then check",
-          brief: ["Engineers don't trust a formula because somebody says so. They predict a number, measure and compare.", "Do the same with five resistors in a free simulator. You'll repeat it with a real multimeter in level 3."],
+          brief: ["Engineers don't trust a formula because somebody says so. They predict a number, measure and compare.", "Do the same with five resistors in a free simulator, such as [Falstad](https://www.falstad.com/circuit/), which needs no account. You'll repeat it with a real multimeter in level 3."],
           simulate: "The whole project happens in a simulator: the [Falstad circuit simulator](https://www.falstad.com/circuit/) needs no account, [Tinkercad Circuits](https://www.tinkercad.com/circuits) looks more like real parts and needs a free account.",
           steps: [
             "Build a loop with a battery of 9 V, one resistor and an ammeter.",
@@ -563,7 +563,7 @@
         project: {
           title: "Set up your lab",
           brief: ["Give your projects a home. It can be a corner of a table with a box of parts, a free simulator, or both."],
-          simulate: "Create a free account for [Tinkercad Circuits](https://www.tinkercad.com/circuits) with the permission of an adult if you're under 13, or bookmark the [Falstad simulator](https://www.falstad.com/circuit/), which needs no account. Build the battery, resistor and LED from the last lesson there.",
+          simulate: "Create a free account for [Tinkercad Circuits](https://www.tinkercad.com/circuits) with the permission of an adult if you're under 13, or bookmark the [Falstad simulator](https://www.falstad.com/circuit/), which needs no account. Build the battery, resistor and LED from [the last lesson](#/lesson/electronics/read-schematics) there.",
           steps: [
             "Choose your place: a real table, a simulator, or both.",
             "Sort your parts by family and write labels. In the simulator, find the resistor, the LED, the button and the battery.",

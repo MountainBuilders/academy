@@ -254,7 +254,7 @@ window.MB = window.MB || {};
       if (record().exerciseDone) MB.fill(result, solved("You've solved this exercise."));
       drawHelp();
       const drill = MB.tests.hasDrill(courseId, lessonId) && el("section", { class: "more-exercises panel-grey" }, el("h3", null, "More exercises"),
-        el("p", null, "Ten more questions about this topic, with new numbers every time. Repeat them until they feel easy."), MB.button({ label: "Practice ten more", icon: "rotate-ccw", kind: "plain", small: true, href: `#/test/${courseId}/drill-${lessonId}` }));
+        el("p", null, course.classes ? "Ten more questions about this lesson and its class, mixed anew every time. Repeat them until they feel easy." : "Ten more questions about this topic, with new numbers every time. Repeat them until they feel easy."), MB.button({ label: "Practice ten more", icon: "rotate-ccw", kind: "plain", small: true, href: `#/test/${courseId}/drill-${lessonId}` }));
       return [MB.markdown(exercise.task), work, result, help, drill];
     };
 
@@ -294,7 +294,7 @@ window.MB = window.MB || {};
       if (record().quizDone) MB.fill(result, solved("You've answered every question correctly."));
       const ownTest = found.module.lessons.at(-1) === lesson && MB.tests.levelTest(course, MB.tests.levelNumber(course, lesson)); // after the last lesson of a level
       return [questions, result, lesson.summary && el("section", { class: "why-note" }, el("h3", null, "Summary"), el("ul", null, lesson.summary.map((words) => el("li", null, MB.inline(words))))),
-        ownTest && el("section", { class: "more-exercises panel-grey" }, el("h3", null, ownTest.title), el("p", null, `This was the last lesson of the level. ${ownTest.level < course.modules.length ? "Pass this test, and the next level opens." : "This is the final test of the course."}`), MB.button({ label: "Go to the test", icon: "list-checks", small: true, href: `#/test/${courseId}/${ownTest.id}` }))];
+        ownTest && el("section", { class: "more-exercises panel-grey" }, el("h3", null, ownTest.title), el("p", null, `This was the last lesson of the ${course.classes ? "class" : "level"}. ${!course.gate ? "See how much of it stayed in your head." : ownTest.level < course.modules.length ? "Pass this test, and the next level opens." : "This is the final test of the course."}`), MB.button({ label: "Go to the test", icon: "list-checks", small: true, href: `#/test/${courseId}/${ownTest.id}` }))];
     };
 
     // ---------- STEP 6 ----------

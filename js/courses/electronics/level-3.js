@@ -747,7 +747,7 @@
         project: {
           title: "Meter training",
           brief: ["Ten measurements, and for each one a guess first. After this, the meter feels like a normal tool."],
-          parts: ["Multimeter", "Batteries of different ages", "Five resistors, a cable, a switch, an LED circuit from an earlier lesson"],
+          parts: ["Multimeter", "Batteries of different ages", "Five resistors, a cable, a switch, an LED circuit from an earlier lesson, such as the [LED pocket light](#/lesson/electronics/engineering-loop/6)"],
           simulate: "Tinkercad has a multimeter for volts, amperes and ohms. Use it on your night light.",
           steps: [
             "Make a table with four columns: what, setting, expected, measured.",
@@ -799,7 +799,7 @@
           ]
         },
         practice: {
-          text: "You're going to simulate your night light from level 2. Prepare it like a professional.",
+          text: "You're going to simulate your [night light from level 2](#/lesson/electronics/ics-datasheets/6). Prepare it like a professional.",
           steps: [
             { task: "What do you write down before you start the simulator?", answer: "The values you expect: voltage at the base in the light and in the dark, and the current through the LED. Without them, every result looks plausible." },
             { task: "The simulator shows 12 mA through the LED, and you calculated 12.3 mA. Which one is right?", answer: "Both. The simulator uses a slightly different voltage for the LED. If two ways of looking at it differ by a few percent, that's a good sign." },

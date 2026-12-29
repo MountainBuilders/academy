@@ -223,7 +223,7 @@
             ],
             project: {
               title: "Finish it like a professional",
-              brief: ["Take a video you've already cut, such as the one-minute video from the last lesson, and finish it: sound, color, captions and two exports."],
+              brief: ["Take a video you've already cut, such as [the one-minute video from the last lesson](#/lesson/content-production/cut-with-a-reason/6), and finish it: sound, color, captions and two exports."],
               steps: [
                 "Set the speech or the most important sound first. Listen on a phone.",
                 "Add music you're allowed to use and turn it down below the voice.",

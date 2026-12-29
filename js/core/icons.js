@@ -7,6 +7,7 @@ window.MB = window.MB || {};
   const drawings = {
     // The first three and the dumbbell are simple drawings of our own
     "discord": "<path d=\"M8.5 5C6.9 5.2 5.5 5.7 4.3 6.5 2.5 9.8 1.9 13.2 2.2 17c1.6 1.2 3.2 1.9 4.9 2.200l1.400-2.400c2.300.6 4.700.6 7 0l1.4 2.400c1.700-.3 3.300-1 4.900-2.200.3-3.800-.3-7.200-2.100-10.500-1.200-.8-2.600-1.300-4.200-1.500l-.8 1.700a13 13 0 0 0-5.4 0z\"/><circle cx=\"8.9\" cy=\"12\" r=\"1.3\"/><circle cx=\"15.1\" cy=\"12\" r=\"1.3\"/>",
+    "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>",
     "youtube": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><path d=\"m10 9 5 3-5 3z\"/>",
     "instagram": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M17 7h.01\"/>",
     "dumbbell": "<path d=\"M8 12h8\"/><rect x=\"5\" y=\"6\" width=\"3\" height=\"12\" rx=\"1\"/><rect x=\"16\" y=\"6\" width=\"3\" height=\"12\" rx=\"1\"/><path d=\"M2.500 9.500v5\"/><path d=\"M21.500 9.500v5\"/>",

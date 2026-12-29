@@ -35,6 +35,7 @@ window.MB = window.MB || {};
     ["lesson/:courseId/:lessonId", "lesson"],
     ["lesson/:courseId/:lessonId/:step", "lesson"],
     ["test/:courseId/:testId", "test"],
+    ["performance", "performances"], // all courses, it is in the menu
     ["performance/:courseId", "performance"],
     ["challenge", "challenge"],
     ["challenge/:challengeId", "challenge"],
@@ -66,7 +67,7 @@ window.MB = window.MB || {};
   ];
 
   // Which menu button is lit for each page
-  const menuFor = { start: "courses", findStart: "courses", plan: "dashboard", review: "dashboard", badge: "progress", notes: "progress", category: "courses", course: "courses", cs50: "courses", cs50Course: "courses", lesson: "courses", test: "courses", performance: "courses", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
+  const menuFor = { start: "courses", findStart: "courses", plan: "dashboard", review: "dashboard", badge: "progress", notes: "progress", category: "courses", course: "courses", cs50: "courses", cs50Course: "courses", lesson: "courses", test: "performance", performances: "performance", performance: "performance", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
 
   const readAddress = () => {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map((part) => {

@@ -15,6 +15,7 @@ window.MB = window.MB || {};
     ["photoshop", "layout"], ["poster", "design"], ["logo", "design"], ["cartoon", "animation"], ["drawing", "animation"], ["movie", "video"], ["film", "video"], ["youtube", "video"], ["subtitles", "captions"],
     ["profit", "price"], ["finance", "money"], ["salary", "paycheck"], ["wage", "paycheck"], ["mortgage", "home"], ["crypto", "speculation"], ["bitcoin", "speculation"], ["stocks", "investing"], ["shares", "investing"], ["startup", "business"], ["sell", "business"], ["homework", "tutor"], ["gpt", "chatgpt"], ["diploma", "certificate"], ["mistake", "error"],
     ["lamp", "led"], ["bulb", "led"], ["electrical", "electronics"], ["electrician", "electronics"], ["engineer", "engineering"], ["drone", "robot"], ["gadget", "device"], ["wiring", "breadboard"], ["wires", "breadboard"],
+    ["physic", "physics"], ["bio", "biology"], ["chem", "chemistry"], ["trig", "trigonometry"], ["precalc", "precalculus"], ["calc", "calculus"], ["stats", "statistics"], ["civics", "government"], ["econ", "economics"], ["ww2", "world war"], ["wwii", "world war"], ["ww1", "world war"],
     ["lift", "elevator"], ["trade", "apprenticeship"], ["escalator", "elevator"], ["iuec", "apprenticeship"], ["eiat", "aptitude"], ["maths", "math"],
     ["microchip", "chip"], ["accumulator", "battery"], ["thermometer", "temperature"], ["schematic", "circuit diagram"], ["raspberry", "pico"], ["bluetooth", "wireless"], ["smart home", "iot"], ["repair", "debugging"]
   ];
@@ -24,7 +25,10 @@ window.MB = window.MB || {};
     ["Quick Review", "#/review", "repeat remember memory questions practice forget"], ["Your first week", "#/plan", "plan goals days start schedule"],
     ["Help me choose a course", "#/start", "quiz begin which where beginner"], ["Coding Workspace", "#/code", "python javascript html arduino c++ pico micropython sketch editor run program simulator"],
     ["AI Chat", "#/chat", "help ask question tutor"], ["AI Prompt Toolkit", "#/toolkit", "prompts"], ["AI Tools", "#/tools", "chatgpt claude gemini apps"],
-    ["Elevator Mechanics: tests and your performance", "#/performance/elevator-mechanics", "aptitude test eiat exam practice timed elevator apprenticeship math mechanical reading"],
+    ["My Performance", "#/performance", "tests results score grades weak subjects practice exam all courses"],
+    ["Elevator Mechanics: tests and my performance", "#/performance/elevator-mechanics", "aptitude test eiat exam practice timed elevator apprenticeship math mechanical reading"],
+    ...[["math", "Math", "algebra geometry precalculus statistics calculus"], ["science", "Science", "biology chemistry physics earth"], ["english", "English", "grammar essay literature"], ["social-studies", "Social Studies", "history government civics economics geography"]]
+      .map(([id, title, words]) => [`High School ${title}: class tests and my performance`, `#/performance/high-school-${id}`, `exam practice class test high school ${words}`]),
     ["CS50 videos", "#/cs50", "harvard lecture lectures video youtube computer science malan watch"], ["Weekly Quick Challenge", "#/challenge", "task week"], ["Showcase", "#/showcase", "show projects students"], ["Join the Team", "#/join", "discord member homework community"],
     ["Health and Fitness", "#/fitness", "planner recipe budget shopping list vitamin mineral iron calcium sleep water carbs fiber cheap food price exercise workout training strength cardio muscle sport health food meals nutrition grocery protein stretching gym plan"],
     ["Team projects", "#/teams", "group together friends"], ["My notes", "#/notes", "write notebook"], ["My Progress and badges", "#/progress", "streak weeks milestones badge"],

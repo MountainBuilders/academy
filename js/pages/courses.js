@@ -75,7 +75,7 @@ window.MB = window.MB || {};
               courseProgress(course, stats),
               el("div", { class: "row" }, courseButton(course, stats), MB.button({ label: "See the whole course", kind: "plain", href: `#/course/${course.id}` }))),
             el("div", { class: "course-card-side" },
-              el("h3", null, course.levels ? "Levels" : "Modules"),
+              el("h3", null, course.classes ? "Classes" : course.levels ? "Levels" : "Modules"),
               el("ol", null, course.modules.map((module) => el("li", null, el("strong", null, module.title), el("span", null, course.levels ? MB.plural(module.lessons.length, "lesson") : module.lessons.map((lesson) => lesson.title).join(", ")))))));
         }) : MB.emptyState({ icon: "book-open", title: "No courses here yet", text: "This subject is waiting for its first course.", action: MB.button({ label: "See the other subjects", href: "#/courses" }) }),
         MB.cs50ForSubject(categoryId),
@@ -164,7 +164,7 @@ window.MB = window.MB || {};
           el("div", { class: "level-project panel-grey" }, icon("hammer", 22), el("div", null,
             el("strong", null, `Level project: ${lesson.project.title}`), el("p", null, MB.inline(lesson.project.brief[0])),
             el("a", { href: mine ? `#/projects/${mine.id}` : `#/lesson/${course.id}/${lesson.id}/6` }, mine?.completedAt ? "Completed. Look at it again" : mine ? "Continue the project" : "See the project"))),
-          course.gate && el("p", { class: "level-test" }, MB.tick(MB.tests.passed(course, part.number), MB.tests.passed(course, part.number) ? "Passed" : "Not passed yet"), el("a", { href: `#/test/${course.id}/${MB.tests.levelTest(course, part.number).id}` }, MB.tests.levelTest(course, part.number).title)),
+          MB.tests.levelTest(course, part.number) && el("p", { class: "level-test" }, MB.tick(MB.tests.passed(course, part.number), MB.tests.passed(course, part.number) ? "Passed" : "Not passed yet"), el("a", { href: `#/test/${course.id}/${MB.tests.levelTest(course, part.number).id}` }, MB.tests.levelTest(course, part.number).title)),
           el("h4", null, "Level certificate"), MB.levelCertificate(course, part)));
     };
 
@@ -179,14 +179,14 @@ window.MB = window.MB || {};
           crumbs: [["Courses", "#/courses"], [category.title, `#/courses/${category.id}`], [course.title]],
           extra: el("div", { class: "course-top" }, facts(course), courseProgress(course, stats),
             el("div", { class: "row" }, courseButton(course, stats),
-              MB.tests.of(courseId).length > 0 && MB.button({ label: "Tests and your performance", icon: "gauge", kind: "plain", href: `#/performance/${courseId}` }),
+              MB.tests.of(courseId).length > 0 && MB.button({ label: "Tests and my performance", icon: "gauge", kind: "plain", href: `#/performance/${courseId}` }),
               !stats.finished && !course.gate && MB.button({ label: "I already know some of this", icon: "compass", kind: "plain", href: `#/find-my-start/${courseId}` })))
         }),
         extras && stages(),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" }, el("section", { class: "panel" },
-            el("h2", null, course.levels ? "Levels" : "Lessons"),
-            el("p", { class: "hint" }, course.gate ? "Every level ends with a test. Pass it with 80%, and the next level opens. If you know a subject already, take its test right away." : course.levels ? "Take the levels in order. Each one builds on the one before and ends with a project. Finish its lessons and its project to earn the level certificate." : "Take it one part at a time. Every finished part gives you a badge."),
+            el("h2", null, course.classes ? "Classes" : course.levels ? "Levels" : "Lessons"),
+            el("p", { class: "hint" }, course.gate ? "Every level ends with a test. Pass it with 80%, and the next level opens. If you know a subject already, take its test right away." : course.classes ? "Every class stands for itself, so start with the one you need. Finish its lessons and its project to earn the certificate of the class. The test shows how much of it you know." : course.levels ? "Take the levels in order. Each one builds on the one before and ends with a project. Finish its lessons and its project to earn the level certificate." : "Take it one part at a time. Every finished part gives you a badge."),
             MB.progress.partsOf(course).map(course.levels ? levelBlock : partBlock)),
             final && el("section", { class: "panel final-card" }, el("h2", null, "Final project"), el("h3", null, final.title), el("p", null, final.brief),
               MB.button({ label: "See the final project", after: "arrow-right", kind: "plain", href: `#/final/${courseId}` })),

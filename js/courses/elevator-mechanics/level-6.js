@@ -121,7 +121,7 @@
           "### The car",
           "The **sling** (car frame) is the steel frame that takes the forces. The top beam is called the **crosshead**. On the sling stands the **platform**, and on it the **cab** with walls and panel. **Roller guides** or sliding shoes run along the rails. Under the car sit the **safeties**, wedges or jaws that clamp onto the rails.",
           "### Roping",
-          "**1:1:** the ropes are fastened to the car. Rope speed = car speed. **2:1:** the ropes run around a sheave on the car. The rope moves twice as fast, and each rope carries half. You know this from the pulleys in level 2.",
+          "**1:1:** the ropes are fastened to the car. Rope speed = car speed. **2:1:** the ropes run around a sheave on the car. The rope moves twice as fast, and each rope carries half. You know this from [the pulleys in level 2](#/lesson/elevator-mechanics/levers-pulleys).",
           "### The limit of friction",
           "`traction ratio = heavier side ÷ lighter side`. If it gets too big, the ropes slip. That's one reason for the counterweight and for compensation. It also has a good side: if the counterweight lands on its buffer, the ropes lose their grip, and the car can't be pulled into the ceiling."
         ],

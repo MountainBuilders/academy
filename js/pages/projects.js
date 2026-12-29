@@ -105,7 +105,7 @@ window.MB = window.MB || {};
         const box = MB.input({ type: "checkbox", onchange: () => { change((p) => { p.steps[i].done = box.checked; }); drawSteps(); drawFinish(); steps.querySelectorAll("input")[i]?.focus(); } });
         box.checked = step.done;
         return el("li", { class: step.done ? "is-done" : null }, el("label", null, box, el("span", null, MB.inline(step.text))),
-          MB.button({ label: `Remove step: ${step.text}`, icon: "x", kind: "quiet", iconOnly: true, onclick: () => { change((p) => { p.steps.splice(i, 1); }); drawSteps(); drawFinish(); } }));
+          MB.button({ label: `Remove step: ${step.text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")}`, icon: "x", kind: "quiet", iconOnly: true, onclick: () => { change((p) => { p.steps.splice(i, 1); }); drawSteps(); drawFinish(); } }));
       }));
     };
     const addStep = (event) => {

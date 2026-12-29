@@ -896,7 +896,7 @@
           notes: [
             "The voltage at A never gets much higher than 0.7 V. Then the base of Q1 opens and takes the rest.",
             "R1 decides when the light comes on. With 10 kΩ it's already on in room light, with 470 kΩ it hardly works in the dark.",
-            "The LDR is at the bottom here. That's why the voltage at A is high in the dark, the opposite of the last lesson."
+            "The LDR is at the bottom here. That's why the voltage at A is high in the dark, the opposite of [the last lesson](#/lesson/electronics/sensors)."
           ]
         },
         practice: {
@@ -967,7 +967,7 @@
           steps: [
             "Write the requirements: when should it switch on, how bright, how long should the battery last?",
             "Look up the datasheet of your transistor. Note its legs, its limits and its smallest gain.",
-            "Use your LDR table from the last lesson to calculate a first value for R1.",
+            "Use your LDR table from [the last project](#/lesson/electronics/sensors/6) to calculate a first value for R1.",
             "Build and test in blocks: first the LED with the transistor, then the sensor.",
             "Measure the voltage at the base and the LED current in the light and in the dark. Compare with your calculation.",
             "Does the light of the LED fall on the LDR? What happens then? Find a better position.",

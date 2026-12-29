@@ -1177,7 +1177,7 @@
             box 13.6,0 4.4,2 "Pump|with a MOSFET"
             arrow 15.8,2 15.8,4 2.2,4 2.2,2 "water"
           `,
-          "**The parts.** A *capacitive* soil sensor gives you a voltage: high when it's dry, low when it's wet. The cheaper ones with two bare metal legs rust away within weeks. The small 5 V pump hangs on a MOSFET with a flyback diode, just like the motor in level 4.",
+          "**The parts.** A *capacitive* soil sensor gives you a voltage: high when it's dry, low when it's wet. The cheaper ones with two bare metal legs rust away within weeks. The small 5 V pump hangs on a MOSFET with a flyback diode, just like [the motor in level 4](#/lesson/electronics/drive-loads).",
           "**Calibrate first.** Write down what your sensor shows in dry air and in a glass of water, for example 2.6 V and 1.1 V. Everything in between becomes a percentage: `percent = (2.6 - volts) / (2.6 - 1.1) * 100`. No two sensors are alike, so nobody can give you these numbers.",
           "**Rule 1: pour, then wait.** If you pump until the sensor says *wet*, you've already poured far too much. So give a small portion, wait some minutes, and measure again.",
           "**Rule 2: never trust a single number.** What if the sensor falls out of the pot? It hangs in dry air and reports *bone dry*, forever. A simple program would pump until the container is empty, onto your floor. So check two things: can this value be true at all? And did the last portions change anything?",
@@ -1630,7 +1630,7 @@
             });
           `,
           hints: [
-            "You've already seen this robot in the lesson about state machines: DRIVE, BACK and TURN. Take that structure.",
+            "You've already seen this robot in [the lesson about state machines](#/lesson/electronics/embedded-programming): DRIVE, BACK and TURN. Take that structure.",
             "Work out one value at the beginning of `loop()`: `bool blocked = digitalRead(BUMPER) == LOW || (cm > 0 && cm < 25);`",
             "It only matters in DRIVE whether the way is blocked. BACK ends after 400 ms, TURN after 500 ms."
           ],

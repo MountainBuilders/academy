@@ -455,10 +455,10 @@
         project: {
           title: "Yearly review and money binder",
           brief: [
-            "Do your first yearly review and build the binder that holds everything together. After this, you have all the parts for the **final project** of the course: your complete financial plan."
+            "Do your first yearly review and build the binder that holds everything together. After this, you have all the parts for the [final project](#/final/financial-literacy) of the course: your complete financial plan."
           ],
           steps: [
-            "Update your net worth, and compare it with the first one from level 1.",
+            "Update your net worth, and compare it with [the first one from level 1](#/lesson/financial-literacy/net-worth/6).",
             "Go through your goals: reached, on the way, changed or dropped.",
             "Check insurance, credit reports, and the price of every contract.",
             "Create an account at ssa.gov, if you've worked, and check the recorded income.",

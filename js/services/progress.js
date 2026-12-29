@@ -69,7 +69,7 @@ window.MB = window.MB || {};
     const modules = part.modules.map((place) => course.modules[place]);
     const lessons = modules.flatMap((module) => module.lessons);
     const done = lessons.filter((lesson) => isDone(course.id, lesson.id)).length;
-    return { course, title: part.title, word: course.levels ? "Level" : "Part", number: i + 1, of: all.length, modules, lessons, done, total: lessons.length, finished: done === lessons.length };
+    return { course, title: part.title, word: course.classes ? "Class" : course.levels ? "Level" : "Part", number: i + 1, of: all.length, modules, lessons, done, total: lessons.length, finished: done === lessons.length };
   });
   const partOf = (course, lesson) => partsOf(course).find((part) => part.lessons.includes(lesson));
   const badges = () => MB.courses.flatMap(partsOf);

@@ -6,6 +6,7 @@ window.MB = window.MB || {};
   // ---------- SUBJECTS ----------
   // icon = a name from js/core/icons.js
   MB.categories = [
+    { id: "high-school", title: "High School", icon: "graduation-cap", text: "Math, science, English and social studies for grades 9 to 12, one class at a time." },
     { id: "programming", title: "Programming", icon: "braces", text: "Write programs that solve real problems, starting with Python." },
     { id: "artificial-intelligence", title: "Artificial Intelligence", icon: "bot", text: "Get useful answers from AI tools, and know when to check them." },
     { id: "web-development", title: "Web Development", icon: "globe", text: "Build web pages with HTML, CSS and JavaScript." },

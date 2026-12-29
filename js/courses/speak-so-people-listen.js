@@ -181,7 +181,7 @@
               kind: "written",
               speaking: true,
               task: [
-                "Write the first 20 to 30 seconds of your talk, word for word, and then the last two sentences. Use the talk from lesson 1 or a new one.",
+                "Write the first 20 to 30 seconds of your talk, word for word, and then the last two sentences. Use [the talk from lesson 1](#/lesson/speak-so-people-listen/one-message/6) or a new one.",
                 "Read it aloud before you finish. Written sentences are often too long to speak."
               ],
               minWords: 50,

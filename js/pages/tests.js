@@ -1,4 +1,4 @@
-// tests.js = the page of one test (start, questions, report) and the page "Your performance" of a course.
+// tests.js = the page of one test (start, questions, report) and "My performance": one page for all courses (in the menu), and one for each course with tests.
 window.MB = window.MB || {};
 
 (() => {
@@ -46,11 +46,11 @@ window.MB = window.MB || {};
         !test.drill && !result.passed && result.score >= test.pass && low?.length > 0 && el("p", null, `Your total is high enough, but every area needs at least ${test.least}%. Still too low: ${low.map((one) => `${one.title} (${one.score}%)`).join(", ")}.`),
         el("p", null, `${result.right} of ${MB.plural(result.total, "question")} right, in ${clock(result.seconds)} minutes${test.minutes ? ` of ${test.minutes}` : ""}.`, !test.drill && ` That's about ${Math.round(result.seconds / result.total)} seconds for each question.`),
         el("div", { class: "row" },
-          result.passed && next && MB.button({ label: `Go to level ${test.level + 1}`, after: "arrow-right", href: `#/lesson/${course.id}/${next.lessons[0].id}` }),
+          result.passed && next && MB.button({ label: course.classes ? `Go to ${next.title}` : `Go to level ${test.level + 1}`, after: "arrow-right", href: `#/lesson/${course.id}/${next.lessons[0].id}` }),
           result.passed && test.level === course.modules.length && MB.button({ label: "See your result for the course", after: "arrow-right", href: `#/course/${course.id}` }),
           test.drill && MB.button({ label: "Back to the lesson", href: `#/lesson/${course.id}/${test.drill}/4` }),
           MB.button({ label: test.drill ? "Ten more" : "Try again with new questions", icon: "rotate-ccw", kind: "plain", onclick: () => { MB.tests.start(course.id, test.id); MB.refresh(); window.scrollTo(0, 0); } }),
-          MB.button({ label: "Your performance", icon: "gauge", kind: "plain", href: `#/performance/${course.id}` }))),
+          MB.button({ label: "My performance", icon: "gauge", kind: "plain", href: `#/performance/${course.id}` }))),
       !test.drill && el("section", { class: "panel stack" }, el("h2", null, "Your report"),
         el("ul", { class: "score-list" }, (areas.length > 3 ? areas : bySubject).map(scoreRow)),
         el("div", { class: "pair" }, el("div", null, el("h3", null, "Strengths"), strong.length ? el("ul", { class: "goals" }, strong.slice(0, 4).map((one) => el("li", null, icon("check", 17), `${one.title}, ${one.score}%`))) : el("p", null, "No subject reached 80% yet. That's normal in the beginning.")),
@@ -67,7 +67,7 @@ window.MB = window.MB || {};
     const course = MB.findCourse(courseId), test = course && MB.tests.find(courseId, testId);
     if (!test) return MB.pages.missing();
     const now = MB.tests.running(), isRunning = now?.courseId === courseId && now.testId === testId;
-    const header = (more) => MB.pageHeader({ title: test.title, text: test.text, crumbs: [["Courses", "#/courses"], [course.title, `#/course/${courseId}`], ["Your performance", `#/performance/${courseId}`], [test.drill ? "Exercises" : "Test"]], ...more });
+    const header = (more) => MB.pageHeader({ title: test.title, text: test.text, crumbs: [["Courses", "#/courses"], [course.title, `#/course/${courseId}`], ["My performance", `#/performance/${courseId}`], [test.drill ? "Exercises" : "Test"]], ...more });
     const last = MB.tests.results(courseId, testId)[0], count = test.count || test.sections.reduce((sum, one) => sum + one.count, 0);
 
     if (!isRunning) {
@@ -75,7 +75,7 @@ window.MB = window.MB || {};
       const other = now && MB.tests.find(now.courseId, now.testId);
       const startPanel = el("section", { class: "panel stack" }, el("h2", { "data-focus": true }, "Before you start"),
         el("ul", { class: "goals" }, el("li", null, icon("list-checks", 17), MB.plural(count, "question")), test.minutes > 0 && el("li", null, icon("clock", 17), `${test.minutes} minutes. The clock keeps running if you leave the page, and the test is handed in when the time is over.`),
-          !test.drill && el("li", null, icon("target", 17), `${test.pass}% to pass${test.least ? `, and at least ${test.least}% in every area` : ""}`), !test.drill && el("li", null, icon("pencil", 17), "Paper and a pencil, no calculator. That's how you prepare for the real test. An answer you don't know: guess. A wrong answer costs nothing extra here.")),
+          !test.drill && el("li", null, icon("target", 17), `${test.pass}% to pass${test.least ? `, and at least ${test.least}% in every area` : ""}`), !test.drill && el("li", null, icon("pencil", 17), test.calculator ? "Paper, a pencil and a calculator are fine. An answer you don't know: guess. A wrong answer costs nothing extra here." : "Paper and a pencil, no calculator. That's how you prepare for the real test. An answer you don't know: guess. A wrong answer costs nothing extra here.")),
         other && el("p", { class: "hint" }, `You still have another test open: ${other.title}. If you start this one, the other one is closed without a result.`),
         el("div", { class: "row" }, MB.button({ label: last ? "Start with new questions" : "Start", after: "arrow-right", onclick: begin }), other && MB.button({ label: "Back to the open test", kind: "plain", href: `#/test/${now.courseId}/${now.testId}` })));
       if (!last?.answers.length) return { title: test.title, content: [header(), startPanel, last && el("p", { class: "panel" }, `Your last result: ${last.score}%, ${MB.timeAgo(last.at)}.`)] };
@@ -110,7 +110,40 @@ window.MB = window.MB || {};
     };
   };
 
-  // ---------- YOUR PERFORMANCE ----------
+  // ---------- MY PERFORMANCE: ALL COURSES ----------
+  // The page behind "My Performance" in the menu: totals, then the courses with tests, then the other courses you've started.
+  MB.pages.performances = () => {
+    // How the questions of the lessons went in one course: how many there were, and how many were right the first time
+    const questionsOf = (course) => MB.lessonsOf(course).reduce((sum, lesson) => {
+      const { quizDone, firsts } = MB.progress.record(course.id, lesson.id);
+      return quizDone ? { right: sum.right + lesson.quiz.filter((question, i) => question.options[firsts?.[i]]?.right).length, total: sum.total + lesson.quiz.length } : sum;
+    }, { right: 0, total: 0 });
+    const all = MB.courses.map((course) => ({ course, stats: MB.progress.courseStats(course), questions: questionsOf(course), tests: MB.tests.of(course.id),
+      passed: MB.tests.of(course.id).filter((test) => MB.tests.best(course.id, test.id)?.passed).length }));
+    const sum = (what) => all.reduce((total, one) => total + what(one), 0);
+    const right = sum((one) => one.questions.right), asked = sum((one) => one.questions.total);
+    const share = ({ right, total }) => total ? `, ${Math.round(right / total * 100)}% of the questions right the first time` : "";
+    const fact = (value, words) => el("li", null, el("strong", null, value), el("span", null, words));
+    const row = ({ course, stats, questions, tests, passed }) => el("li", null, el("a", { href: tests.length ? `#/performance/${course.id}` : `#/course/${course.id}` },
+      icon(MB.categories.find((one) => one.id === course.category)?.icon || "book-open", 22),
+      el("span", null, el("strong", null, course.title), el("span", null, `${stats.done} of ${MB.plural(stats.total, "lesson")} finished${share(questions)}`)),
+      el("span", { class: "test-best" }, tests.length ? `${passed} of ${MB.plural(tests.length, "test")} passed` : ""),
+      icon("chevron-right", 20)));
+    const part = (title, text, list) => list.length > 0 && el("section", { class: "panel stack" }, el("h2", null, title), el("p", { class: "hint" }, text), el("ul", { class: "test-list" }, list.map(row)));
+    const started = all.filter((one) => !one.tests.length && (one.stats.done || one.questions.total));
+    return {
+      title: "My performance",
+      content: [
+        MB.pageHeader({ title: "My performance", text: "Your results from all courses. Open a course to take its tests and to see what to practice next." }),
+        el("ul", { class: "panel fact-tiles" }, fact(String(sum((one) => one.stats.done)), "lessons finished"), fact(asked ? `${Math.round(right / asked * 100)}%` : "–", "of the lesson questions right the first time"),
+          fact(String(sum((one) => one.passed)), "tests passed"), fact(MB.duration(Math.round(sum((one) => MB.tests.time(one.course)) / 60)), "spent learning")),
+        part("Courses with tests", "Choose one. Its tests, your scores and your weak subjects are on the next page.", all.filter((one) => one.tests.length)),
+        part("Other courses you've started", "These have no separate tests. The questions in step 5 of every lesson count.", started)
+      ]
+    };
+  };
+
+  // ---------- MY PERFORMANCE: ONE COURSE ----------
   const testList = (course, tests) => el("ul", { class: "test-list" }, tests.map((test) => {
     const best = MB.tests.best(course.id, test.id), tries = MB.tests.results(course.id, test.id).length;
     return el("li", null, el("a", { href: `#/test/${course.id}/${test.id}` }, MB.tick(Boolean(best?.passed), best?.passed ? "Passed" : "Not passed yet"),
@@ -126,14 +159,14 @@ window.MB = window.MB || {};
     const fact = (value, words) => el("li", null, el("strong", null, value), el("span", null, words));
     const nextTest = course.gate && tests.find((one) => one.level && !MB.tests.passed(course, one.level));
     return {
-      title: "Your performance",
+      title: `My performance: ${course.title}`,
       content: [
-        MB.pageHeader({ title: "Your performance", text: `Everything you did in "${course.title}", and what to practice next.`, crumbs: [["Courses", "#/courses"], [course.title, `#/course/${courseId}`], ["Your performance"]] }),
+        MB.pageHeader({ title: "My performance", text: `Everything you did in "${course.title}", and what to practice next.`, crumbs: [["My performance", "#/performance"], [course.title]], actions: MB.button({ label: "Open the course", icon: "book-open", kind: "plain", href: `#/course/${courseId}` }) }),
         el("ul", { class: "panel fact-tiles" }, fact(`${Math.round(stats.done / stats.total * 100)}%`, `of the course: ${stats.done} of ${stats.total} lessons`), fact(quizTotal ? `${Math.round(quizRight / quizTotal * 100)}%` : "–", "of the lesson questions right the first time"),
-          fact(course.gate ? `${course.modules.filter((_, i) => MB.tests.passed(course, i + 1)).length} of ${course.modules.length}` : String(MB.tests.results(courseId).length), "level tests passed"), fact(MB.duration(Math.round(MB.tests.time(course) / 60)), "spent learning")),
+          fact(tests.some((one) => one.level) ? `${course.modules.filter((_, i) => MB.tests.passed(course, i + 1)).length} of ${course.modules.length}` : String(MB.tests.results(courseId).length), course.classes ? "class tests passed" : "level tests passed"), fact(MB.duration(Math.round(MB.tests.time(course) / 60)), "spent learning")),
         el("div", { class: "columns" }, el("div", { class: "stack-wide" },
-          el("section", { class: "panel stack" }, el("h2", null, "Level tests"), el("p", { class: "hint" }, "Each one opens the next level. If you already know a subject, take its test right away and skip ahead."), testList(course, tests.filter((one) => one.level))),
-          el("section", { class: "panel stack" }, el("h2", null, "Aptitude practice"), el("p", { class: "hint" }, "Timed tests for the entrance test of the trade. Every start makes new questions."), testList(course, tests.filter((one) => one.group === "aptitude")))),
+          el("section", { class: "panel stack" }, el("h2", null, course.classes ? "Class tests" : "Level tests"), el("p", { class: "hint" }, course.classes ? "One for every class. Take them in any order, as often as you like." : "Each one opens the next level. If you already know a subject, take its test right away and skip ahead."), testList(course, tests.filter((one) => one.level))),
+          tests.some((one) => one.group === "aptitude") && el("section", { class: "panel stack" }, el("h2", null, "Aptitude practice"), el("p", { class: "hint" }, "Timed tests for the entrance test of the trade. Every start makes new questions."), testList(course, tests.filter((one) => one.group === "aptitude")))),
         el("div", { class: "stack-wide" },
           el("section", { class: "panel stack" }, el("h2", null, "What to do next"),
             subjects.length ? advice(courseId, subjects) : el("p", null, "Take a test or some exercises first. Then this place shows your weak subjects and the lessons that help."),
