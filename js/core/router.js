@@ -103,8 +103,31 @@ window.MB = window.MB || {};
     };
   };
 
+  // ---------- WAITING FOR LESSONS ----------
+  // Some pages need lessons that haven't been loaded yet (see js/services/course-loader.js). Then we wait for them first.
+  let turn = 0;      // goes up with every page. If it changed while we waited, the student went somewhere else.
+  let owed = false;  // true = the page we're waiting for is a new one, so it starts at the top
   const show = ({ moved }) => {
-    const { page, blanks } = readAddress();
+    const address = readAddress(), mine = ++turn;
+    owed ||= moved;
+    const lessons = MB.courseLoader.prepare(address);
+    if (!lessons) {
+      const isNew = owed;
+      owed = false;
+      return draw({ ...address, moved: isNew });
+    }
+    const cover = (content) => { leavePage?.(); leavePage = null; MB.fill(document.getElementById("page"), content); };
+    const slow = setTimeout(() => { if (mine === turn) cover(el("div", { class: "panel loading", role: "status" }, el("p", null, "Loading the lessons..."))); }, 300);
+    return lessons.then(() => { if (mine === turn) show({ moved: false }); }, (problem) => {
+      console.error(problem);
+      if (mine === turn) cover(MB.emptyState({
+        icon: "book-open", heading: "h1", title: "The lessons couldn't be loaded", text: "Check your internet and try again. Your saved work is safe.",
+        action: MB.button({ label: "Try again", icon: "rotate-ccw", onclick: () => show({ moved: true }) })
+      }));
+    }).finally(() => clearTimeout(slow));
+  };
+
+  const draw = ({ page, blanks, moved }) => {
     const main = document.getElementById("page");
     const backToPlace = moved ? null : keepPlace(main);
     leavePage?.();
@@ -114,6 +137,12 @@ window.MB = window.MB || {};
     try {
       result = (MB.pages[page] || MB.pages.missing)(blanks);
     } catch (problem) {
+      // Maybe the page wanted a lesson that isn't here yet. Load all of them and try once more.
+      if (!MB.courseLoader.hasEverything()) {
+        console.warn(`The page "${page}" needs more lessons. Add it to EVERYTHING in js/services/course-loader.js.`, problem);
+        MB.courseLoader.needsEverything(page);
+        return show({ moved });
+      }
       console.error(problem);
       result = { title: "Something went wrong", content: brokenPage(problem) };
     }
@@ -162,11 +191,11 @@ window.MB = window.MB || {};
   MB.refresh = () => show({ moved: false }); // draw the same page again
   MB.startRouter = () => {
     window.addEventListener("hashchange", () => {
-      const draw = () => show({ moved: true });
+      const open = () => show({ moved: true });
       // The browser can fade from the old page to the new one (the look is in css/base.css).
       // Older browsers and people who switched off movement get the new page at once.
-      if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw();
-      const fade = document.startViewTransition(draw);
+      if (MB.courseLoader.prepare(readAddress()) || !document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return open();
+      const fade = document.startViewTransition(open);
       fade.ready.catch(() => { /* skipped, for example because the next click came quickly */ });
       return fade.finished.catch(() => { });
     });

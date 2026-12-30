@@ -54,12 +54,12 @@
   };
 
   MB.schoolClass = (courseId, { id, title, text, skills, project, resources }, lessons) => {
-    MB.addLevel(courseId, { title, text, skills, project, lessons: lessons.map((one, i) => lessonFrom(one, i, resources)) });
+    const number = MB.addLevel(courseId, { title, text, skills, project, lessons: lessons.map((one, i) => lessonFrom(one, i, resources)) });
     lessons.forEach(addToTests);
     lessons.forEach((one) => { MB.drillSubjects[one.id] = lessons.map((other) => other.id); }); // "More exercises" borrows from the same class
-    const number = MB.findCourse(courseId).modules.length;
     // Four questions about every lesson, and a bit more than one minute for each
-    (MB.courseTests[courseId] ||= []).push({ id, level: number, title: `${title}: class test`, minutes: Math.ceil(lessons.length * 6 / 5) * 5, pass: 70, calculator: true, sections: lessons.map((one) => ({ subject: one.id, count: 4, levels: [1] })),
+    const tests = MB.courseTests[courseId] ||= [], known = tests.findIndex((one) => one.id === id); // the outline may know this test already
+    tests.splice(known < 0 ? tests.length : known, known < 0 ? 0 : 1, { id, level: number, title: `${title}: class test`, minutes: Math.ceil(lessons.length * 6 / 5) * 5, pass: 70, calculator: true, sections: lessons.map((one) => ({ subject: one.id, count: 4, levels: [1] })),
       text: "Four questions about every lesson, mixed anew every time. You can take it whenever you like, also before you start, to see what you already know." });
   };
 

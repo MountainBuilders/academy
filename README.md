@@ -102,8 +102,9 @@ The other folders:
 ## Add a course
 
 1. Save the example below as `js/courses/my-course.js` and change it.
-2. In `index.html`, add this line below the other courses: `<script defer src="js/courses/my-course.js"></script>`
+2. In `js/courses/files.js`, add this line below the other courses: `"my-course": ["my-course.js"],` The name on the left is the id of the course.
 3. Open `index.html#/check` and press **Start checking**. It runs all the code in the lessons and lists what needs fixing.
+4. If that page says "The outline is old", press **Download outline.js** and put the file into `js/courses/`. The site starts with this short list of all lessons and loads the full lessons only when somebody opens a course. That keeps the first visit fast. Do this again whenever you change a title, a goal, the minutes or the list of lessons.
 
 ```js
 // my-course.js = a small example with one lesson
@@ -203,7 +204,7 @@ The electronics course has `levels: true` and an empty list of modules. Each lev
 MB.addLevel("electronics", { title, text, skills: ["..."], project: "id-of-the-lesson-with-the-level-project", lessons: [ ... ] });
 ```
 
-A level gives a certificate when all its lessons and its level project are finished. Every new file needs its own line in `index.html`, below the course.
+A level gives a certificate when all its lessons and its level project are finished. Every new file needs its place in the list of its course in `js/courses/files.js`.
 
 With `gate: true`, as in the elevator course, a level stays closed until the test of the level before is passed. Such a course needs a test with `level: 1`, `level: 2` and so on in `js/content/course-tests.js`.
 

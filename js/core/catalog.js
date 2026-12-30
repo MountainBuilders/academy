@@ -22,17 +22,45 @@ window.MB = window.MB || {};
 
   MB.courses = [];
   MB.courseFiles = new Set(); // every course file that loaded. The check page uses it to find the ones that didn't.
-  const noteFile = () => MB.courseFiles.add(document.currentScript?.getAttribute("src"));
-  MB.addCourse = (course) => {
-    noteFile();
-    MB.courses.push(course);
+  const noteFile = () => {
+    const file = document.currentScript?.getAttribute("src");
+    MB.courseFiles.add(file);
+    return file;
+  };
+
+  // The site already knows the outline of a course (see js/services/course-loader.js). When the real file arrives,
+  // its content goes INTO the lessons that are there, so everything that points to them stays right.
+  const arrived = new Map(); // course id -> [{ file, module }], the modules that have really arrived
+  const fillIn = (course, module) => {
+    const known = course.modules.find((one) => one.lessons.some((old) => module.lessons.some((lesson) => lesson.id === old.id)));
+    if (!known) return module;
+    const lessons = module.lessons.map((lesson) => Object.assign(known.lessons.find((old) => old.id === lesson.id) || {}, lesson));
+    return Object.assign(known, module, { lessons });
+  };
+  MB.addCourse = ({ modules, ...course }) => {
+    const file = noteFile();
+    const known = MB.findCourse(course.id);
+    if (known) Object.assign(known, course);
+    else MB.courses.push({ ...course, modules: [] });
+    const place = MB.findCourse(course.id);
+    arrived.set(course.id, modules.map((module) => ({ file, module: fillIn(place, module) })));
+    if (!known) MB.finishCourse(course.id);
   };
   // A big course has one file for each level (see js/courses/electronics/). Each file adds its level to the course.
   //   MB.addLevel("electronics", { title, text, skills, project: "the lesson with the level project", lessons })
+  // It gives back the number of the level.
   MB.addLevel = (courseId, level) => {
-    noteFile();
-    MB.findCourse(courseId).modules.push(level);
+    const file = noteFile();
+    const list = arrived.get(courseId);
+    list.push({ file, module: fillIn(MB.findCourse(courseId), level) });
+    // If one file came late because of bad internet, its level still belongs where files.js has it
+    const order = (MB.courseList?.[courseId] || []).map((name) => `js/courses/${name}`);
+    list.sort((a, b) => order.indexOf(a.file) - order.indexOf(b.file));
+    if (!order.length) MB.finishCourse(courseId); // a course that isn't in files.js
+    return order.indexOf(file) > 0 ? order.indexOf(file) : list.length;
   };
+  // All files of a course are here: from now on it has exactly the modules from the files
+  MB.finishCourse = (courseId) => { if (arrived.has(courseId)) MB.findCourse(courseId).modules = arrived.get(courseId).map(({ module }) => module); };
 
   // ---------- LOOKING THINGS UP ----------
   MB.findCategory = (id) => MB.categories.find((category) => category.id === id);

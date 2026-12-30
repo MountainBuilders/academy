@@ -272,7 +272,7 @@ window.MB = window.MB || {};
     const stopButton = MB.button({ label: "Stop", icon: "square", kind: "plain", hidden: true, onclick: () => { stop(); setRunning(false); status.textContent = "Stopped."; } });
 
     // A file with a typing mistake doesn't load, so its course never arrives
-    const lost = [...document.querySelectorAll('script[src^="js/courses/"]')].map((script) => script.getAttribute("src")).filter((file) => !MB.courseFiles.has(file));
+    const lost = MB.courseLoader.files().filter((file) => !MB.courseFiles.has(file));
     const mistakes = contentProblems();
 
     return {
@@ -282,6 +282,10 @@ window.MB = window.MB || {};
         lost.length > 0 && el("section", { class: "panel stack", role: "alert" }, el("h2", null, "Files that didn't load"),
           el("ul", { class: "stack" }, lost.map((file) => el("li", null, el("code", null, file)))),
           el("p", null, "There is probably a typing mistake inside, such as a missing comma or bracket. Press F12, open Console and reload the page. The red line names the file and the line number.")),
+        MB.courseLoader.outlineIsOld() && el("section", { class: "panel stack", role: "alert" }, el("h2", null, "The outline is old"),
+          el("p", null, "You changed a title, a goal, the minutes or the list of lessons. Until the outline is made again, the course lists show the old version."),
+          el("p", null, "Press the button, then put the file into the folder ", el("code", null, "js/courses"), " and replace the old one."),
+          el("div", { class: "row" }, MB.button({ label: "Download outline.js", icon: "download", onclick: () => MB.download("outline.js", new Blob([MB.courseLoader.outlineFile()], { type: "text/javascript" })) }))),
         el("section", { class: "panel stack" }, el("h2", null, "Challenges, videos and showcase"),
           mistakes.length ? el("ul", { class: "why-list" }, mistakes.map((words) => el("li", null, words)))
             : el("p", null, `${MB.plural(MB.challengeList.length, "challenge")}, ${MB.plural(Object.keys(MB.lessonVideos).length, "video")} of your own and ${MB.plural(MB.showcase.length, "showcase project")}. Nothing to fix.`)),
