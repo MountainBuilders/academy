@@ -1,0 +1,11 @@
+Copyright 2026 Mountain Builders. All rights reserved.
+
+This covers the name, the logo, the design, the lessons, the pictures and the code of
+Mountain Builders Academy, as far as the law protects them.
+
+The code is public so that the site can run and people can learn from it. That is not a
+permission to copy the site. You may read it, link to it and use the lessons in class.
+Ask first before you publish, sell or rebuild it: mountainbuilderss@gmail.com
+
+Made by others, under their own licenses (see README.md and the folder "vendor"):
+CodeMirror, Lucide icons, the fonts Archivo and Great Vibes, and Pyodide.

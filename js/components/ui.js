@@ -41,7 +41,7 @@ window.MB = window.MB || {};
         MB.button({ label: "Write in Gmail", icon: "send", small, onclick: () => window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${safe(subject)}&body=${safe(message())}`, "_blank", "noopener") }),
         MB.button({ label: "Other email app", kind: "plain", small, onclick: () => { location.href = `mailto:${to}?subject=${safe(subject)}&body=${safe(message())}`; } }),
         MB.button({ label: "Copy the message", icon: "copy", kind: "plain", small, onclick: copy })),
-      el("p", { class: "hint" }, "It goes to ", el("strong", null, to), "."));
+      el("p", { class: "hint" }, "It goes to ", el("strong", null, to), `. If you're under ${MB.config.accounts.minimumAge}, let a parent or guardian write for you.`));
   };
 
   // ---------- SOCIAL MEDIA ----------

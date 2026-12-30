@@ -27,7 +27,7 @@ window.MB = window.MB || {};
     lastReview: null, // when the last Quick Review was finished
     weeks: [],        // the Mondays of all weeks in which something was finished, for the weekly streak
     tests: [],        // results of tests, newest first, see js/services/practice-tests.js
-    testNow: null,    // the test that is running: { courseId, testId, seed, at, answers }
+    testNow: null,    // the test that is running: { courseId, testId, pace, seed, at, answers }
     plan: null,       // the first-week plan: { courseId, at }
     lastBackup: null, // when a backup was downloaded
     settings: { editorTheme: "light", editorSize: 15, movement: "" }, // movement: "on", "off", or "" to follow the device
@@ -103,7 +103,7 @@ window.MB = window.MB || {};
 
   const tidyTest = (one) => ({
     id: text(one.id) || MB.newId(), courseId: text(one.courseId), testId: text(one.testId), at: time(one.at) || Date.now(), seconds: Math.max(0, time(one.seconds) || 0),
-    right: time(one.right) || 0, total: Math.max(1, time(one.total) || 1), score: Math.min(100, Math.max(0, time(one.score) || 0)), passed: one.passed === true, seed: time(one.seed) || 0,
+    right: time(one.right) || 0, total: Math.max(1, time(one.total) || 1), score: Math.min(100, Math.max(0, time(one.score) || 0)), passed: one.passed === true, seed: time(one.seed) || 0, ...(Number.isFinite(one.minutes) ? { minutes: one.minutes } : {}), // how much time somebody chose
     subjects: Object.fromEntries(Object.entries(isObject(one.subjects) ? one.subjects : {}).filter(([, sum]) => Array.isArray(sum) && sum.length === 2 && sum.every(Number.isFinite) && sum[1] > 0)),
     answers: list(one.answers).map((answer) => (Number.isInteger(answer) ? answer : -1))
   });
@@ -138,7 +138,7 @@ window.MB = window.MB || {};
     data.plan = isObject(saved.plan) && text(saved.plan.courseId) ? { courseId: saved.plan.courseId, at: time(saved.plan.at) || Date.now() } : null;
     data.tests = list(saved.tests).filter(isObject).map(tidyTest).filter((one) => one.courseId && one.testId);
     const now = saved.testNow;
-    data.testNow = isObject(now) && text(now.courseId) && text(now.testId) && time(now.at) ? { courseId: now.courseId, testId: now.testId, seed: time(now.seed) || 0, at: now.at, answers: list(now.answers) } : null;
+    data.testNow = isObject(now) && text(now.courseId) && text(now.testId) && time(now.at) ? { courseId: now.courseId, testId: now.testId, pace: [0, 1.5, 2].includes(now.pace) ? now.pace : 1, seed: time(now.seed) || 0, at: now.at, answers: list(now.answers) } : null;
     data.lastBackup = time(saved.lastBackup);
     const settings = isObject(saved.settings) ? saved.settings : {};
     data.settings.editorTheme = settings.editorTheme === "dark" ? "dark" : "light";

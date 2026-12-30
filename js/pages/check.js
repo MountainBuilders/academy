@@ -146,35 +146,10 @@ window.MB = window.MB || {};
       if (!MB.findLesson(...place.split("/"))) problems.push(`lesson-videos.js: there is no lesson called "${place}".`);
       else if (!MB.lessonVideo(...place.split("/"))) problems.push(`lesson-videos.js: the link for "${place}" isn't a YouTube link or an mp4 or webm file: ${video?.link || "nothing"}`);
     });
-    // CS50 videos: every code has 11 signs and is used once, and every lesson and course that is named exists
-    const { videos, lessons, more, courses: cs50Courses } = MB.cs50;
-    const codes = videos.map((one) => one.code);
-    videos.forEach(({ code, title, seconds }, i) => {
-      if (!/^[\w-]{11}$/.test(code) || !(seconds > 0)) problems.push(`cs50-videos.js: "${title}" needs a code with 11 signs and a length such as "7:30".`);
-      if (codes.indexOf(code) !== i) problems.push(`cs50-videos.js: the code ${code} is there twice.`);
-    });
-    cs50Courses.forEach((one) => { if (!MB.findCategory(one.subject)) problems.push(`cs50-videos.js: there is no subject called "${one.subject}" (${one.title}).`); });
-    Object.entries(lessons).forEach(([place, list]) => {
-      if (!MB.findLesson(...place.split("/"))) problems.push(`cs50-videos.js: there is no lesson called "${place}".`);
-      else if (!list.every(({ code }) => codes.includes(code))) problems.push(`cs50-videos.js: a video of "${place}" isn't in the list of courses below it.`);
-    });
-    Object.entries(more).forEach(([ours, theirs]) => {
-      if (!MB.findCourse(ours) || !theirs.every((id) => cs50Courses.some((one) => one.id === id))) problems.push(`cs50-videos.js: "more" names a course that doesn't exist (${ours}).`);
-    });
-    // Videos by other people: every line is complete, and every lesson has a video from this list or from CS50
-    Object.entries(MB.youtubeVideos).forEach(([place, list]) => {
-      if (!MB.findLesson(...place.split("/"))) problems.push(`youtube-videos.js: there is no lesson called "${place}".`);
-      list.forEach(([title, code, length, maker]) => {
-        if (!isText(title) || !isText(maker) || !/^[\w-]{11}$/.test(code) || !/^\d+(:\d\d)+$/.test(length)) problems.push(`youtube-videos.js: a video of "${place}" needs a title, a code with 11 signs, a length such as "7:30", and who made it.`);
-      });
-    });
-    Object.keys(MB.youtubeNotes).forEach((id) => { if (!MB.findCourse(id)) problems.push(`youtube-videos.js: there is a sentence for the course "${id}", but no such course.`); });
-    MB.courses.filter((course) => course.category !== "high-school").flatMap((course) => lessonsIn(course).map((lesson) => `${course.id}/${lesson.id}`)).forEach((place) => { // the high school classes have no videos yet
-      if (!MB.youtubeVideos[place]?.length && !lessons[place]) problems.push(`youtube-videos.js: the lesson "${place}" has no video yet.`);
-    });
     MB.showcase.forEach((one) => {
       if (one.permission !== true) problems.push(`showcase.js: "${one.title}" is hidden, because it doesn't say  permission: true .`);
       if (![one.title, one.maker, one.text].every(isText)) problems.push(`showcase.js: "${one.title || "a project without a title"}" needs a title, a maker and a text.`);
+      if (one.image && !isText(one.imageText)) problems.push(`showcase.js: the picture of "${one.title}" needs an imageText, for people who can't see it.`);
     });
     // Tests: every level has one, every subject has a name, and every lesson that is recommended exists
     Object.entries(MB.courseTests).forEach(([id, tests]) => {
@@ -186,6 +161,7 @@ window.MB = window.MB || {};
     });
     const { on, sponsors, google } = MB.partners;
     sponsors.forEach((one) => { if (!isText(one.name) || !/^https?:\/\/\S+\.\S+/.test(one.link || "")) problems.push(`partners.js: "${one.name || "a sponsor without a name"}" needs a name and a link that starts with https://`); });
+    sponsors.forEach((one) => { if (one.image && !isText(one.imageText)) problems.push(`partners.js: the picture of "${one.name}" needs an imageText, for people who can't see it.`); });
     if ((google.client || google.slot) && !(/^ca-pub-\d{10,20}$/.test(google.client) && /^\d{6,12}$/.test(google.slot))) problems.push('partners.js: the Google numbers look wrong. client starts with "ca-pub-" and slot has only digits.');
     if (on && !sponsors.length && !google.client) problems.push("partners.js: ads are on, but there is no sponsor and no Google number.");
     return problems;
@@ -308,7 +284,7 @@ window.MB = window.MB || {};
           el("p", null, "There is probably a typing mistake inside, such as a missing comma or bracket. Press F12, open Console and reload the page. The red line names the file and the line number.")),
         el("section", { class: "panel stack" }, el("h2", null, "Challenges, videos and showcase"),
           mistakes.length ? el("ul", { class: "why-list" }, mistakes.map((words) => el("li", null, words)))
-            : el("p", null, `${MB.plural(MB.challengeList.length, "challenge")}, ${MB.plural(Object.keys(MB.lessonVideos).length, "video")} of your own, ${MB.plural(MB.cs50.videos.length, "CS50 video")}, ${MB.plural(Object.values(MB.youtubeVideos).flat().length, "video")} by other people and ${MB.plural(MB.showcase.length, "showcase project")}. Nothing to fix.`)),
+            : el("p", null, `${MB.plural(MB.challengeList.length, "challenge")}, ${MB.plural(Object.keys(MB.lessonVideos).length, "video")} of your own and ${MB.plural(MB.showcase.length, "showcase project")}. Nothing to fix.`)),
         el("section", { class: "panel stack" }, el("h2", null, "Courses"),
           el("div", { class: "check-form" }, MB.field({ label: "What to check", input: choice }), startButton, stopButton),
           el("p", { class: "hint" }, "Keep this page in view until it's finished, because browsers slow down pages you can't see. Python code needs the internet."),

@@ -601,6 +601,12 @@ def academy_run(files, entry, answers, tests, limit, world):
     }, true);
     window.addEventListener("unhandledrejection", (event) => send("failure", { message: String(event.reason) }));
 
+    // The guard at the top of index.html blocks some things in the preview too. Say so, instead of doing nothing.
+    document.addEventListener("securitypolicyviolation", ({ effectiveDirective, blockedURI }) => {
+      if (effectiveDirective === "script-src-attr") note("Code inside a tag, such as onclick=\"...\", is switched off here. Use addEventListener in your JavaScript file.");
+      else if (/^http/.test(blockedURI)) note(`The preview can't load ${blockedURI}. Put the file in your project instead.`);
+    });
+
     // The locked frame has no localStorage. This stand-in works until the preview is closed.
     const pretendStorage = () => {
       const kept = new Map();

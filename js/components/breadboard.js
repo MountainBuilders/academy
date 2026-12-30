@@ -146,14 +146,19 @@ window.MB = window.MB || {};
     picture.style.minWidth = `${Math.min(560, wide)}px`;
 
     // Click a hole: everything that is connected inside the board lights up
-    const note = el("p", { class: "hint", role: "status" }, "Tap a hole to see which holes are connected to it inside the board.");
-    picture.addEventListener("click", (event) => {
-      const group = event.target.dataset?.group;
-      if (!group) return;
+    const note = el("p", { class: "hint", role: "status" }, "Tap a hole, or choose one below, to see which holes are connected to it inside the board.");
+    const light = (group) => {
       const lit = holes.filter((one) => one.group === group);
       holes.forEach((one) => one.hole.classList.toggle("hole-lit", one.group === group));
       note.textContent = /\d/.test(group) ? `Column ${parseInt(group, 10)}: these ${lit.length} holes are connected. The other side of the gap is not.` : `This whole ${group.endsWith("+") ? "plus" : "minus"} line is connected.`;
-    });
-    return el("figure", { class: "diagram" }, el("div", { class: "diagram-scroll", tabindex: 0 }, picture), note, title && el("figcaption", null, title));
+      choice.value = group;
+    };
+    // The same without a mouse: a list with every column and line
+    const words = { "+": "Plus line at the top", "-": "Minus line at the top", "b+": "Plus line at the bottom", "b-": "Minus line at the bottom" };
+    const groups = [...new Set(holes.map((one) => one.group))].sort((one, two) => (parseInt(one, 10) || 0) - (parseInt(two, 10) || 0));
+    const choice = MB.input({ type: "select", value: "", onchange: () => { if (choice.value) light(choice.value); },
+      options: [["", "Choose..."], ...groups.map((group) => [group, words[group] || `Column ${parseInt(group, 10)}, holes ${group.endsWith("low") ? "a to e" : "f to j"}`])] });
+    picture.addEventListener("click", (event) => { const group = event.target.dataset?.group; if (group) light(group); });
+    return el("figure", { class: "diagram" }, el("div", { class: "diagram-scroll", tabindex: 0 }, picture), note, MB.field({ label: "Show connected holes", input: choice }), title && el("figcaption", null, title));
   };
 })();

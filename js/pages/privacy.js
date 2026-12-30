@@ -30,14 +30,27 @@ window.MB = window.MB || {};
         part("When you write to us",
           el("p", null, `Emails go to ${email}. We then see your email address and whatever you write or attach, such as a certificate with your name. Write to the same address if you want us to delete it.`),
           el("p", null, "If you're under 18, ask a parent or guardian before you send us anything.")),
+        part(`If you're under ${MB.config.accounts.minimumAge}`,
+          el("p", null, `Everybody can read the lessons, but accounts, joining and emails to us are only for people aged ${MB.config.accounts.minimumAge} or older. We don't want personal information from anybody younger. If we find out that we have some, we delete it.`),
+          el("p", null, `Parents and guardians can write to ${email} to ask what we have about their child, and to have it deleted.`)),
+        // What the bot really stores: bot/memory.py in the folder mountain-builders-bot. Change this part when the bot changes.
+        part("Our Discord server",
+          el("p", null, "Discord runs the server and sees everything you do there. Our own bot helps the team. It doesn't read or save the messages you write. It saves these things on a computer of Mountain Builders:"),
+          el("ul", { class: "why-list" },
+            el("li", null, el("strong", null, "Tasks: "), "the text, when it's due, and the Discord numbers (IDs) of the person who does it, who made it and who finished it."),
+            el("li", null, el("strong", null, "Tickets: "), "the ID of the person who opened one, when it was opened and closed, and who closed it. What you write stays in the ticket's channel on Discord."),
+            el("li", null, el("strong", null, "The team's requests to the bot: "), "what they typed, with their name and ID."),
+            el("li", null, el("strong", null, "Numbers for each day: "), "how many people joined and left, and how many messages and tickets there were, without names.")),
+          el("p", null, "If the team asks the bot for a plan, the AI company Anthropic gets the request, the names of channels and roles, and how many members there are. It doesn't get your messages, or a list of members."),
+          el("p", null, `The bot keeps this until we delete it. Write to ${email} if you want us to delete what it saved about you.`)),
         part("Other companies",
           el("p", null, "Like every website, this one runs on somebody's computers. These companies can see your internet address (IP address) when your browser asks them for something:"),
           el("ul", { class: "why-list" },
             el("li", null, el("strong", null, "GitHub"), " stores and delivers this site. ", out("https://docs.github.com/privacy", "GitHub's privacy statement")),
             MB.account.on && el("li", null, el("strong", null, "Google Firebase"), " runs the accounts and stores the online copies. Your browser contacts it only when you open the Account page or are signed in. ", out("https://firebase.google.com/support/privacy", "Privacy at Firebase")),
             el("li", null, el("strong", null, "jsDelivr"), " delivers Python, the first time you run Python code. ", out("https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net", "jsDelivr's privacy policy")),
-            // YouTube's rules ask for these words and for both links
-            el("li", null, el("strong", null, "YouTube"), " is contacted only when you play a video. The player belongs to YouTube (YouTube API Services). We use its version with more privacy. YouTube says that what you watch in it isn't used to choose videos or ads for you elsewhere. When you play a video, ",
+            // Only shown once a lesson has a video of your own. YouTube's rules ask for these words and for both links.
+            Object.keys(MB.lessonVideos).length > 0 && el("li", null, el("strong", null, "YouTube"), " is contacted only when you play a video. The player belongs to YouTube (YouTube API Services). We use its version with more privacy. YouTube says that what you watch in it isn't used to choose videos or ads for you elsewhere. When you play a video, ",
               out("https://www.youtube.com/t/terms", "YouTube's Terms of Service"), " and ", out("https://policies.google.com/privacy", "Google's privacy policy"), " apply.")),
           el("p", null, "Links to Discord, YouTube, Instagram and other sites take you to places with their own rules.")),
         part("Ads",
@@ -45,8 +58,8 @@ window.MB = window.MB || {};
             el("p", null, "This site shows ads from Google. Google and its partners use cookies to show and count ads, and may use earlier visits to this or other websites. We ask Google not to base the ads on what you did before."),
             el("p", null, "You can switch off personalized ads in ", out("https://adssettings.google.com", "Google's Ads Settings"), ". Read ", out("https://policies.google.com/technologies/partner-sites", "how Google uses information from sites like this one"), ".")
           ] : el("p", null, on && sponsors.length ? "Some pages show a sponsor. It's a normal picture and link from this site, without cookies or tracking." : "We show no ads right now. If that changes, this page will say how they work."),
-          el("p", null, "YouTube can show its own ads in its player, for example before a video starts. We can't switch them off, and we earn nothing from ads in videos by other people.")),
-        part("Questions", el("p", null, `Write to ${email}.`))
+          Object.keys(MB.lessonVideos).length > 0 && el("p", null, "YouTube can show its own ads in its player, for example before a video starts. We can't switch them off.")),
+        part("Questions", el("p", null, `Write to ${email}. The rules for using this site are in the `, el("a", { href: "#/terms" }, "Terms of Use"), "."), el("p", { class: "hint" }, "Last changed on December 29, 2026."))
       ]
     };
   };

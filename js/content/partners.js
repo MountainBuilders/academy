@@ -20,12 +20,11 @@ MB.partners = {
   // ---------- 2. GOOGLE ADSENSE ----------
   // Only used where there is no sponsor. Google has to accept your site first (see "Ads" in README.md).
   // client looks like "ca-pub-1234567890123456", and slot is the number of one ad unit: "1234567890".
+  // The guard at the top of index.html blocks Google's ads too, so its list needs their addresses first.
   google: { client: "", slot: "" },
 
   // ---------- WHERE ----------
   // true = an ad may be here. Exercises, the code workspace, the chat and certificates never have ads.
-  // Pages with videos by other people never have ads either. Some makers share them only as long as nobody earns money
-  // with them, so read the top of js/content/youtube-videos.js and cs50-videos.js before you switch ads on.
   places: {
     dashboard: true, // below "Why we build"
     courses: true,   // at the end of the course lists

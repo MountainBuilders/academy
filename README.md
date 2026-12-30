@@ -2,7 +2,7 @@
 
 A website where students learn by doing. Every lesson has the same six steps: Explain, Demonstrate, Practice together, Your turn, Evaluate and Build.
 
-It has 15 courses with 277 lessons, and each course has a final project and a certificate. Four of them are the High School courses (Math, Science, English, Social Studies) with 19 classes and 101 lessons. The other 11 courses have a video from YouTube in every lesson. Three of those are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device), Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan) and Elevator Mechanics (9 levels, 45 lessons, from the first fraction to the application for an apprenticeship). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
+It has 15 courses with 277 lessons, and each course has a final project and a certificate. Four of them are the High School courses (Math, Science, English, Social Studies) with 19 classes and 101 lessons. Three of the other 11 courses are big ones with levels: Electronics & Hardware Engineering (7 levels, 49 lessons, from the first LED to an own device), Financial Literacy (8 levels, 33 lessons, from the first budget to a complete financial plan) and Elevator Mechanics (9 levels, 45 lessons, from the first fraction to the application for an apprenticeship). There is also a coding workspace for Python, JavaScript, web pages and Arduino, a chat, an AI prompt toolkit, a guide to AI tools, team projects, a skill profile, a background editor, and pages for projects and progress. A new Weekly Quick Challenge starts every Monday, and there are pages for the student showcase and for joining the team. Quick Review, a weekly streak, badges and a first-week plan help students come back and finish.
 
 Behind the pages stands a mountain. While you scroll down, it rises, the clouds pass by, and you arrive at the base camp.
 
@@ -20,14 +20,12 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Electronics & Hardware Engineering | Finished: 7 levels, each with a level project and its own certificate, and a final project. Circuits run in the site's own simulator, Arduino and Raspberry Pi Pico programs run on pretend boards. Everything was tested there, but not with real parts, and no engineer has reviewed the lessons yet. |
 | Financial Literacy | Finished: 8 levels, each with a level project and its own certificate, and a financial plan as the final project. It uses the rules of the United States and the numbers of 2027. All exercises were recalculated, but nobody who works in finance has reviewed the lessons yet. **Once a year**, in November or December, update `js/content/money-facts.js`. |
 | Elevator Mechanics | Finished: 9 levels, each with a test, a level project and its own certificate, and an application folder as the final project. A level opens when the test of the level before is passed. It prepares for the aptitude test, the interview and the first lessons. **It doesn't make anybody an elevator mechanic, so never advertise it that way.** All sums, circuits and programs were checked by the site, but no elevator mechanic has reviewed the lessons yet. **Once a year**, compare the facts about the apprenticeship in `js/courses/elevator-mechanics/level-9.js` with neiep.org. |
-| High School | Finished: 19 classes, from Algebra 1 to Geography, each with its own test, class project and certificate. A class covers the main ideas and is shorter than a school year. **It gives no school credit, so never advertise it that way.** The site checked all sums and built every test 300 times, but no teacher has reviewed the lessons yet. There are no videos in these lessons yet. |
+| High School | Finished: 19 classes, from Algebra 1 to Geography, each with its own test, class project and certificate. A class covers the main ideas and is shorter than a school year. **It gives no school credit, so never advertise it that way.** The site checked all sums and built every test 300 times, but no teacher has reviewed the lessons yet. |
 | Practice tests with a clock, "My performance" (in the menu), "More exercises" | Finished, for the elevator course and the high school classes. The questions are mixed anew every time. The real aptitude test has other questions, and its time limit isn't published. The 90 minutes are our own choice. |
 | Health and Fitness | Finished: questions in six steps, training week, meal plans with recipes, shopping list with prices, food list, nutrition lessons, exercise library, progress and an assistant. Fixed rules, no AI. No doctor, trainer or dietitian has reviewed it yet. The safety rules are at the top of `js/content/fitness-data.js`. Open `tools/fitness-tests.html` after every change: it runs about 100 tests by itself. (The folder `tools` is only on the owner's computer.) The answers stay in the browser and never go into backups. Adults can save a copy in their account once you switch that on (`ACCOUNTS.md`). Prices are US averages from the month in `food-values.js`. |
 | Project reports in electronics | Finished. Students write down requirements, tests, faults and improvements. Level projects and the final project only count with this report. One button starts an email to you with the whole report in it. |
 | Weekly Quick Challenge | Finished, with 8 challenges. The site chooses the right one by the date and starts again after the last one. |
 | Your own videos in lessons | Ready, but there are no videos yet. Add them in `js/content/lesson-videos.js`. |
-| YouTube videos in every lesson | Finished. 183 videos by other people in 163 lessons, and the other 13 lessons have one from CS50. They were chosen by topic, maker and length, and nobody has watched all of them to the end yet. Videos can disappear from YouTube, so play a few now and then. The rules for using them are at the top of `js/content/youtube-videos.js`. |
-| Videos from CS50 | Finished. 209 videos from Harvard's free computer science courses, in 23 lessons, next to our courses, and all together at `index.html#/cs50`. They play from YouTube, so YouTube has to stay reachable. Read the rules at the top of `js/content/cs50-videos.js`. |
 | Quick Review | Finished. Questions from finished lessons come back after 2, 7, 21, 60 and 120 days. |
 | Weekly streak, badges, first-week plan | Finished. One missed week is free. There is one badge for each part of a course, 45 in total. |
 | "I already know some of this" | Finished. A short test finds the lesson to start with. It never marks lessons as done. |
@@ -64,8 +62,6 @@ Every file starts with a comment that says what it does. Save your change, then 
 | When a fitness plan gets harder or easier | `js/services/fitness.js` |
 | Weekly challenges and the Monday they start | `js/content/challenges.js` |
 | Your videos in lessons | `js/content/lesson-videos.js` |
-| YouTube videos by other people, and which lesson shows which one | `js/content/youtube-videos.js` |
-| CS50 videos, and which lesson shows which one | `js/content/cs50-videos.js` |
 | Projects in the showcase | `js/content/showcase.js` |
 | Mission, values, Bible verse, your email address, your social media, and links to use instead of email | `js/config.js` |
 | Prompts and tips in the AI Prompt Toolkit | `js/content/prompt-library.js` |
@@ -80,6 +76,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 | The address of the site in shared messages | `site` in `js/config.js` |
 | Ads and sponsors | `js/content/partners.js` (see "Ads" below) |
 | What the privacy page says | `js/pages/privacy.js` |
+| What the Terms of Use say | `js/pages/terms.js` |
 | The logo | Replace `images/logo-192.png` (192 x 192, see-through corners) and `images/logo-64.png` (the same picture, 64 x 64). `js/content/logo-data.js` is the big one written as text, for certificates, and `images/share.jpg` shows it too. Ask Claude to renew those two. |
 | The founder's photo | Replace `images/founder.jpg`. Phone photos can contain the place where they were taken, so save a smaller copy without that first. |
 | The founder's words | the top of `js/pages/dashboard.js` |
@@ -352,8 +349,6 @@ The site has places for ads, but they are switched off. Open the site with `?spa
 
 **Your own sponsors** work right away: add a sponsor, change `on` to `true`, and upload the file. They use no cookies and no tracking.
 
-Pages with videos by other people never show your ads. That means the first step of every lesson and the CS50 pages. YouTube can still show its own ads inside its player. You can't switch them off, and you earn nothing from them. CS50, Khan Academy and TED-Ed share their videos only for things that don't earn money, so ask the makers before this site earns anything, or take the videos out.
-
 **Google AdSense** needs more:
 
 1. You have to be 18 or older. If you aren't, a parent or guardian can sign up with their own Google account, and the money goes to them.
@@ -368,7 +363,3 @@ Never click your own ads and never ask others to. Google closes accounts for tha
 ## Made by others
 
 CodeMirror 5.65 (code editor), Lucide (icons) and Archivo and Great Vibes (fonts) are in this folder with their licenses in `vendor/`. Python for browsers is called Pyodide and comes from cdn.jsdelivr.net.
-
-The YouTube videos in the lessons belong to the people who made them. Their names stand next to each video and in `js/content/youtube-videos.js`. Mountain Builders isn't connected with them.
-
-The CS50 videos belong to CS50 at Harvard University and its teachers. They are under the license [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and play from YouTube. Mountain Builders isn't connected with Harvard or CS50.

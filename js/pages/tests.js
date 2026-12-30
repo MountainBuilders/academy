@@ -44,7 +44,7 @@ window.MB = window.MB || {};
     return [
       el("section", { class: "panel stack" }, el("h2", { "data-focus": true }, test.drill ? `${result.right} of ${result.total} right` : result.passed ? `Passed with ${result.score}%` : result.score >= test.pass ? `${result.score}%, but not passed yet` : `${result.score}%. You need ${test.pass}%`),
         !test.drill && !result.passed && result.score >= test.pass && low?.length > 0 && el("p", null, `Your total is high enough, but every area needs at least ${test.least}%. Still too low: ${low.map((one) => `${one.title} (${one.score}%)`).join(", ")}.`),
-        el("p", null, `${result.right} of ${MB.plural(result.total, "question")} right, in ${clock(result.seconds)} minutes${test.minutes ? ` of ${test.minutes}` : ""}.`, !test.drill && ` That's about ${Math.round(result.seconds / result.total)} seconds for each question.`),
+        el("p", null, `${result.right} of ${MB.plural(result.total, "question")} right, in ${clock(result.seconds)} minutes${(result.minutes ?? test.minutes) ? ` of ${result.minutes ?? test.minutes}` : ""}.`, !test.drill && ` That's about ${Math.round(result.seconds / result.total)} seconds for each question.`),
         el("div", { class: "row" },
           result.passed && next && MB.button({ label: course.classes ? `Go to ${next.title}` : `Go to level ${test.level + 1}`, after: "arrow-right", href: `#/lesson/${course.id}/${next.lessons[0].id}` }),
           result.passed && test.level === course.modules.length && MB.button({ label: "See your result for the course", after: "arrow-right", href: `#/course/${course.id}` }),
@@ -71,12 +71,14 @@ window.MB = window.MB || {};
     const last = MB.tests.results(courseId, testId)[0], count = test.count || test.sections.reduce((sum, one) => sum + one.count, 0);
 
     if (!isRunning) {
-      const begin = () => { MB.progress.start(course); MB.tests.start(courseId, testId); MB.refresh(); window.scrollTo(0, 0); };
+      const begin = () => { MB.progress.start(course); MB.tests.start(courseId, testId, Number(pace.value)); MB.refresh(); window.scrollTo(0, 0); };
       const other = now && MB.tests.find(now.courseId, now.testId);
+      const pace = MB.input({ type: "select", value: "1", options: [["1", `${test.minutes} minutes, like the real thing`], ["1.5", `${Math.round(test.minutes * 1.5)} minutes`], ["2", `${test.minutes * 2} minutes`], ["0", "No clock"]] });
       const startPanel = el("section", { class: "panel stack" }, el("h2", { "data-focus": true }, "Before you start"),
         el("ul", { class: "goals" }, el("li", null, icon("list-checks", 17), MB.plural(count, "question")), test.minutes > 0 && el("li", null, icon("clock", 17), `${test.minutes} minutes. The clock keeps running if you leave the page, and the test is handed in when the time is over.`),
           !test.drill && el("li", null, icon("target", 17), `${test.pass}% to pass${test.least ? `, and at least ${test.least}% in every area` : ""}`), !test.drill && el("li", null, icon("pencil", 17), test.calculator ? "Paper, a pencil and a calculator are fine. An answer you don't know: guess. A wrong answer costs nothing extra here." : "Paper and a pencil, no calculator. That's how you prepare for the real test. An answer you don't know: guess. A wrong answer costs nothing extra here.")),
         other && el("p", { class: "hint" }, `You still have another test open: ${other.title}. If you start this one, the other one is closed without a result.`),
+        test.minutes > 0 && MB.field({ label: "How much time do you want?", hint: "Take more if you need it, for example because you use a screen reader. The result counts the same.", input: pace }),
         el("div", { class: "row" }, MB.button({ label: last ? "Start with new questions" : "Start", after: "arrow-right", onclick: begin }), other && MB.button({ label: "Back to the open test", kind: "plain", href: `#/test/${now.courseId}/${now.testId}` })));
       if (!last?.answers.length) return { title: test.title, content: [header(), startPanel, last && el("p", { class: "panel" }, `Your last result: ${last.score}%, ${MB.timeAgo(last.at)}.`)] };
       return { title: test.title, content: [header(), report(course, test, last, MB.tests.build(test, last.seed)), !test.drill && startPanel] };
@@ -84,15 +86,16 @@ window.MB = window.MB || {};
 
     // The test is running
     const questions = MB.tests.build(test, now.seed), show = test.drill ? "drill" : "test";
-    const left = () => test.minutes * 60 - (Date.now() - now.at) / 1000;
+    const minutes = MB.tests.minutesFor(test, now); // 0 = no clock
+    const left = () => minutes * 60 - (Date.now() - now.at) / 1000;
     let timer = null, isOver = false;
     const finish = () => { if (isOver) return; isOver = true; clearInterval(timer); MB.tests.hand(courseId, test, questions, MB.tests.running()); MB.refresh(); window.scrollTo(0, 0); document.querySelector("[data-focus]")?.focus?.(); };
-    if (test.minutes && left() <= 0) { MB.tests.hand(courseId, test, questions, now); return MB.pages.test({ courseId, testId }); }
+    if (minutes && left() <= 0) { MB.tests.hand(courseId, test, questions, now); return MB.pages.test({ courseId, testId }); }
     const face = el("strong", { role: "timer" }), answered = el("span"), bar = el("div");
     const count2 = () => { const done = questions.filter((_, i) => Number.isInteger(MB.tests.running()?.answers[i])).length; answered.textContent = `${done} of ${questions.length} answered`; MB.fill(bar, MB.progressBar({ done, total: questions.length, label: "Questions answered" })); return done; };
     const tick = () => { const seconds = left(); face.textContent = clock(Math.max(0, seconds)); face.className = seconds < 120 ? "is-late" : ""; if (seconds <= 0) finish(); };
     count2();
-    if (test.minutes) { tick(); timer = setInterval(tick, 1000); }
+    if (minutes) { tick(); timer = setInterval(tick, 1000); }
     const handIn = async () => {
       const open = questions.length - count2();
       if (open && !await MB.askConfirm({ title: "Hand in the test?", text: `${MB.plural(open, "question")} without an answer. An empty answer counts as wrong, and a guess might be right.`, yes: "Hand it in" })) return;
@@ -101,7 +104,7 @@ window.MB = window.MB || {};
     return {
       title: test.title,
       content: [header(),
-        el("div", { class: "panel test-bar" }, el("div", null, test.minutes > 0 && [icon("clock", 18), face], answered), bar),
+        el("div", { class: "panel test-bar" }, el("div", null, minutes > 0 && [icon("clock", 18), face], answered), bar),
         el("section", { class: "panel stack-wide" }, el("h2", { class: "only-for-screen-readers", "data-focus": true }, "Questions"),
           withPassages(questions, (question, i) => questionBox(question, i, { show, chosen: () => MB.tests.running()?.answers[i], onpick: (n) => { MB.tests.answer(i, n); count2(); } })),
           el("div", { class: "row" }, MB.button({ label: test.drill ? "Finish" : "Hand in the test", icon: "check", onclick: handIn }),

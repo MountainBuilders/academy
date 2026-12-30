@@ -25,9 +25,6 @@ window.MB = window.MB || {};
     ["courses", "courses"],
     ["courses/:categoryId", "category"],
     ["course/:courseId", "course"],
-    ["cs50", "cs50"],
-    ["cs50/:courseId", "cs50Course"],
-    ["cs50/:courseId/:code", "cs50Course"], // the same page, moved to one video
     ["final/:courseId", "final"],
     ["certificate/:certificateId", "certificate"],
     ["verify", "verify"],
@@ -63,11 +60,12 @@ window.MB = window.MB || {};
     ["settings", "settings"],
     ["account", "account"],
     ["privacy", "privacy"],
+    ["terms", "terms"],
     ["check", "check"] // only for people who write courses, so it isn't in the menu
   ];
 
   // Which menu button is lit for each page
-  const menuFor = { start: "courses", findStart: "courses", plan: "dashboard", review: "dashboard", badge: "progress", notes: "progress", category: "courses", course: "courses", cs50: "courses", cs50Course: "courses", lesson: "courses", test: "performance", performances: "performance", performance: "performance", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
+  const menuFor = { start: "courses", findStart: "courses", plan: "dashboard", review: "dashboard", badge: "progress", notes: "progress", category: "courses", course: "courses", lesson: "courses", test: "performance", performances: "performance", performance: "performance", final: "courses", project: "projects", teams: "projects", team: "projects", certificate: "profile", verify: "profile", prompt: "toolkit" };
 
   const readAddress = () => {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map((part) => {
@@ -85,9 +83,30 @@ window.MB = window.MB || {};
 
   let leavePage = null; // clean-up work of the page that is open now
 
+  // ---------- KEEPING THE PLACE OF THE KEYBOARD ----------
+  // Drawing a page again makes new buttons and boxes. Without this, people who use a keyboard would start at the top each time.
+  const reachable = "a[href], button, input, select, textarea, summary";
+  const nameOf = (node) => `${node.tagName} ${node.type || ""} ${node.getAttribute("aria-label") || node.labels?.[0]?.textContent || (node.tagName === "SELECT" ? "" : node.textContent)}`;
+  // Remembers which button or box is in use, and gives back a function that finds the same one on the new page
+  const keepPlace = (main) => {
+    const used = document.activeElement;
+    if (!used || !main.contains(used) || !used.matches(reachable)) return () => {};
+    const before = [...main.querySelectorAll(reachable)], place = before.indexOf(used), name = nameOf(used);
+    const turn = before.slice(0, place).filter((node) => nameOf(node) === name).length; // the third "Change" stays the third "Change"
+    return () => {
+      const after = [...main.querySelectorAll(reachable)], same = after.filter((node) => nameOf(node) === name);
+      let next = same[turn] || same[same.length - 1] || after[Math.min(place, after.length - 1)]; // it's gone? Then what stands in its place now
+      const closed = next?.closest("details:not([open])");
+      if (closed && next.tagName !== "SUMMARY") next = closed.querySelector("summary"); // inside a closed part, nothing can be used
+      if (next?.disabled) next = after.slice(after.indexOf(next)).find((node) => !node.disabled);
+      next?.focus({ preventScroll: true });
+    };
+  };
+
   const show = ({ moved }) => {
     const { page, blanks } = readAddress();
     const main = document.getElementById("page");
+    const backToPlace = moved ? null : keepPlace(main);
     leavePage?.();
     leavePage = null;
 
@@ -113,7 +132,7 @@ window.MB = window.MB || {};
       const heading = main.querySelector("[data-focus]") || main.querySelector("h1");
       heading?.setAttribute("tabindex", "-1");
       heading?.focus({ preventScroll: true });
-    }
+    } else backToPlace();
   };
 
   const brokenPage = (problem) => el("div", { class: "panel stack" },

@@ -85,7 +85,7 @@ MB.config = {
   // What protects the students' work are the rules in firestore.rules.
   accounts: {
     firebase: { apiKey: "AIzaSyBSpwmn-METERUYSHGBBwM4JzwunIeLaBQ", authDomain: "mountain-builders.firebaseapp.com", projectId: "mountain-builders", appId: "1:848378174173:web:cc773c6ceaa8c868a2d934" },
-    minimumAge: 13, // younger students can use the site without an account
+    minimumAge: 15, // for accounts, joining and emails. Younger students can use the site without an account. Never go below 13: US law (COPPA) has strict rules for that.
     // true = adults may save a copy of their Health and Fitness answers in their account, if they ask for it.
     // Publish the newest firestore.rules in the Firebase console BEFORE you switch this on (ACCOUNTS.md, "Health answers").
     healthCopy: false,

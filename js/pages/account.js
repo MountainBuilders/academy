@@ -61,6 +61,7 @@ window.MB = window.MB || {};
         el("div", { class: "row" }, google),
         el("p", { class: "hint" }, "Or use your email:"),
         form,
+        el("p", { class: "hint" }, "By making an account you agree to the ", el("a", { href: "#/terms" }, "Terms of Use"), ". What we save is on the ", el("a", { href: "#/privacy" }, "Privacy"), " page. If you're under 18, read them with a parent or guardian."),
         el("p", null, making ? "Already have an account? " : "New here? ",
           MB.button({ label: making ? "Sign in" : "Make an account", kind: "quiet", small: true, onclick: () => { making = !making; draw(); } })));
     };

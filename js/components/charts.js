@@ -33,14 +33,18 @@ window.MB = window.MB || {};
   };
 
   // The line that follows the mouse or finger, with a small box that names the values
-  const addCrosshair = (holder, picture, { wide, left, right, top, bottom, toX, say }) => {
+  // keys = true: the chart can be reached with Tab, and the arrow keys move the line. Used for charts without a table.
+  const addCrosshair = (holder, picture, { wide, left, right, top, bottom, toX, say, keys, title }) => {
     const hair = draw("path", { class: "chart-hair", d: "", visibility: "hidden" });
     picture.append(hair);
     const box = el("div", { class: "chart-tip", hidden: true });
     holder.append(box);
     const show = (event) => {
       const place = picture.getBoundingClientRect();
-      const at = Math.min(right, Math.max(left, (event.clientX - place.left) * wide / place.width));
+      showAt(Math.min(right, Math.max(left, (event.clientX - place.left) * wide / place.width)));
+    };
+    const showAt = (at) => {
+      const place = picture.getBoundingClientRect();
       hair.setAttribute("d", `M${at},${top} V${bottom}`);
       hair.setAttribute("visibility", "visible");
       MB.fill(box, say(toX(at)));
@@ -53,10 +57,24 @@ window.MB = window.MB || {};
     picture.addEventListener("pointermove", show);
     picture.addEventListener("pointerdown", show);
     picture.addEventListener("pointerleave", hide);
+    if (!keys) return;
+    let now = left;
+    const spoken = el("p", { class: "only-for-screen-readers", role: "status" });
+    holder.append(spoken);
+    for (const [name, value] of [["tabindex", "0"], ["role", "group"], ["aria-label", `${title}. Press the left and right arrow keys to read the values.`]]) holder.setAttribute(name, value);
+    holder.addEventListener("keydown", (event) => {
+      const step = (right - left) / 20, to = { ArrowRight: now + step, ArrowLeft: now - step, Home: left, End: right }[event.key];
+      if (to === undefined) return;
+      event.preventDefault(); // so the page doesn't move
+      now = Math.min(right, Math.max(left, to));
+      showAt(now);
+      spoken.textContent = [...box.children].map((line) => line.textContent).join(", ");
+    });
+    holder.addEventListener("blur", hide);
   };
 
   // ==================== LINE CHART ====================
-  MB.lineChart = ({ x, y, lines, marks = [], high = 270, table = true, title, small }) => {
+  MB.lineChart = ({ x, y, lines, marks = [], high = 270, table = true, live, title, small }) => {
     const [xMin, xMax, yMin, yMax] = [x.min || 0, x.max, y.min || 0, y.max];
     const wide = small ? 400 : width(); // small = the chart stands in a narrow column
     const longest = Math.max(...ticksFor(yMin, yMax).map((value) => short(value).length)); // long numbers such as 400,000 need more room on the left
@@ -82,6 +100,7 @@ window.MB = window.MB || {};
     });
     const holder = el("div", { class: "chart-holder" }, picture);
     addCrosshair(holder, picture, {
+      keys: !table && !live, title: title || `${y.label} by ${x.label}`, // live = drawn again many times a second, so nobody could stay on it
       wide, left, right, top, bottom, toX: (at) => xMin + (at - left) / (right - left) * (xMax - xMin),
       say: (value) => [el("strong", null, `${withUnit(value, x.unit)}`), lines.map((one, i) => el("span", null, el("i", { style: `background:${paint(one, i)}` }), `${one.name}: ${withUnit(valueAt(one.points, value, one.steps), y.unit)}`))]
     });

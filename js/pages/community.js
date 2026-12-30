@@ -85,7 +85,7 @@ window.MB = window.MB || {};
       fields: [
         { name: "id", label: "Which project?", type: "select", value: finished[0].id, options: finished.map((project) => [project.id, project.name]) },
         { name: "maker", label: "Name to show", required: true, max: 40, hint: "A first name or nickname is enough. Don't use your full name." },
-        { name: "about", label: "What should people know about it?", type: "textarea", required: true, max: 400, hint: "If you're under 18, ask a parent or guardian before you send it." }
+        { name: "about", label: "What should people know about it?", type: "textarea", required: true, max: 400, hint: `If you're under 18, ask a parent or guardian before you send it. If you're under ${MB.config.accounts.minimumAge}, let them send it for you.` }
       ]
     });
     if (!values) return;
@@ -153,17 +153,17 @@ window.MB = window.MB || {};
             el("section", { class: "panel stack" }, el("h2", null, "What you get"),
               el("ul", { class: "benefits" }, MB.joinBenefits.map(([picture, title, words]) => el("li", null, icon(picture, 24), el("div", null, el("strong", null, title), el("p", null, words)))))),
             el("section", { class: "panel stack" }, el("h2", null, "Who it's for"),
-              el("p", null, "Anyone who wants to learn something practical, whether you're experienced or starting from zero. You do need to be willing to learn, improve and contribute."))),
+              el("p", null, `Anyone aged ${MB.config.accounts.minimumAge} or older who wants to learn something practical, whether you're experienced or starting from zero. You do need to be willing to learn, improve and contribute.`))),
           el("div", { class: "stack-wide" },
             el("section", { class: "panel panel-grey stack" }, el("h2", null, "How to join"),
-              isLink(join) ? [el("p", null, "Press the button and tell us what you'd like to learn or build."), el("div", { class: "row" }, MB.button({ label: "Join Mountain Builders", after: "arrow-right", href: join, ...newTab }))]
+              isLink(join) ? [el("p", null, `Press the button and tell us what you'd like to learn or build. You have to be ${MB.config.accounts.minimumAge} or older. If you're under 18, ask a parent or guardian first.`), el("div", { class: "row" }, MB.button({ label: "Join Mountain Builders", after: "arrow-right", href: join, ...newTab }))]
                 : [
                   el("ol", { class: "build-steps" },
                     el("li", null, "Write us an email. The buttons below start it for you."),
                     el("li", null, "Say what you'd like to learn or build. A first name is enough."),
                     el("li", null, "Have you earned a certificate here? Download it as a PDF from your ", el("a", { href: "#/profile" }, "skill profile"), " and attach it.")),
                   MB.mailButtons({ subject: "I want to join Mountain Builders", text: "Hi Mountain Builders,\n\nI'd like to join.\n\nMy first name: \nWhat I'd like to learn or build: \nCourses I finished (I attached my certificates): " }),
-                  el("p", { class: "hint" }, "If you're under 18, ask a parent or guardian before you write.")
+                  el("p", null, el("strong", null, `You have to be ${MB.config.accounts.minimumAge} or older to join. `), "If you're under 18, ask a parent or guardian before you write.")
                 ]),
             MB.config.socials.length > 0 && el("section", { class: "panel stack" }, el("h2", null, "Find us online"),
               el("div", { class: "row" }, MB.socialLinks()),

@@ -161,7 +161,7 @@ window.MB = window.MB || {};
           if (scope) {
             const from = Math.max(0, time - scope.seconds);
             history = history.filter(([at]) => at >= from - 0.1);
-            MB.fill(screen, MB.lineChart({ x: { label: "Time", unit: "s", min: from, max: from + scope.seconds }, y: { label: `Voltage at ${scope.point}`, unit: "V", max: scope.max }, lines: [{ name: `Voltage at ${scope.point}`, points: history }], marks: scope.marks, high: 210, table: false }));
+            MB.fill(screen, MB.lineChart({ x: { label: "Time", unit: "s", min: from, max: from + scope.seconds }, y: { label: `Voltage at ${scope.point}`, unit: "V", max: scope.max }, lines: [{ name: `Voltage at ${scope.point}`, points: history }], marks: scope.marks, high: 210, table: false, live: true }));
           }
         }
         requestAnimationFrame(tick);

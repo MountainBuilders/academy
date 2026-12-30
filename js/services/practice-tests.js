@@ -71,12 +71,15 @@ window.MB = window.MB || {};
 
   // ---------- THE TEST THAT IS RUNNING ----------
   const running = () => MB.store.data.testNow;
-  const start = (courseId, testId) => MB.store.change((data) => { data.testNow = { courseId, testId, seed: Math.floor(Math.random() * 2 ** 31), at: Date.now(), answers: [] }; });
+  const start = (courseId, testId, pace = 1) => MB.store.change((data) => { data.testNow = { courseId, testId, pace, seed: Math.floor(Math.random() * 2 ** 31), at: Date.now(), answers: [] }; });
+  // pace = how much time somebody chose: 1 = normal, 1.5 or 2 = more time, 0 = no clock
+  const minutesFor = (test, { pace = 1 }) => Math.round((test.minutes || 0) * pace);
   const answer = (index, choice) => MB.store.change((data) => { if (data.testNow) data.testNow.answers[index] = choice; });
   const cancel = () => MB.store.change((data) => { data.testNow = null; });
 
   // Counts the right answers, in total and for every subject, and saves the result
-  const hand = (courseId, test, questions, { answers, at, seed }) => {
+  const hand = (courseId, test, questions, now) => {
+    const { answers, at, seed } = now, minutes = minutesFor(test, now);
     const subjects = {};
     questions.forEach((question, i) => {
       const one = subjects[question.subject] ||= [0, 0];
@@ -84,9 +87,9 @@ window.MB = window.MB || {};
       if (question.options[answers[i]]?.right) one[0] += 1;
     });
     const right = Object.values(subjects).reduce((sum, [good]) => sum + good, 0), total = questions.length, score = Math.floor(right / total * 100);
-    const seconds = Math.min(Math.round((Date.now() - at) / 1000), test.minutes ? test.minutes * 60 : 3600);
+    const seconds = Math.min(Math.round((Date.now() - at) / 1000), minutes ? minutes * 60 : test.minutes ? 86400 : 3600);
     const passed = !test.drill && score >= test.pass && (!test.least || areasOf(subjects).every((area) => area.score >= test.least));
-    const result = { id: MB.newId(), courseId, testId: test.id, at: Date.now(), seconds, right, total, score, passed, subjects, seed, answers: Array.from({ length: total }, (_, i) => (Number.isInteger(answers[i]) ? answers[i] : -1)) };
+    const result = { id: MB.newId(), courseId, testId: test.id, at: Date.now(), seconds, minutes, right, total, score, passed, subjects, seed, answers: Array.from({ length: total }, (_, i) => (Number.isInteger(answers[i]) ? answers[i] : -1)) };
     const isFirstPass = passed && !resultsOf(courseId, test.id).some((one) => one.passed);
     MB.store.change((data) => {
       data.testNow = null;
@@ -149,5 +152,5 @@ window.MB = window.MB || {};
   };
   const time = (course) => MB.lessonsOf(course).reduce((sum, lesson) => sum + (MB.progress.record(course.id, lesson.id).seconds || 0), 0) + resultsOf(course.id).reduce((sum, one) => sum + one.seconds, 0);
 
-  MB.tests = { dice, find, build, of: testsOf, running, start, answer, cancel, hand, results: resultsOf, best, levelTest, passed, isOpen, levelNumber, areasOf, subjects, watchTime, time, hasDrill: (courseId, lessonId) => Boolean(find(courseId, `drill-${lessonId}`)) };
+  MB.tests = { minutesFor, dice, find, build, of: testsOf, running, start, answer, cancel, hand, results: resultsOf, best, levelTest, passed, isOpen, levelNumber, areasOf, subjects, watchTime, time, hasDrill: (courseId, lessonId) => Boolean(find(courseId, `drill-${lessonId}`)) };
 })();
