@@ -232,3 +232,20 @@ details[open] > :not(summary) { animation: arrive 200ms ease-out; }
   .keyboard-hint { display: none; } /* phones have no Esc key */
   .toasts { right: 12px; bottom: 12px; left: 12px; max-width: none; justify-items: stretch; }
 }
+
+/* ---------- MAY WE SAVE? (the question at the bottom, js/components/consent-bar.js) ---------- */
+.consent { position: fixed; right: 20px; bottom: 20px; left: calc(var(--menu) + 20px); z-index: 45; display: flex; align-items: center; gap: 18px 32px; max-width: 980px; margin: 0 auto; padding: 18px 24px; background: var(--white); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 10px 40px rgb(10 10 10 / .35); }
+.consent[hidden] { display: none; }
+.consent-words { display: grid; gap: 6px; flex: 1; }
+.consent h2 { font-size: 1.125rem; }
+.consent p { font-size: .9375rem; }
+.consent .row { flex-wrap: nowrap; }
+.consent .button { white-space: nowrap; }
+.is-asking { padding-bottom: 190px; } /* so the end of the page doesn't hide behind the question */
+.is-asking .toasts { top: calc(var(--top, 0px) + 12px); bottom: auto; }
+@media (max-width: 800px) {
+  .consent { right: 8px; bottom: 8px; left: 8px; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; }
+  .consent .button { flex: 1; justify-content: center; }
+  .is-asking { padding-bottom: 300px; }
+}
+@media print { .consent { display: none; } }

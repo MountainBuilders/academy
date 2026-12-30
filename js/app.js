@@ -13,6 +13,7 @@ window.MB = window.MB || {};
     ["courses", "#/courses", "book-open", "Courses"],
     ["challenge", "#/challenge", "target", "Weekly Challenge"],
     ["code", "#/code", "square-terminal", "Coding"],
+    ["lab", "#/lab", "zap", "Circuit Lab"], // practice electronics on the screen
     ["chat", "#/chat", "message-square", "AI Chat"],
     ["toolkit", "#/toolkit", "layers", "Prompt Toolkit"],
     ["tools", "#/tools", "compass", "AI Tools"],

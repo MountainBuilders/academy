@@ -973,15 +973,15 @@ MB.useOutline({
    "id": "electronics",
    "category": "electronics",
    "title": "Electronics & Hardware Engineering",
-   "summary": "From your first LED to a device you designed yourself. In seven levels you learn to calculate, build, program, measure and repair.",
+   "summary": "From your first LED to a device you designed yourself, completely on your screen. In seven levels you learn to calculate, simulate, program, measure and find faults.",
    "level": "From zero to advanced",
    "levels": true,
    "objectives": [
     "Read circuit diagrams and datasheets, and work out what a circuit needs",
     "Design circuits with sensors, transistors, chips and power supplies",
     "Program microcontrollers in C++ (Arduino) and Python (Raspberry Pi Pico)",
-    "Build a prototype, test it step by step and find the fault when it doesn't work",
-    "Turn your own idea into a safe, tested and documented device"
+    "Build a circuit in the simulator, test it step by step and find the fault when it doesn't work",
+    "Turn your own idea into a safe, tested and documented design"
    ],
    "modules": [
     {
@@ -991,7 +991,7 @@ MB.useOutline({
       "Explaining voltage, current, resistance and power",
       "Calculating with Ohm's law",
       "Reading circuit diagrams",
-      "Working safely with low voltage"
+      "Knowing the dangers of electricity"
      ],
      "project": "engineering-loop",
      "lessons": [
@@ -1021,8 +1021,8 @@ MB.useOutline({
       },
       {
        "id": "parts-and-bench",
-       "title": "Your parts, your bench, your rules",
-       "goal": "Know what each family of parts does, and work so that nothing gets damaged, including you.",
+       "title": "Your parts, your lab, your rules",
+       "goal": "Know what each family of parts does, and work with a method that prevents faults.",
        "minutes": 45
       },
       {
@@ -1035,7 +1035,7 @@ MB.useOutline({
     },
     {
      "title": "Electronic Components",
-     "text": "Meet the parts one family at a time: what each one does, how to choose it, and what kills it. At the end you read a datasheet and build a light that switches itself on in the dark.",
+     "text": "Meet the parts one family at a time: what each one does, how to choose it, and what kills it. At the end you read a datasheet and design a light that switches itself on in the dark. All of it happens on your screen.",
      "skills": [
       "Choosing resistors, capacitors, diodes and transistors",
       "Switching bigger loads with a transistor",
@@ -1090,12 +1090,12 @@ MB.useOutline({
     },
     {
      "title": "Circuit Design",
-     "text": "Now you put parts together on purpose. You learn the rules that every circuit obeys, move a diagram onto a breadboard, measure like a professional, simulate, and design a reading light from a list of requirements.",
+     "text": "Now you put parts together on purpose. You learn the rules that every circuit obeys, plan a breadboard, measure like a professional, simulate, and design a reading light from a list of requirements.",
      "skills": [
       "Calculating any circuit with Ohm and Kirchhoff",
-      "Building on a breadboard from a diagram",
+      "Planning a breadboard from a diagram",
       "Measuring and finding faults with a multimeter",
-      "Simulating before building",
+      "Simulating like an engineer",
       "Designing for the worst case"
      ],
      "project": "design-a-circuit",
@@ -1132,7 +1132,7 @@ MB.useOutline({
       },
       {
        "id": "simulation",
-       "title": "Simulate before you build",
+       "title": "Simulate like an engineer",
        "goal": "Use a simulator the right way, and know what it can't tell you.",
        "minutes": 60
       },
@@ -1146,7 +1146,7 @@ MB.useOutline({
     },
     {
      "title": "Microcontrollers",
-     "text": "Your circuits learn to think. You program two boards, a Raspberry Pi Pico in Python and an Arduino Uno in C++. They read buttons, knobs and sensors and switch lights and motors. Everything runs on this page, even if you don't own a board yet.",
+     "text": "Your circuits learn to think. You program two boards, a Raspberry Pi Pico in Python and an Arduino Uno in C++. They read buttons, knobs and sensors and switch lights and motors. Everything runs on pretend boards on this page. You don't need a real one.",
      "skills": [
       "Programming a Raspberry Pi Pico in Python",
       "Programming an Arduino in C++",
@@ -1202,14 +1202,14 @@ MB.useOutline({
     },
     {
      "title": "Advanced Electronics",
-     "text": "This is where hobby circuits turn into real devices. You build steady power supplies, clean up signals, let chips talk to each other, protect your circuit from people, solder, find faults like a professional, and design your own circuit board.",
+     "text": "This is where simple circuits turn into devices. You design steady power supplies, clean up signals, let chips talk to each other, protect a circuit from people, find out how soldering works, track faults like a professional, and plan a circuit board.",
      "skills": [
       "Designing a power supply",
       "Filtering signals",
       "Connecting chips with UART, I2C and SPI",
       "Protecting circuits",
-      "Soldering",
-      "Designing a circuit board",
+      "Recognizing good solder joints",
+      "Planning a circuit board",
       "Finding faults systematically"
      ],
      "project": "pcb-design",
@@ -1246,8 +1246,8 @@ MB.useOutline({
       },
       {
        "id": "soldering",
-       "title": "Soldering: joints that last",
-       "goal": "Solder clean joints, recognize bad ones, and work safely with a hot iron.",
+       "title": "How soldering works: joints that last",
+       "goal": "Understand how a good solder joint is made, recognize bad ones in pictures, and plan a board.",
        "minutes": 60
       },
       {
@@ -1266,7 +1266,7 @@ MB.useOutline({
     },
     {
      "title": "Robotics and Automation",
-     "text": "Now things start to move. You drive motors, give machines senses, teach them to correct themselves, and write programs that keep their head when something goes wrong. At the end, a robot drives through your room.",
+     "text": "Now things start to move. You drive motors, give machines senses, teach them to correct themselves, and write programs that keep their head when something goes wrong. At the end, a robot drives through a room on your screen.",
      "skills": [
       "Choosing and driving motors",
       "Reading robot sensors",
@@ -1317,7 +1317,7 @@ MB.useOutline({
     },
     {
      "title": "Advanced Engineering",
-     "text": "The last step from maker to engineer. You plan whole systems, stretch a battery to years, send data by radio, design boards that stay calm, and find out how your device can fail before others do.",
+     "text": "The last step from maker to engineer. You plan whole systems, stretch a battery to years, send data by radio, design boards that stay calm, and find out how a device can fail before its users do.",
      "skills": [
       "System architecture",
       "Embedded systems",
@@ -1790,6 +1790,12 @@ MB.useOutline({
       }
      ]
     }
+   ],
+   "safety": [
+    "**You learn with your head here, not on a machine.** All tasks work on this page, on paper or with pictures. No task needs you to go to an elevator.",
+    "In real life, use elevators only as a normal passenger. Never open a panel, a hoistway door or a machine room, never pry or hold a door, and never climb out of a car. People die doing this.",
+    "If you're stuck in an elevator: press the alarm button, stay in the car, stay calm and wait for trained people.",
+    "This course is not a license and not a training for work on real equipment. That happens in an apprenticeship, next to a qualified mechanic."
    ]
   },
   {

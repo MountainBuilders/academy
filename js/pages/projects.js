@@ -182,6 +182,22 @@ window.MB = window.MB || {};
       MB.go("#/projects");
     };
 
+    // ---------- electronics: only on the screen ----------
+    // The project as the lesson (or the final project) describes it today
+    const now = lesson?.lesson.project || (lessonId === MB.grades.FINAL && MB.courseExtras[courseId]?.final);
+    const labAddress = project.category === "electronics" && (lesson ? now?.lab !== undefined && `#/lab/${courseId}/${lesson.lesson.id}` : "#/lab");
+    // Projects that were started before the Circuit Lab existed still have the old steps saved in them
+    const oldSteps = project.category === "electronics" && now && !project.completedAt && !now.steps.some((text) => project.steps.some((step) => step.text === text));
+    const useNewSteps = () => {
+      change((p) => {
+        p.steps = now.steps.map((text) => ({ text, done: false }));
+        p.name = now.title;
+        p.description = [now.brief].flat().join("\n\n");
+        if (p.kind === "general" && now.kind) { p.kind = now.kind; p.files = MB.projects.filesFor(now); } // your own files are never replaced
+      });
+      MB.refresh();
+    };
+
     drawSteps(); drawFinish(); drawLink();
     return {
       title: project.name,
@@ -190,6 +206,7 @@ window.MB = window.MB || {};
           title: project.name, crumbs: [["My Projects", "#/projects"], [project.name]],
           actions: [
             MB.projects.hasCode(project) && MB.button({ label: "Open code", icon: "square-terminal", href: `#/code/${projectId}` }),
+            labAddress && MB.button({ label: "Open the Circuit Lab", icon: "zap", href: labAddress }),
             MB.button({ label: "Ask about this project", icon: "message-square", kind: "plain", onclick: () => MB.chat.askAbout({ projectId }) })
           ],
           extra: el("ul", { class: "facts" },
@@ -200,6 +217,9 @@ window.MB = window.MB || {};
             home && el("li", null, icon("target", 17), el("a", { href: home[0] }, home[1])),
             el("li", null, statusBadge(project)))
         }),
+        project.category === "electronics" && el("section", { class: "panel stack" }, MB.onScreenNote(), oldSteps && [
+          el("p", null, el("strong", null, "This project is older than the Circuit Lab. "), "Its steps may still ask you to build something with real parts. Please don't. The new steps happen on your screen."),
+          el("div", { class: "row" }, MB.button({ label: "Use the new steps", icon: "rotate-ccw", small: true, onclick: useNewSteps }))]),
         el("div", { class: "columns" },
           el("div", { class: "stack-wide" },
             el("section", { class: "panel" },

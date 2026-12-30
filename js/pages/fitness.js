@@ -93,6 +93,7 @@ window.MB = window.MB || {};
     const doneToday = state.log.includes(today());
     const wait = Math.ceil((F.DAY * 6 - (Date.now() - (last ? last.at : state.madeAt))) / F.DAY);
     return [
+      care("Before you train", D.safety),   // always first, for everybody
       plan.group === "teen" && care("Show this plan to a parent or guardian", "Learn new exercises with somebody who knows them, such as a coach or PE teacher. Good form always comes before more weight or more repetitions."),
       F.gentle(a) && care("This is a gentle plan", ["You told us about something a doctor knows better than we do. Show them this plan, and follow their advice if it says something else.", a.health.includes("illness") && "If you have asthma or diabetes, keep your medicine or a snack with you, as your doctor told you."].filter(Boolean)),
       state.easy && el("div", { class: "fit-note" }, icon("moon", 20), el("p", null, "This is an easier week. Stop every set early, and enjoy it.")),

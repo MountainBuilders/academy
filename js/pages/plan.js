@@ -46,7 +46,7 @@ window.MB = window.MB || {};
 
   // A reminder, because the work is only in this browser
   MB.backupReminder = () => MB.habits.needsBackup() && el("div", { class: "panel backup-reminder" }, icon("download", 22),
-    el("p", null, el("strong", null, "Keep your work safe. "), "It's saved only in this browser, and clearing the browser deletes it. A backup file takes one click."),
+    el("p", null, el("strong", null, "Keep your work safe. "), MB.consent.isSaving ? "It's saved only in this browser, and clearing the browser deletes it. A backup file takes one click." : "Nothing is saved in this browser, so it's gone when you close or reload the page. A backup file takes one click."),
     MB.button({ label: "Download backup", kind: "plain", small: true, onclick: () => { MB.downloadBackup(); MB.refresh(); } }));
 
   // ==================== YOUR FIRST WEEK ====================

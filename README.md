@@ -17,7 +17,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Part | State |
 |---|---|
 | Courses, coding workspace, AI Prompt Toolkit, AI Tools, projects, progress, background editor, backups | Finished |
-| Electronics & Hardware Engineering | Finished: 7 levels, each with a level project and its own certificate, and a final project. Circuits run in the site's own simulator, Arduino and Raspberry Pi Pico programs run on pretend boards. Everything was tested there, but not with real parts, and no engineer has reviewed the lessons yet. |
+| Electronics & Hardware Engineering | Finished: 7 levels, each with a level project and its own certificate, and a final project. Circuits run in the site's own simulator, Arduino and Raspberry Pi Pico programs run on pretend boards. The whole course happens on the screen: projects use the Circuit Lab (`#/lab`, 16 practice tasks) or the Coding Workspace, and nothing asks anybody to build something real. No engineer has reviewed the lessons yet. |
 | Financial Literacy | Finished: 8 levels, each with a level project and its own certificate, and a financial plan as the final project. It uses the rules of the United States and the numbers of 2027. All exercises were recalculated, but nobody who works in finance has reviewed the lessons yet. **Once a year**, in November or December, update `js/content/money-facts.js`. |
 | Elevator Mechanics | Finished: 9 levels, each with a test, a level project and its own certificate, and an application folder as the final project. A level opens when the test of the level before is passed. It prepares for the aptitude test, the interview and the first lessons. **It doesn't make anybody an elevator mechanic, so never advertise it that way.** All sums, circuits and programs were checked by the site, but no elevator mechanic has reviewed the lessons yet. **Once a year**, compare the facts about the apprenticeship in `js/courses/elevator-mechanics/level-9.js` with neiep.org. |
 | High School | Finished: 19 classes, from Algebra 1 to Geography, each with its own test, class project and certificate. A class covers the main ideas and is shorter than a school year. **It gives no school credit, so never advertise it that way.** The site checked all sums and built every test 300 times, but no teacher has reviewed the lessons yet. |
@@ -40,6 +40,7 @@ Python needs the internet. The browser downloads about 6 MB the first time and k
 | Checking certificate numbers | Works only in the browser that made the certificate. A public check and taking a certificate back need a server. |
 | Editing courses on the site, with a login for admins | Not built. It needs accounts and a server. Until then, change the files in `js/courses/`. |
 | Accounts | Finished, and nobody needs one. Students can sign in with Google or an email address, and their work is then saved online with Firebase. `ACCOUNTS.md` explains the setup. |
+| Delete my data | Finished: the page `#/delete-data` empties the browser, deletes the account and writes the email for the rest. `DELETE-DATA.md` says what you do when such an email arrives, also for a child, with texts to copy. |
 | Working together | The team projects have roles and steps, but every member uses their own browser. Students can download a project as a zip file and send it to each other. |
 
 An AI (Claude) wrote the lessons. All code and all circuits in them were run and pass their checks, but read a course yourself before you teach with it. For electronics, money and elevators, ask somebody with experience to look at it with you.
@@ -92,7 +93,7 @@ Every file starts with a comment that says what it does. Save your change, then 
 
 The other folders:
 
-- `js/core/` saves the student's work and holds small helpers.
+- `js/core/` saves the student's work and holds small helpers. `consent.js` asks first: nothing is saved in the browser before somebody presses **Allow**. Every file has to save through `MB.drawers`, never directly with `localStorage` or cookies.
 - `js/services/` runs code, counts progress and talks to the AI.
 - `js/components/` has pieces that several pages use, such as the code editor.
 - `server/` is the AI server. You only need it for a real AI.
@@ -242,6 +243,7 @@ explain: [
 Each line is a part with its place on squared paper: `x,y` of one end, `x,y` of the other end, a name and a value. All parts are listed at the top of these files:
 
 - `js/services/circuit-solver.js`: circuit diagrams, and how the simulator calculates them
+- `js/components/circuit-lab.js`: the board of the Circuit Lab. `js/content/lab-tasks.js` has its practice tasks, and `lab` in a project is the circuit a lesson's board starts with (`""` = empty)
 - `js/components/circuit-bench.js`: the workbench, where students change parts and measure
 - `js/components/breadboard.js`: breadboards
 - `js/components/charts.js`: charts and sliders

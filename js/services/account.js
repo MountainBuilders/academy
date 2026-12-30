@@ -24,11 +24,11 @@ window.MB = window.MB || {};
 
   // ---------- THE NOTE IN THIS BROWSER ----------
   // { uid: whose work this is, rev: the version we last saw online, dirty: true = something isn't online yet }
-  const readNote = () => { try { return JSON.parse(localStorage.getItem(NOTE)) || null; } catch { return null; } };
+  const readNote = () => { try { return JSON.parse(MB.drawers.get(NOTE)) || null; } catch { return null; } };
   const writeNote = (note) => {
     try {
-      if (note) localStorage.setItem(NOTE, JSON.stringify(note));
-      else localStorage.removeItem(NOTE);
+      if (note) MB.drawers.set(NOTE, JSON.stringify(note));
+      else MB.drawers.remove(NOTE);
     } catch { /* storage is blocked, and store.js already warned the student */ }
   };
 
@@ -147,7 +147,9 @@ window.MB = window.MB || {};
   // ---------- LOADING FIREBASE ----------
   // Only for people who open the Account page or are signed in. Everybody else never contacts Google.
   let loading = null;
+  const mayLoad = () => MB.consent.allowed; // signing in saves things in the browser, so we need the student's okay
   const load = () => loading ||= (async () => {
+    if (!mayLoad()) throw simple("Allow saving in this browser first. The question is at the bottom of the page.");
     const [app, auth, database] = await Promise.all(["app", "auth", "firestore"].map((part) => import(`${sdk}firebase-${part}.js`)));
     const site = app.initializeApp(keys);
     fire = { ...auth, ...database, me: auth.getAuth(site), db: database.getFirestore(site) };
@@ -167,6 +169,23 @@ window.MB = window.MB || {};
   const place = () => fire.doc(fire.db, "students", user.uid);
   const healthPlace = () => fire.doc(fire.db, "students", user.uid, "private", "health"); // see js/services/fitness-online.js
 
+  // ---------- DELETED ON ANOTHER DEVICE ----------
+  // We saved online before (rev is above 0), but the online copy is gone. So somebody deleted the account on another device.
+  // Then this device must NOT send its copy again, or the deleted data would come back. The work in this browser stays.
+  const wasDeleted = async () => {
+    leaving = true;
+    try { await fire.signOut(fire.me); } catch { /* the account is gone anyway */ } finally { leaving = false; }
+    clearTimeout(timer);
+    timer = null;
+    writeNote(null);
+    user = null;
+    state = "out";
+    agePassed = false;
+    lastText = "";
+    tell();
+    MB.toast("Your online copy was deleted on another device, so you're signed out. The work in this browser is still here.");
+  };
+
   // ---------- SOMEBODY SIGNED IN OR OUT ----------
   const arrived = async (person) => {
     if (leaving) return;
@@ -176,6 +195,8 @@ window.MB = window.MB || {};
     tell();
     try {
       const found = await fire.getDoc(place());
+      const known = readNote();
+      if (!found.exists() && known?.uid === person.uid && known.rev > 0) return await wasDeleted();
       if (!found.exists() && !agePassed && !(await askAge())) return await refuse();
       const note = readNote();
       if (note?.uid && note.uid !== person.uid) {
@@ -203,12 +224,12 @@ window.MB = window.MB || {};
   // ---------- AGE ----------
   // The question doesn't say which answer is needed, so people answer honestly. The age itself isn't saved.
   const youngNote = `You need to be ${minimumAge} or older for an account. You can still use every lesson without one, and your work stays in this browser.`;
-  const wasTooYoung = () => { try { return sessionStorage.getItem(TOO_YOUNG) === "yes"; } catch { return false; } };
+  const wasTooYoung = () => { try { return MB.drawers.get(TOO_YOUNG) === "yes"; } catch { return false; } };
   const checkAge = (typed) => {
     const age = Number(typed);
     if (!/^\d{1,3}$/.test(String(typed).trim()) || age < 1 || age > 120) return "Type your age as a number.";
     if (age < minimumAge || wasTooYoung()) {
-      try { sessionStorage.setItem(TOO_YOUNG, "yes"); } catch { /* then we only say no this time */ }
+      try { MB.drawers.set(TOO_YOUNG, "yes"); } catch { /* then we only say no this time */ }
       return youngNote;
     }
     agePassed = true;
@@ -249,6 +270,7 @@ window.MB = window.MB || {};
       const result = await fire.runTransaction(fire.db, async (step) => {
         const found = await step.get(place());
         const online = found.exists() ? found.data() : null;
+        if (!online && note.rev > 0) throw Object.assign(new Error("deleted"), { deleted: true });
         const moved = online && online.rev !== note.rev;
         if (online && !moved && (!note.dirty || text === lastText)) return { rev: online.rev, sent: text };
         if (moved && !note.dirty) return { rev: online.rev, take: JSON.parse(online.work) };
@@ -271,6 +293,7 @@ window.MB = window.MB || {};
       writeNote({ uid: owner, rev: result.rev, dirty: readNote()?.dirty === true });
       setSaving({ state: "saved", at: Date.now(), problem: "" });
     } catch (error) {
+      if (error?.deleted) return await wasDeleted();
       writeNote({ ...note, dirty: true }); // nothing is lost: the next try sends it again
       setSaving({ state: "problem", problem: explain(error) });
     }
@@ -310,7 +333,13 @@ window.MB = window.MB || {};
     // Called once by app.js. Loads Firebase only when this browser was signed in before.
     start() {
       if (!on) return;
-      if (readNote()) { state = "loading"; load().catch(() => { /* no connection: the site works without it */ }); }
+      const comeBack = () => {
+        if (state !== "out" || !mayLoad() || !readNote()) return;
+        state = "loading";
+        load().catch(() => { /* no connection: the site works without it */ });
+      };
+      comeBack();
+      MB.consent.listen(comeBack); // signed in before we asked: go on as soon as they press Allow
       window.addEventListener("online", () => { if (readNote()?.dirty) sync(); });
       // Leaving the page or switching apps: don't wait for the timer
       document.addEventListener("visibilitychange", () => { if (document.hidden && timer) sync(); });
@@ -332,6 +361,18 @@ window.MB = window.MB || {};
     async forgot(email) { await load(); await fire.sendPasswordResetEmail(fire.me, email); },
     async confirmAgain() { await fire.sendEmailVerification(user); },
     async lookAgain() { await user.reload(); user = fire.me.currentUser; tell(); },
+    // The student doesn't want anything saved in this browser anymore. The account and its online copy stay.
+    async leaveBrowser() {
+      if (!on || (!readNote() && !loading)) return;
+      try { await loading; } catch { /* no connection */ }
+      if (user) {
+        if (readNote()?.dirty) await sync(); // the newest work goes online first
+        await this.signOut({ keep: true });
+      }
+      writeNote(null);
+      state = "out";
+      tell();
+    },
     saveNow: async () => { await running; await sync(); },
     get unsaved() { return readNote()?.dirty === true; },
 

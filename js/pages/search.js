@@ -24,7 +24,7 @@ window.MB = window.MB || {};
   const places = [
     ["Quick Review", "#/review", "repeat remember memory questions practice forget"], ["Your first week", "#/plan", "plan goals days start schedule"],
     ["Help me choose a course", "#/start", "quiz begin which where beginner"], ["Coding Workspace", "#/code", "python javascript html arduino c++ pico micropython sketch editor run program simulator"],
-    ["AI Chat", "#/chat", "help ask question tutor"], ["AI Prompt Toolkit", "#/toolkit", "prompts"], ["AI Tools", "#/tools", "chatgpt claude gemini apps"],
+    ["Circuit Lab", "#/lab", "electronics practice simulator breadboard battery resistor led switch wire build circuit multimeter virtual board"], ["AI Chat", "#/chat", "help ask question tutor"], ["AI Prompt Toolkit", "#/toolkit", "prompts"], ["AI Tools", "#/tools", "chatgpt claude gemini apps"],
     ["My Performance", "#/performance", "tests results score grades weak subjects practice exam all courses"],
     ["Elevator Mechanics: tests and my performance", "#/performance/elevator-mechanics", "aptitude test eiat exam practice timed elevator apprenticeship math mechanical reading"],
     ...[["math", "Math", "algebra geometry precalculus statistics calculus"], ["science", "Science", "biology chemistry physics earth"], ["english", "English", "grammar essay literature"], ["social-studies", "Social Studies", "history government civics economics geography"]]

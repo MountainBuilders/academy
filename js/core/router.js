@@ -41,6 +41,9 @@ window.MB = window.MB || {};
     ["yes-work", "join"], // the old address of this page, so old links still work
     ["code", "code"],
     ["code/:projectId", "code"],
+    ["lab", "lab"],
+    ["lab/:taskId", "lab"],
+    ["lab/:courseId/:lessonId", "lab"], // the board for the project of a lesson
     ["chat", "chat"],
     ["chat/:chatId", "chat"],
     ["toolkit", "toolkit"],
@@ -60,6 +63,8 @@ window.MB = window.MB || {};
     ["settings", "settings"],
     ["account", "account"],
     ["privacy", "privacy"],
+    ["delete-data", "deleteData"],
+    ["delete-data/:part", "deleteData"], // "done" after deleting, "child" for parents
     ["terms", "terms"],
     ["check", "check"] // only for people who write courses, so it isn't in the menu
   ];

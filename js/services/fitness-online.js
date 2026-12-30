@@ -9,8 +9,8 @@ window.MB = window.MB || {};
 
 (() => {
   const NOTE = "mb-fitness-online"; // { id: whose copy it is, rev: the version we last saw }
-  const readNote = () => { try { return JSON.parse(localStorage.getItem(NOTE)) || {}; } catch { return {}; } };
-  const writeNote = (note) => { try { if (note) localStorage.setItem(NOTE, JSON.stringify(note)); else localStorage.removeItem(NOTE); } catch { /* storage is blocked */ } };
+  const readNote = () => { try { return JSON.parse(MB.drawers.get(NOTE)) || {}; } catch { return {}; } };
+  const writeNote = (note) => { try { if (note) MB.drawers.set(NOTE, JSON.stringify(note)); else MB.drawers.remove(NOTE); } catch { /* storage is blocked */ } };
   const mine = () => MB.account.health.id && readNote().id === MB.account.health.id;
   let status = "saved", problem = "", timer = null; // status: "saved", "waiting", "newer" (another device saved something) or "problem"
 

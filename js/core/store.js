@@ -1,6 +1,6 @@
 // store.js = the site's memory.
 // Everything a student does is kept in localStorage, a small notebook inside their own
-// browser. This file sends nothing anywhere. For students who sign in, js/services/account.js
+// browser, but only after they allowed it (js/core/consent.js). This file sends nothing anywhere. For students who sign in, js/services/account.js
 // also keeps a copy online: it listens to the changes here.
 window.MB = window.MB || {};
 
@@ -28,6 +28,7 @@ window.MB = window.MB || {};
     weeks: [],        // the Mondays of all weeks in which something was finished, for the weekly streak
     tests: [],        // results of tests, newest first, see js/services/practice-tests.js
     testNow: null,    // the test that is running: { courseId, testId, pace, seed, at, answers }
+    lab: { boards: {}, done: [] }, // the Circuit Lab: saved circuits as text, and the solved tasks
     plan: null,       // the first-week plan: { courseId, at }
     lastBackup: null, // when a backup was downloaded
     settings: { editorTheme: "light", editorSize: 15, movement: "" }, // movement: "on", "off", or "" to follow the device
@@ -135,6 +136,9 @@ window.MB = window.MB || {};
       .map(([id, one]) => [id, { level: Math.min(4, Math.max(0, Math.round(Number(one.level)) || 0)), due: one.due, at: time(one.at) || 0 }]));
     data.lastReview = time(saved.lastReview);
     data.weeks = [...new Set(list(saved.weeks).filter((week) => /^\d{4}-\d\d-\d\d$/.test(week)))];
+    const lab = isObject(saved.lab) ? saved.lab : {};
+    data.lab.boards = Object.fromEntries(Object.entries(isObject(lab.boards) ? lab.boards : {}).filter(([, circuit]) => typeof circuit === "string" && circuit.length < 6000).slice(0, 100));
+    data.lab.done = [...new Set(list(lab.done).filter((id) => typeof id === "string"))];
     data.plan = isObject(saved.plan) && text(saved.plan.courseId) ? { courseId: saved.plan.courseId, at: time(saved.plan.at) || Date.now() } : null;
     data.tests = list(saved.tests).filter(isObject).map(tidyTest).filter((one) => one.courseId && one.testId);
     const now = saved.testNow;
@@ -151,7 +155,7 @@ window.MB = window.MB || {};
   // ---------- READING AND WRITING ----------
   const read = () => {
     try {
-      return tidy(JSON.parse(localStorage.getItem(DATA)));
+      return tidy(JSON.parse(MB.drawers.get(DATA)));
     } catch {
       return fresh(); // storage is blocked or damaged: start clean instead of crashing
     }
@@ -163,7 +167,7 @@ window.MB = window.MB || {};
 
   const save = () => {
     try {
-      localStorage.setItem(DATA, JSON.stringify(data));
+      MB.drawers.set(DATA, JSON.stringify(data));
       warned = false;
       return true;
     } catch {
@@ -213,12 +217,12 @@ window.MB = window.MB || {};
 
     // ---------- the background photo ----------
     get photo() {
-      try { return localStorage.getItem(PHOTO) || ""; } catch { return ""; }
+      try { return MB.drawers.get(PHOTO) || ""; } catch { return ""; }
     },
     setPhoto(address) {
       try {
-        if (address) localStorage.setItem(PHOTO, address);
-        else localStorage.removeItem(PHOTO);
+        if (address) MB.drawers.set(PHOTO, address);
+        else MB.drawers.remove(PHOTO);
         return true;
       } catch {
         return false; // too big for this browser's storage
@@ -246,7 +250,7 @@ window.MB = window.MB || {};
     },
     eraseEverything() {
       data = fresh();
-      try { localStorage.removeItem(DATA); } catch { /* nothing was stored */ }
+      try { MB.drawers.remove(DATA); } catch { /* nothing was stored */ }
       MB.fitness?.erase(); // the Fitness Planner keeps its answers in a drawer of its own
       this.setPhoto("");
       listeners.forEach((listener) => listener());

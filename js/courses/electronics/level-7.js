@@ -25,7 +25,7 @@
 
   MB.addLevel("electronics", {
     title: "Advanced Engineering",
-    text: "The last step from maker to engineer. You plan whole systems, stretch a battery to years, send data by radio, design boards that stay calm, and find out how your device can fail before others do.",
+    text: "The last step from maker to engineer. You plan whole systems, stretch a battery to years, send data by radio, design boards that stay calm, and find out how a device can fail before its users do.",
     skills: ["System architecture", "Embedded systems", "Battery-powered design", "Wireless and IoT", "Board architecture", "Product prototyping", "Reliability testing"],
     project: "reliability-testing",
     lessons: [
@@ -144,17 +144,39 @@
         ],
         project: {
           title: "Concept for your own product",
-          brief: ["Write the concept for a device that you'd really like to have, or that somebody you know needs. No building yet. At the end, another person should be able to understand from three pages what you want to build, why, and how you'll know that it works.", "Choose something you care about. You can use this concept for your [final project](#/final/electronics)."],
-          parts: ["Paper, a pen and an eraser", "Somebody who would use the device", "The internet, for datasheets and prices"],
-          simulate: "This project happens on paper. If you like, draw the blocks on the computer.",
+          brief: ["Write the concept for a device that you'd like to exist. You don't build it. At the end, another person should be able to understand from your file what it does, why, and how you'd know that it works.", "You write it in the Coding Workspace, because then a program can check your budgets. You can use this concept for your [final project](#/final/electronics)."],
+          kind: "python",
+          files: {
+            "main.py": code`
+              # The concept of my product. Text goes behind the # signs, numbers go into the lists.
+              #
+              # WHO has WHICH problem?
+              # MUST 1: ...
+              # MUST 2: ...
+              # NICE 1: ...
+
+              # Every block: name, current in mA, price, pins it needs
+              blocks = [
+                  ("microcontroller", 25, 5.00, 0),
+                  ("temperature sensor", 0.1, 1.50, 1),
+                  ("display", 20, 4.00, 2),
+              ]
+
+              current = sum(block[1] for block in blocks)
+              print("Current:", current, "mA")
+              print("Runs for", round(2000 / current), "hours with 2000 mAh")
+
+              # Your turn: the price, the pins, and a warning when a budget is broken
+            `
+          },
           steps: [
-            "Talk to the person who has the problem. Ask what they do today, and what bothers them. Don't tell them your solution yet.",
-            "Write eight requirements with numbers, five *must* and three *nice*. At least one is about safety.",
-            "Draw the block diagram. Write on each arrow what goes through it.",
-            "Find two or three solutions for the two most important blocks, and compare them in a table with weights.",
-            "Make the budgets: current, money, pins, time.",
-            "Find the riskiest part and describe a test for it that takes one afternoon.",
-            "Give the three pages to somebody else. Let them explain your device to you. Correct what they misunderstood."
+            "Think of a person who has the problem. Write down what they do today, and what bothers them. No solution yet.",
+            "Write eight requirements with numbers into the notes of the file, five *must* and three *nice*. At least one is about safety.",
+            "Write all blocks into the list, with current, price and pins.",
+            "Add the budgets for price and pins, and a warning when your limit is broken.",
+            "Find two solutions for the most important block, and compare them in a table with weights.",
+            "Find the riskiest part and describe a test for it that would work in the [Circuit Lab](#/lab) or in the Coding Workspace.",
+            "Read your file again tomorrow, as if somebody else had written it. Correct what isn't clear."
           ]
         }
       },
@@ -327,7 +349,7 @@
         ],
         project: {
           title: "Bicycle computer",
-          brief: ["Build a computer for your bicycle: speed, distance today, and total distance. The total has to survive when the battery is empty, and it must not wear out the memory. A magnet at the wheel gives you the pulses."],
+          brief: ["Program a computer for a bicycle: speed, distance today, and total distance. A magnet at the wheel gives the pulses.", "In the file `world.js`, a pretend bicycle rides for 30 seconds and stops at a red light. The total has to be about 105 meters."],
           kind: "arduino",
           files: {
             "sketch.ino": code`
@@ -372,17 +394,14 @@
               world.seconds(30);
             `
           },
-          parts: ["Arduino Nano or a bare ATmega328P", "Reed switch or Hall sensor, and a small magnet", "Small OLED display (I2C)", "Battery holder with AA cells", "Case that survives rain, cable ties"],
-          simulate: "Press *Open code* in your project. In `world.js`, a pretend bicycle rides for 30 seconds and stops at a red light. The total has to be about 105 meters. The pretend board has no EEPROM, so you need a real one for that part.",
-          safety: "Mount everything so that nothing can get into the spokes. Look at the road, not at the display. Test it first while pushing the bicycle.",
           steps: [
-            "Measure how far the bicycle rolls with one turn of the wheel. Use chalk and a tape measure.",
-            "Count the pulses with an interrupt. How short are they at 40 km/h?",
-            "Calculate the speed from the time between two pulses. What does it show when you stop?",
-            "Does your sensor bounce? Ignore pulses that come impossibly soon after the last one.",
-            "Store the total distance in the EEPROM. How often do you write it, and how many years will that last? Show the sum.",
-            "Test it on a known route, and compare with your phone or a map.",
-            "Measure the current. How many hours does it run, and what would you change so that it lasts a whole season?"
+            "Run the program. It counts the turns of the wheel. How many are there, and how many meters is that with 2.1 m per turn?",
+            "How much time is there between two pulses at 40 km/h? Is an interrupt a good idea here?",
+            "Calculate the speed from the time between two pulses. What does it show when the bicycle stops?",
+            "Ignore pulses that come impossibly soon after the last one. That's how you get rid of bouncing.",
+            "Print a screen once per second: speed, average, distance.",
+            "The total has to survive an empty battery. The pretend board has no EEPROM, so work it out on paper: how often would you write, and how many years does the memory last with 100,000 writes? Show the sum.",
+            "Change the ride in `world.js`: a hill, a longer stop, 60 km/h. Is every number still right?"
           ]
         }
       },
@@ -409,7 +428,7 @@
         ],
         why: "Changing the batteries of one device is easy. With a hundred sensors on a mountain, the battery decides whether your idea works at all.",
         safety: [
-          "**Rechargeable lithium cells can burn.** In this course, use them only as finished packs or modules with a built-in protection circuit, and charge them only with the charger that belongs to them. Some cheap charging boards have no protection, so read the description. We don't build packs out of single cells. That's a job for trained people.",
+          "**Rechargeable lithium cells can burn.** Finished packs have a protection circuit inside, and they belong only on their own charger. Building packs out of single cells is a job for trained people. In this course, you only calculate with batteries.",
           "Never pierce, crush, heat or short a lithium battery. Don't charge it below 0 °C, while you're asleep, or on anything that can burn. If it's swollen or damaged, don't use it anymore. Take it to a collection point.",
           "Coin cells are deadly for small children when swallowed. The battery compartment has to be closed with a screw."
         ],
@@ -489,19 +508,36 @@
         ],
         project: {
           title: "A sensor that runs for a year",
-          brief: ["Build a sensor for a door, a window or a freezer that runs for a year on one set of AA cells. You can't wait a year for the proof. So you measure, calculate and convince others with numbers."],
-          kind: "arduino",
-          parts: ["Bare ATmega328P or a board without USB chip and power LED (Pro Mini, 3.3 V, 8 MHz)", "Reed switch with a magnet, or a temperature sensor", "AA cells with a holder", "Buzzer or LED for the alarm", "Multimeter with a range for microamperes"],
-          simulate: "Calculate the battery life for your design with the sliders from the lesson. Compare three designs.",
-          safety: "Use AA cells. For measuring the current, the meter goes in series. Put the red probe back into the V socket afterward, or your next voltage measurement will be a short circuit.",
+          brief: ["Design a sensor for a door or a window that runs for a year on one set of AA cells. Nobody can wait a year for the proof. So you calculate it, compare designs, and convince others with numbers.", "Your program in the Coding Workspace does the calculating."],
+          kind: "python",
+          files: {
+            "main.py": code`
+              # How long does it run? Compare designs.
+              # awake = mA while it works, asleep = mA while it sleeps, work = seconds awake, every = seconds between two starts
+              designs = {
+                  "Uno, never asleep": dict(awake=45, asleep=45, work=1, every=60),
+                  "bare chip, sleeps": dict(awake=6, asleep=0.006, work=0.05, every=60),
+              }
+              CHARGE = 2000 * 0.7          # mAh, and only 70 % of it can really be used
+
+              def average(awake, asleep, work, every):
+                  return (awake * work + asleep * (every - work)) / every
+
+              for name, design in designs.items():
+                  days = CHARGE / average(**design) / 24
+                  print(f"{name}: {days:.0f} days")
+
+              # Your turn: which design runs for a year, and what eats the most?
+            `
+          },
           steps: [
             "Write the requirements: how often does it have to look, and how fast does it have to react?",
-            "Draw a table: every part, its current awake and asleep. Which three are the biggest eaters?",
-            "Build it and measure the current awake. Then let it sleep, and measure again in the µA range.",
-            "Is the sleep current higher than planned? Take off one part after the other until you've found the culprit.",
-            "Calculate the battery life from your measured values, with 70 % of the charge.",
-            "Let it run for a week and note the voltage every day. Does the curve fit your calculation?",
-            "Add a warning for a weak battery. At which voltage does it have to come, so that there are still two weeks left?",
+            "Run the program. How far away is each design from one year?",
+            "Add a design of your own with the numbers of a real datasheet (search for *ATmega328P power-down current*).",
+            "Add a power LED with 2 mA that's always on. What does this one LED do to your year?",
+            "Batteries also lose charge by themselves, about 3 % per year. Put it into the calculation.",
+            "Let the program print the three biggest eaters of your design.",
+            "At which voltage does the warning for a weak battery have to come? Give a reason.",
             "Write a page that convinces a customer: how do you know that it runs for a year?"
           ]
         }
@@ -524,7 +560,7 @@
           "**The air belongs to everybody.** Small devices may use some bands without a license: 2.4 GHz almost everywhere, 868 MHz in Europe, 915 MHz in North America. Each band has its rules. In Europe, a LoRa sensor is often allowed to send only 1 % of the time. In the US, it's at most 0.4 seconds at a stretch on most channels. Use finished, certified modules for your region, with the antenna that belongs to them."
         ],
         why: "Cables are expensive, break and get in the way. Whoever understands radio can put a sensor on a mountain, into a wall or onto a moving wheel.",
-        safety: "Never change a radio module or its antenna to get more power. It's illegal, and it can disturb others, even emergency radio. And where people could get hurt, never rely on radio alone. If the link is gone, the machine has to stop by itself.",
+        safety: "Changing a radio module or its antenna to get more power is illegal, and it can disturb others, even emergency radio. And where people could get hurt, engineers never rely on radio alone. If the link is gone, the machine has to stop by itself.",
         demo: {
           text: "How much signal is left? Above 0 dB, the connection works. Below that, it's gone. The numbers are typical values for a town, not a promise.",
           explorer: {
@@ -728,7 +764,7 @@
         ],
         project: {
           title: "How far does it reach?",
-          brief: ["Build a radio link between two boards and measure it like an engineer. In the end, you have a map of your home or your neighborhood that shows where the connection works and where it doesn't."],
+          brief: ["Test a radio link like an engineer: with 100 packets for each distance, and with a curve at the end. The radio is pretend. It loses more packets with every meter and every wall."],
           kind: "python",
           files: {
             "main.py": code`
@@ -770,17 +806,15 @@
                       return number if self.lucky() else None    # the confirmation can get lost too
             `
           },
-          parts: ["Two boards with radio: two Pico W, or two boards with LoRa modules for your region", "The antennas that belong to them. Never switch on a LoRa transmitter without its antenna, it can break", "Two power banks or battery packs", "A display or LEDs on the moving board"],
-          simulate: "Press *Open code* in your project. This pretend radio loses more packets with every meter and every wall. Put in your `Sender` and `Receiver` from the exercise. How many tries does a message need on average?",
-          safety: "Use certified modules for your region, with their own antenna and normal power. On your walk, watch the traffic and not the display.",
           steps: [
-            "Look up the rules for your band and your country: which power, and how often may you send?",
-            "Send numbered packets from one board to the other, one per second. The receiver counts the missing ones.",
-            "Use your code from the exercise: numbers, confirmations and repetitions.",
-            "Measure at 1, 2, 5, 10, 20 and 50 meters: signal strength and lost packets, 100 packets each.",
-            "Draw both curves. At which signal strength does it begin to fail?",
-            "Measure through one, two and three walls, through a door, a window, a refrigerator and a person.",
-            "Draw your map. Where would you place a sensor, and where would you need a second station?"
+            "Run the program. At which distance do the first packets get lost?",
+            "Put in your `Sender` and `Receiver` from the exercise: numbers, confirmations and repetitions.",
+            "How many tries does a message need on average at 10, 50 and 100 meters?",
+            "Print the curve with stars: one line for each distance, one star for each 5 packets that arrived.",
+            "Test one, two and three walls at the same distance. How many meters does a wall cost?",
+            "Run everything three times. How much do the results differ, and how many packets do you need for a fair result?",
+            "Imagine a house with five rooms in a row and a wall between each two. Where would you place a second station?",
+            "Look up which radio band is allowed for such devices in your country, and how often they may send. Write it down."
           ]
         }
       },
@@ -812,7 +846,7 @@
           "1. No common password for all devices. Each one gets its own.\n2. Encrypt everything that leaves your house. The keyword is TLS.\n3. Passwords and keys don't belong in code that you share. Keep them in a separate file that stays with you.\n4. Every device needs updates for as long as it's in use.\n5. Collect only what you really need. What you don't store can't be stolen."
         ],
         why: "The idea is simple, and the damage can be big. Networks of hijacked cameras have already taken down large websites. A good engineer builds devices that people can trust in their bedroom.",
-        safety: "Never let a command from the internet directly switch something that can hurt people or burn: heaters, machines, locks. The device itself has to check whether it's safe right now, and it needs a switch on the spot.",
+        safety: "A command from the internet must never directly switch something that can hurt people or burn: heaters, machines, locks. A good device checks whether it's safe right now, and it has a switch on the spot.",
         demo: {
           text: "A tiny broker in a few lines of Python. A greenhouse publishes values, and two others are listening. A real broker does the same, only over the network.",
           kind: "python",
@@ -1043,7 +1077,7 @@
         ],
         project: {
           title: "Weather station with a dashboard",
-          brief: ["Build a weather station that sends its values to a server, and a page that shows the last 24 hours. It keeps working when the Wi-Fi fails, and nobody but you can control it."],
+          brief: ["Program a weather station that sends its values to a server, and a page that shows the last ones. It keeps working when the connection fails.", "The small server (the *broker*) and the bad connection are part of the program. Nothing leaves your browser."],
           kind: "python",
           files: {
             "main.py": code`
@@ -1077,17 +1111,14 @@
                       print("lost:", time)
             `
           },
-          parts: ["Raspberry Pi Pico W or an ESP32 board", "BME280 or another sensor", "A computer or a Raspberry Pi with an MQTT broker, such as Mosquitto", "Power supply or battery", "Weatherproof case with openings for air"],
-          simulate: "Press *Open code* in your project. There's a small broker, and a connection that sometimes fails. Put in your `Station` class from the exercise, so that nothing gets lost. Then add a function that draws the last values as a chart made of letters.",
-          safety: "Keep the passwords in a separate file, for example `secrets.py`, and don't upload it anywhere. Not even in the report for this project.",
           steps: [
-            "Draw the way of a value, from the sensor to the screen. What happens at each arrow when it fails?",
+            "Write down the way of a value, from the sensor to the screen. What happens at each arrow when it fails?",
+            "Run the program. How many values get lost?",
             "Choose the topics and the format of your messages. Write them down like a small standard.",
-            "First run the broker in your own home, without the internet. Send and receive with your computer.",
-            "Connect the board. Use the queue from the exercise.",
-            "Test: switch off the Wi-Fi for 10 minutes, restart the broker, pull the plug of the board. What got lost?",
-            "Make the page or use a finished dashboard program. Show the latest value big, and also how old it is.",
-            "Go through the five security rules, and write one sentence about how your project handles each one."
+            "Put in your `Station` class from the exercise, so that nothing gets lost.",
+            "Test it with a much worse connection: change `0.3` to `0.8`. Does every value still arrive, and in the right order?",
+            "Write a function that draws the last values as a chart made of characters. Show how old the latest value is.",
+            "Go through the five security rules, and write one sentence about how a real version would handle each one."
           ]
         }
       },
@@ -1123,7 +1154,7 @@
           "**Think about the day it doesn't work.** Test points for every voltage, a connector for programming, readable names, and parts that you can still solder by hand (size 0805 or bigger)."
         ],
         why: "Strange, rare crashes are the most expensive faults of all. Many of them are decided in the first ten minutes, when the parts are placed.",
-        safety: "Above about 50 V, other rules for distances and insulation apply. This course stays far below that, and your board should too.",
+        safety: "Above about 50 V, other rules for distances and insulation apply. This course stays far below that, and your plans should too.",
         demo: {
           text: "Why does the small capacitor have to be right next to the chip? A trace is also a tiny coil, about 1 nH for each millimeter. When the chip suddenly needs current, within 5 billionths of a second, the coil gets in the way.",
           explorer: {
@@ -1226,20 +1257,43 @@
           ] }
         ],
         project: {
-          title: "Version 2 of your board",
-          brief: ["Take the [board from level 5](#/lesson/electronics/pcb-design/6), or a friend's board, and plan it again from the beginning. This time you start with zones and ways back, and not with traces. In the end, you compare both versions."],
-          parts: ["Computer with KiCad", "The files of version 1", "Two colored pencils: one for the ways out, one for the ways back", "Somebody for the design review"],
-          simulate: "This project works completely on the computer. You don't need to order anything.",
-          safety: "Stay below 50 V, better below 12 V.",
+          title: "A floor plan for a board",
+          brief: ["Plan where the blocks of a board go before a single trace is drawn: loud, quiet, hot, radio. A program in the Coding Workspace checks the distances for you. Use the [plan from level 5](#/lesson/electronics/pcb-design/6), or the example."],
+          kind: "python",
+          files: {
+            "main.py": code`
+              # The blocks of the board: kind, and the middle of the block in millimeters
+              blocks = {
+                  "motor driver": ("loud", 10, 10),
+                  "power plug": ("loud", 5, 25),
+                  "regulator": ("hot", 20, 25),
+                  "microcontroller": ("normal", 40, 20),
+                  "microphone": ("quiet", 22, 12),
+                  "antenna": ("radio", 60, 35),
+              }
+
+              # Who has to stay away from whom, and how far in millimeters
+              rules = [("loud", "quiet", 30), ("hot", "quiet", 20), ("loud", "radio", 25)]
+
+              def distance(a, b):
+                  return ((a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2) ** 0.5
+
+              names = list(blocks)
+              for i, one in enumerate(names):
+                  for two in names[i + 1:]:
+                      for first, second, least in rules:
+                          if {blocks[one][0], blocks[two][0]} == {first, second} and distance(blocks[one], blocks[two]) < least:
+                              print(f"TOO CLOSE: {one} and {two}, {distance(blocks[one], blocks[two]):.0f} mm instead of {least}")
+            `
+          },
           steps: [
-            "Print version 1. Draw the way of the biggest current in red, there and back. Do the same for the most sensitive signal. Where do they meet?",
-            "Make a list of all blocks: loud, quiet, hot, radio. Who has to be next to whom, and who far away?",
-            "Draw three different floor plans on paper. Choose one, and write down why.",
-            "Place the parts. The small capacitors come first, right at the chips.",
-            "Draw the ground area at the beginning, and check after every trace that it isn't cut.",
-            "Add test points, a connector for programming, and the version number.",
-            "Do a design review with somebody else. They ask, you explain. Write down every question.",
-            "Compare the versions: length of the current loops, size, number of vias, price. What got better, and what didn't?"
+            "Run the program. Which block stands in the wrong place, and why does it matter?",
+            "Move it until all rules are kept. The board is 70 by 40 mm.",
+            "Add a rule of your own, for example: the motor driver has to stand close to the power plug.",
+            "Write a second and a third floor plan as lists of their own. Let the program compare all three.",
+            "Work out the way of the biggest current, there and back: add up the distances. Which plan has the shortest one?",
+            "Print the best plan as a map made of characters.",
+            "Do a design review: write down five questions that a colleague would ask, and your answers."
           ]
         }
       },
@@ -1260,7 +1314,7 @@
           "**Versions.** Everything gets a number: board, program, case, manual. Write down what changed and why. When somebody says *it doesn't work*, the first question is always: which version?"
         ],
         why: "Many good ideas stay in a drawer, because the last fifth of the way looks boring. That fifth decides whether your device helps anybody besides you.",
-        safety: "Whatever you hand to others has to be safe even when it's used the wrong way: no sharp edges, no small parts for small children, a battery that can't be put in backward, and a warning for everything that isn't obvious. If you plan to sell it, talk to an expert about approval and liability first.",
+        safety: "Whatever people use has to be safe even when it's used the wrong way: no sharp edges, no small parts for small children, a battery that can't be put in backward, and a warning for everything that isn't obvious. Selling electronics needs an expert for approval and liability.",
         demo: {
           text: "Why are the first devices so expensive? Change the numbers and watch the curve.",
           explorer: {
@@ -1332,20 +1386,18 @@
           ] }
         ],
         project: {
-          title: "Your device in other hands",
-          brief: ["Take one of your devices and turn it into something that you can give away with a good feeling: with a case, a manual and a version number. Then three people test it who had nothing to do with it."],
-          parts: ["One of your working devices", "Material for a case: 3D printer, finished box, wood or cardboard", "Labels", "Three people who are honest with you"],
-          simulate: "If you don't have the hardware, build the case and the controls from cardboard. People can test that too: they press the drawn button, and you play the device.",
-          safety: "Before others touch it, check it yourself: does anything get hot, can somebody reach the battery contacts, does it have sharp edges?",
+          title: "A prototype people can click",
+          brief: ["Before a company builds a case, it tests the controls. Build the front of your device as a web page in the Coding Workspace: display, buttons and lights, all in the right size. It isn't a drawing. It reacts.", "Choose the plant care, the temperature monitor or your own concept."],
+          kind: "web",
           steps: [
-            "Write down the question that this prototype should answer.",
-            "Build the case. Change the battery ten times. Drop it from the height of a table onto carpet.",
-            "Write a manual on one page, with a drawing. Let somebody read it to you aloud.",
-            "Choose a task for your testers, for example *find out whether the plant needs water*. Don't explain anything.",
-            "Watch three people, one after the other. Write down each moment in which they hesitate.",
-            "Correct the most important problem, and test again with a new person.",
-            "Make the parts list with prices for 1 and for 100 pieces.",
-            "Start a version list: number, date, what has changed, and why."
+            "Write down the question that this prototype should answer, for example: *does somebody understand the alarm without a manual?*",
+            "List what the person can see and what they can do. Leave out everything that doesn't need to be there.",
+            "Build the front as a page: a display, two or three buttons, a light.",
+            "Let it react: every button changes the display, and one button plays a fault, such as an empty water container.",
+            "Write a task for a tester, for example *find out whether the plant needs water*, and go through it yourself, click by click. Where do you hesitate?",
+            "Correct the most important problem.",
+            "Write the manual as a second page: one page, simple words.",
+            "Write a parts list with prices for 1 and for 100 pieces, and start a version list: number, date, what has changed, and why."
           ]
         }
       },
@@ -1372,7 +1424,7 @@
           "**What does a passed test prove?** Ten devices, and none failed. Is that good? The *rule of three* says: after n devices without a failure, you can be 95 % sure that at most about `3 / n` of all devices fail. With 10 devices, that's 30 %. With 300, it's 1 %. So *it worked for me* proves very little."
         ],
         why: "Trust grows slowly and is lost with one failure. Whoever tests honestly sleeps better, and has customers who come back.",
-        safety: "Test between 0 and 50 °C, and never with a lithium battery inside. No oven and no microwave. When a device comes out of the cold, let it warm up in a closed bag before you switch it on, because water condenses on it.",
+        safety: "Companies test heat, cold and falls in special rooms. Don't try that at home: heated batteries can burn or explode, and no device belongs into an oven or a microwave. Your faults are lines in a file.",
         demo: {
           text: "The rule of 10 degrees. An electrolytic capacitor is made for a certain number of hours at its highest temperature, 105 °C. How long does it live in your device?",
           explorer: {
@@ -1536,21 +1588,53 @@
         project: {
           title: "A product you can trust",
           brief: [
-            "Bring your own product to a state that you'd put your name on. Take the [device from the last lesson](#/lesson/electronics/prototyping/6) or a new idea. You find out how it can fail, test it like life does, repair what breaks, and prove with a report that it's reliable.",
-            "This is the last project before your final one. Work the way you'd work in a company: with a plan, with numbers and with honest results."
+            "Bring a device to a state that you'd put your name on. You find out how it can fail, build all these faults on the screen, repair what breaks, and prove with a report that it's reliable.",
+            "This is the last project before your final one. The device is a frost alarm on the pretend Uno, and it has weak points on purpose. If you like, use your own [temperature monitor from level 4](#/lesson/electronics/no-delay/6) instead."
           ],
-          parts: ["Your product, if possible two or three pieces", "Multimeter, thermometer, stopwatch", "A freezer bag, a warm place, a cool place", "Something that presses a button for you, for example a servo", "A notebook or a spreadsheet"],
-          simulate: "Without hardware, test your program and your circuit instead: write a world with ten faults (broken cable, empty battery, noise, wrong order of events) and let the program run through all of them.",
-          safety: "Only temperatures between 0 and 50 °C. No lithium batteries during the heat, cold and drop tests. Let it warm up in a bag before you switch it on.",
+          kind: "arduino",
+          files: {
+            "sketch.ino": code`
+              // A frost alarm. It works, as long as nothing goes wrong.
+              const int SENSOR = A0;       // TMP36
+              const int ALARM = 8;
+
+              void setup() {
+                pinMode(ALARM, OUTPUT);
+                Serial.begin(9600);
+              }
+
+              void loop() {
+                float degrees = (analogRead(SENSOR) * 5.0 / 1024.0 - 0.5) * 100.0;
+                digitalWrite(ALARM, degrees < 3.0 ? HIGH : LOW);
+                Serial.println(degrees, 1);
+                delay(500);
+              }
+            `,
+            "world.js": code`
+              // A night of 40 seconds. The temperature falls from 10 to -2 degrees and rises again.
+              const degrees = (t) => 4 + 6 * Math.cos(t / 40 * 2 * Math.PI);
+              world.seconds(40);
+              world.name("A0", "Sensor");
+              world.name(8, "Alarm");
+              world.volts("A0", (t) => 0.5 + degrees(t) / 100);
+
+              // FAULTS: take away the slashes in front of one line at a time
+              // world.volts("A0", 0);                                                                    // the cable is broken
+              // world.volts("A0", 5);                                                                    // the sensor is shorted to 5 V
+              // world.volts("A0", (t) => 0.5 + degrees(t) / 100 + (Math.sin(t * 97) > 0.95 ? 0.4 : 0));  // noise
+              // world.volts("A0", (t) => (t > 12 && t < 14 ? 0 : 0.5 + degrees(t) / 100));               // a loose contact
+              // world.volts("A0", 0.57);                                                                 // it's frozen at 7 degrees
+            `
+          },
           steps: [
+            "Run it without a fault. When does the alarm come on, and when does it go off?",
             "Make the FMEA: at least ten possible failures with points. Choose the five biggest.",
-            "Find a cure for each of the five. First try to make the failure impossible, then harmless.",
-            "Check the derating: write down for each part how close it gets to its limit. Which ones are above 70 %?",
-            "Write the test plan: at least eight tests, each with *what do I do*, *what do I measure* and *passed if*.",
-            "Let it run for 72 hours without a break. It writes a diary with the time, its values and the battery voltage.",
-            "Do the other tests: cold, warmth, falls, 1000 presses, an empty battery, wrong use.",
-            "Something will fail. Find the cause, repair it, and repeat the test. Write down both results.",
-            "Let somebody who doesn't like to flatter you test it for a week.",
+            "Switch on the five faults in `world.js`, one after the other. Note what the device does, and what it should do.",
+            "Find a cure for each one. First try to make the failure impossible, then harmless.",
+            "Which fault is the most dangerous, because nobody notices it? How could the device notice it?",
+            "Write the test plan: at least eight tests, each with *what do I do*, *what do I look at* and *passed if*.",
+            "After your last change, repeat all tests. Write down both results, before and after.",
+            "Run it for a long time: 600 seconds. Does anything change?",
             "Write the test report: what you tested, what failed, what you changed, and what you still can't promise."
           ]
         }

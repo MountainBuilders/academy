@@ -63,3 +63,5 @@ Think about it first. These are health answers, and everybody who can open your 
 - There's no admin page and no list of students on the site. You can see accounts in the Firebase console.
 - AI Chat isn't connected.
 - It doesn't send news emails.
+
+Somebody wants their data deleted? [DELETE-DATA.md](DELETE-DATA.md) has every step.

@@ -47,6 +47,7 @@ window.MB = window.MB || {};
       return space("Sponsor", sponsorCard(ready[(day + Object.keys(places).indexOf(place)) % ready.length]));
     }
     // Google only works on a real web address, not on a page opened with a double-click
-    return googleReady() && location.protocol === "https:" ? space("Advertisement", googleAd()) : null;
+    // Google saves cookies, so its ads also wait for a yes. Visitors from Europe need Google's own question on top of ours.
+    return MB.consent.allowed && googleReady() && location.protocol === "https:" ? space("Advertisement", googleAd()) : null;
   };
 })();

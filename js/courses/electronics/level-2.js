@@ -8,7 +8,7 @@
 
   MB.addLevel("electronics", {
     title: "Electronic Components",
-    text: "Meet the parts one family at a time: what each one does, how to choose it, and what kills it. At the end you read a datasheet and build a light that switches itself on in the dark.",
+    text: "Meet the parts one family at a time: what each one does, how to choose it, and what kills it. At the end you read a datasheet and design a light that switches itself on in the dark. All of it happens on your screen.",
     skills: ["Choosing resistors, capacitors, diodes and transistors", "Switching bigger loads with a transistor", "Reading sensors with a voltage divider", "Reading datasheets"],
     project: "ics-datasheets",
     lessons: [
@@ -138,7 +138,7 @@
         ],
         project: {
           title: "A dimmer with a knob",
-          brief: ["Build an LED that you can turn brighter and darker with a potentiometer.", "Use only two of its three legs: the middle one and one end. Then it works as a resistor you can change.", circuit`
+          brief: ["Build an LED that you can turn brighter and darker with a potentiometer, in the [Circuit Lab](#/lab/electronics/resistors).", "Use only two of its three legs: the middle one and one end. Then it works as a resistor you can change.", circuit`
             title The knob limits the current. R1 protects the LED when the knob is at zero.
             battery 0,0 0,4 B1 9V left
             resistor 0,0 3.5,0 R1 470
@@ -146,14 +146,15 @@
             led 7,0 7,4 D1 red
             wire 0,4 7,4
           `],
-          parts: ["9 V battery with a clip", "Resistor 470 Ω", "Potentiometer 10 kΩ", "Red LED", "Breadboard and wires"],
-          simulate: "Tinkercad Circuits has a potentiometer you can turn while the simulation runs. It also shows a warning if the LED gets too much current.",
+          lab: "",
           steps: [
             "Calculate the current with the knob at 0 Ω and at 10 kΩ. An LED takes about 2 V.",
             "Explain in one sentence what would happen without R1.",
-            "Build it, with the knob in the middle position.",
-            "Turn it slowly. At which position does the LED look half as bright? Compare that with the current you calculated.",
-            "Swap to the other end leg of the potentiometer. What changed, and why?"
+            "Build it on the board. *Knob* is in the drawer *Sensors and knobs*.",
+            "Click the knob and move its slider. Note the current at 0, 25, 50, 75 and 100 %.",
+            "Compare the first and the last number with your calculation.",
+            "Move the wire to the other end leg of the knob. What changed, and why?",
+            "Is your dimmer good enough for the [practice task *A dimmer*](#/lab/dimmer)? Build it there and press *Check my circuit*."
           ]
         }
       },
@@ -189,7 +190,7 @@
           "A **Zener diode** is special. In the wrong direction it opens at an exact voltage, for example 5.1 V. That makes it a guard that cuts off everything above it."
         ],
         why: "LEDs are how your devices talk to people. And a diode for a few cents saves a whole project when somebody puts the battery in backwards.",
-        safety: "Don't look into very bright LEDs from close up, and never into a laser. An LED without a resistor can crack and throw small pieces, so keep your face away when you test a new circuit.",
+        safety: "In the lab, a burned LED is only a warning on the screen. A real one without a resistor can crack and throw small pieces. Very bright LEDs and lasers can harm eyes, also from a distance.",
         demo: {
           text: "Two LEDs on an adjustable supply. D1 points the right way, D2 is the wrong way round.",
           bench: {
@@ -274,7 +275,7 @@
         ],
         project: {
           title: "A tester for plus and minus",
-          brief: ["Build a tool you'll really use: touch two wires, and a green or a red light tells you which one is plus.", circuit`
+          brief: ["Build a tester that shows which side of a battery is plus: green means the right way round, red means reversed. It works in the [Circuit Lab](#/lab/electronics/diodes-leds).", circuit`
             title Two LEDs in opposite directions. Only one of them can shine.
             point A 0,0 left
             resistor 0,0 4,0 R1 680
@@ -284,16 +285,14 @@
             wire 0,3 7,3
             point B 0,3 left
           `],
-          parts: ["Green LED and red LED", "Resistor 680 Ω", "Two wires as test leads", "Something to put it in, such as an old pen"],
-          simulate: "Build it in Tinkercad with a 9 V battery. Turn the battery around and watch the other LED take over.",
-          safety: "Use it only for batteries and low-voltage DC up to 12 V. Never for a wall socket.",
+          lab: "",
           steps: [
             "Explain with the diagram why only one LED can shine.",
             "Calculate the current at 3 V and at 12 V. Are both okay for an LED?",
-            "Build it on a breadboard and test it with a battery in both directions.",
-            "Mark lead A: green means that A touches plus.",
-            "Test every battery you find, including an old one. What do you see when a battery is nearly empty?",
-            "Put it into a case, if you like, and use it from now on."
+            "Build it on the board, with a battery of 9 V between A and B, plus at A.",
+            "Click the battery and choose *Turn around*. Which LED takes over?",
+            "Try 1.5, 3, 5, 9 and 12 V, and note the current. At which voltage is the tester no longer useful?",
+            "What does the dark LED get, in volts? Measure it with the probes and compare it with the 5 V that an LED can take backward. Who protects it?"
           ]
         }
       },
@@ -325,7 +324,7 @@
           "- **Smoothing.** A big one next to the power input fills the gaps when a motor starts.\n- **Helping chips.** Chips take their current in tiny, quick gulps. A 100 nF capacitor right next to each chip delivers them. You'll see it in every serious circuit.\n- **Timing.** The time constant makes delays, blinkers and soft fades.\n- **Filtering.** Fast changes pass a capacitor, steady voltage doesn't."
         ],
         why: "Without capacitors, chips reset for no reason and motors disturb everything around them. Half of all mysterious faults disappear with a capacitor in the right place.",
-        safety: "Check the stripe of an electrolytic capacitor before you switch on, and choose one that allows at least one and a half times your voltage. For 9 V, that's 16 V or more. Never open camera flashes, power supplies or microwave ovens. Their capacitors stay charged for a long time and can kill.",
+        safety: "A real electrolytic capacitor can burst if it's the wrong way round or gets too much voltage. The capacitors in camera flashes, power supplies and microwave ovens stay charged for a long time and can kill. Never open such devices.",
         demo: {
           text: "Hold S1 for a moment (one click presses it, another click lets go). The capacitor fills up, and then it keeps the LED alive. Time really passes here.",
           bench: {
@@ -393,17 +392,24 @@
         ],
         project: {
           title: "A light that says goodbye slowly",
-          brief: ["Build the fading light from the demonstration, and find out how well the formula predicts reality.", "People use this in cars, staircases and theaters, because sudden darkness is unpleasant."],
-          parts: ["9 V battery", "Push button", "Electrolytic capacitors of 100 µF and 470 µF or 1000 µF, for 16 V or more", "Resistor 2.2 kΩ", "Green LED", "A phone as a stopwatch"],
-          simulate: "The [Falstad simulator](https://www.falstad.com/circuit/) shows the voltage as a curve while it runs. Build the circuit there and read the times from the curve.",
-          safety: "Check the stripe of the capacitor and its voltage limit before you connect the battery.",
+          brief: ["Build the fading light from the demonstration in the [Circuit Lab](#/lab/electronics/capacitors), and find out how well the formula predicts what happens there.", "Cars and theaters use this, because sudden darkness is unpleasant."],
+          lab: code`
+            battery 2,1 2,9 B1 9V
+            switch 2,1 6,1 S1 closed
+            wire 6,1 12,1
+            ecap 8,1 8,9 C1 470u
+            resistor 12,1 12,5 R1 2.2k
+            led 12,5 12,9 D1 green
+            wire 2,9 12,9
+          `,
           steps: [
-            "Draw the circuit and mark plus and minus of the capacitor.",
-            "Make a table: capacitor, resistor, calculated time constant, measured time until the light is gone.",
-            "Predict the times for two capacitors, then measure each one three times.",
-            "Compare: is the measured time proportional to R × C?",
-            "Find out why the light is gone before the capacitor is empty. The demonstration has the answer.",
-            "Choose the values for a light that fades for about 5 seconds, and test them."
+            "Look at the board. Which side of C1 is plus, and how do you know?",
+            "Make a table: capacitor, resistor, calculated time constant, seconds until the LED is dark.",
+            "Click S1 to open it, then click the LED and watch its current. Count the seconds until the lab says *dark*.",
+            "Predict the time for 220 µF and for 1000 µF, then measure both. Close S1 for a moment before each try, so the capacitor is full.",
+            "Compare: does twice the capacitor give twice the time?",
+            "The capacitor isn't empty when the light is gone. Measure its volts at that moment. Why does the LED stop there?",
+            "Choose values for a light that fades for about 5 seconds, and test them. Then solve the task [A light that says goodbye slowly](#/lab/slow-goodbye)."
           ]
         }
       },
@@ -434,7 +440,7 @@
           "A **relay** has two sides that don't touch each other electrically. The coil side needs a little current, about 70 mA for a small 5 V type. The contact side can switch something bigger. Its three legs are called **COM** (the moving part), **NO** (connected when the coil is on) and **NC** (connected when it's off)."
         ],
         why: "Motors, relays, magnet locks and even speakers are coils. If you forget what they do when they're switched off, your first robot will kill its own brain.",
-        safety: "Relay modules are often sold for switching wall power. **Don't do that in this course**, not even if a video makes it look easy. Use their contacts only for low voltages, such as a 12 V light strip with its own finished power supply.",
+        safety: "Relay modules are often sold for switching wall power, and videos make it look easy. It's a job for electricians. Bad wiring there starts fires and kills people.",
         demo: {
           text: "A relay coil is switched on, and off again after 20 milliseconds. Look at how slowly the current changes, and at what would happen without the diode.",
           explorer: {
@@ -528,25 +534,23 @@
           ] }
         ],
         project: {
-          title: "A door alarm from a clothespin",
-          brief: ["Build your own switch. Two pieces of aluminum foil on the jaws of a clothespin are the contacts. A strip of cardboard keeps them apart. When the door opens, a string pulls out the cardboard, the jaws snap shut and the buzzer sounds.", circuit`
+          title: "A door alarm",
+          brief: ["Design the alarm of a door in the [Circuit Lab](#/lab/electronics/switches-coils-relays). The switch S1 stands for the door contact: while the door is closed, the contact is open. When somebody opens the door, it closes and the buzzer sounds.", circuit`
             title The clothespin is the switch
             battery 0,0 0,4 B1 9V left
             switch 0,0 5,0 S1 open
             buzzer 5,0 5,4 BZ1
             wire 0,4 5,4
           `],
-          parts: ["Wooden clothespin", "Aluminum foil and tape", "Two wires", "Buzzer for 9 V (an *active* one that sounds by itself)", "9 V battery with a clip", "String and a strip of cardboard"],
-          simulate: "Test the electrical part in Tinkercad with a slide switch and a buzzer. The mechanical part you can try at home without any electronics.",
-          safety: "Take the battery off when you don't use the alarm. If the buzzer is loud, don't hold it next to your ear.",
+          lab: "",
           steps: [
-            "Wrap foil around both jaws and tape a bare wire end to each one.",
-            "Check: does the buzzer sound when the jaws touch?",
-            "Put the cardboard between the jaws. Silence?",
-            "Fix the clothespin next to the door and the string to the door.",
-            "Test it ten times. How often does it work? Write it down.",
-            "This alarm is *normally closed* or *normally open*? What happens if somebody cuts the wire?",
-            "Improve one thing, for example the contact or the string, and test it ten times again."
+            "Build the alarm on the board. Flip the switch: does the buzzer sound?",
+            "Is this contact *normally open* or *normally closed*, seen from a closed door?",
+            "Add a second door with its own contact. The buzzer has to sound when either of them opens.",
+            "Add a main switch, so the owner can turn the alarm off.",
+            "Write a table with every position of the three switches and what the buzzer does. Then test each line.",
+            "Now play the burglar: delete one wire to a door contact and open that door. What happens?",
+            "Why do real alarm systems use a loop that is closed all the time? Answer in two sentences."
           ]
         }
       },
@@ -595,7 +599,7 @@
           "The order of the legs is different from type to type, sometimes even between two makers of the same type. Look it up every time."
         ],
         why: "The pin of a microcontroller can give about 20 mA. A motor needs hundreds. The transistor closes that gap. And every chip in the world is made of transistors, some of them of billions.",
-        safety: "A transistor that's only half open gets very hot, because both voltage and current are high in it. If yours is hot, switch off and give it more base current or choose a stronger type.",
+        safety: "A transistor that's only half open gets very hot, because both voltage and current are high in it. In reality it can burn skin. In the lab, you see a warning.",
         demo: {
           text: "Press S1 and try all four base resistors. Look at the power in Q1, because that's what makes it hot.",
           bench: {
@@ -686,8 +690,8 @@
           ] }
         ],
         project: {
-          title: "Switch on a light with your finger",
-          brief: ["Your skin conducts a tiny current, far too small for an LED. Two transistors in a row make it big enough: the first one feeds the base of the second.", circuit`
+          title: "Switch on a light with a fingertip",
+          brief: ["Skin conducts a tiny current, far too small for an LED. Two transistors in a row make it big enough: the first one feeds the base of the second. In the [Circuit Lab](#/lab/electronics/transistors), a resistor of **1 MΩ** plays the finger.", circuit`
             title Touch both contacts at once. R1 protects the first base.
             battery 0,0 0,9 B1 9V left
             wire 0,0 10,0
@@ -706,16 +710,29 @@
             wire 10,7 10,9
             wire 0,9 10,9
           `],
-          parts: ["Two NPN transistors 2N2222 or BC547", "Red LED, resistors 470 Ω and 100 kΩ", "9 V battery", "Two bare wires or two coins as contacts", "Breadboard and wires"],
-          simulate: "In Tinkercad, use a resistor of 1 MΩ as your finger. Remove it and the light goes out.",
-          safety: "Use a battery only, never a power supply that's plugged into the wall. R1 has to stay in the circuit, so the current through your finger is always tiny.",
+          lab: code`
+            battery 0,0 0,9 B1 9V
+            wire 0,0 10,0
+            wire 2,0 2,1
+            wire 2,4 2,5
+            resistor 2,5 5,5 R1 100k
+            npn 5,5 6,4 6,6 Q1
+            wire 6,4 6,0
+            wire 6,6 9,6
+            npn 9,6 10,5 10,7 Q2
+            resistor 10,0 10,2 R2 470
+            led 10,2 10,5 D1 red
+            wire 10,7 10,9
+            wire 0,9 10,9
+          `,
           steps: [
-            "Look up the legs of your transistor in its datasheet and draw them.",
+            "Find the gap on the board. That's where the finger goes.",
             "Calculate: with 1 MΩ of skin and R1, how big is the current into the first base? Multiply it by 100, and by 100 again.",
-            "Build the second transistor with its LED first and test it: connect its base to plus through 10 kΩ.",
-            "Add the first transistor and the contacts, and touch them.",
-            "Try dry fingers, damp fingers and a chain of two people. What changes?",
-            "Explain why the light also glows a little when you only touch one contact, if it does."
+            "Why can't the LED get as much as that? What limits it?",
+            "Put a resistor of 1 MΩ into the gap. Does the LED shine? Note its current.",
+            "Try 100 kΩ (a damp finger). What changes, and what doesn't?",
+            "Delete Q1 and connect R1 directly to the base of Q2. How bright is the LED with only one transistor?",
+            "Explain in two sentences what each transistor does."
           ]
         }
       },
@@ -829,17 +846,22 @@
           ] }
         ],
         project: {
-          title: "Get to know your light sensor",
-          brief: ["Measure how your own LDR behaves. You'll need these numbers in the next lesson, when you build a night light."],
-          parts: ["LDR", "Multimeter, set to ohms (the 200 kΩ range is a good start)", "Or: battery, 10 kΩ resistor and the volt range"],
-          simulate: "Tinkercad has a *photoresistor* with a light slider. Use a multimeter there and measure it at five positions.",
+          title: "Get to know a light sensor",
+          brief: ["Measure how the light sensor of the [Circuit Lab](#/lab/electronics/sensors) behaves. You'll need these numbers in the next lesson, when you design a night light."],
+          lab: code`
+            battery 2,1 2,9 B1 9V
+            wire 2,1 8,1
+            resistor 8,1 8,5 R1 10k
+            ldr 8,5 8,9 LDR1 10000
+            wire 2,9 8,9
+          `,
           steps: [
-            "Hold the two probes to the legs of the LDR. Your fingers shouldn't touch the metal, because skin conducts a little.",
-            "Measure in five places: at the window, in room light, under the table, in a drawer, covered with your thumb.",
-            "Make a table and sort it from bright to dark.",
-            "Choose the two places your night light should tell apart, and calculate the best fixed resistor for them.",
-            "Calculate the voltage at A for both. Is the difference bigger than 1 V?",
-            "Measure one place three times. How much do the numbers differ? That's your real accuracy."
+            "Click the light sensor and move its slider from dark to bright. What happens to its ohms?",
+            "Make a table with five positions of the slider, from dark to bright. Note the ohms and the volts at the sensor for each one.",
+            "Choose the two positions a night light should tell apart, for example *evening* and *room light*.",
+            "Calculate the voltage between R1 and the sensor for both. Is the difference bigger than 1 V?",
+            "Try three other values for R1. Which one gives the biggest difference between your two positions?",
+            "Swap R1 and the sensor. What happens to the voltage now when it gets dark?"
           ]
         }
       },
@@ -872,7 +894,7 @@
           "**Don't know a part?** Read what's printed on it, search for that text plus *datasheet*, and use the page of the maker. Check that the package fits the picture. Shops and forums are good for ideas, the datasheet decides."
         ],
         why: "Nobody can explain every part to you, because new ones appear every day. Somebody who can read a datasheet doesn't need a teacher for the next part.",
-        safety: "The absolute maximum ratings aren't a goal. Parts at their limit get hot and die early. Stay below half where you can, and calculate with the temperature inside the case, not with the one in your room.",
+        safety: "The absolute maximum ratings aren't a goal. Parts at their limit get hot and die early. Engineers stay below half where they can, and calculate with the temperature inside the case, not with the one in the room.",
         demo: {
           text: "This is the night light you'll build at the end of this level. In the dark, LDR1 gets a high resistance, the voltage at A rises, and Q1 switches the LED on. Turn the light down and try different values for R1.",
           bench: {
@@ -945,8 +967,8 @@
         project: {
           title: "Night light that knows when it's dark",
           brief: [
-            "Build a light for a hallway or a staircase. It switches itself on in the dark and off in the light, and it never needs a hand.",
-            "Start with this circuit. The right value for R1 depends on your LDR and your room, so you have to find it yourself.",
+            "Design a light for a hallway. It switches itself on in the dark and off in the light, and it never needs a hand.",
+            "Start with this circuit in the [Circuit Lab](#/lab/electronics/ics-datasheets). The right value for R1 depends on the sensor and on what you call dark, so you have to find it yourself.",
             circuit`
               title The night light. R1 decides how dark it has to be.
               battery 0,0 0,9 B1 9V left
@@ -961,18 +983,26 @@
               wire 0,9 7,9
             `
           ],
-          parts: ["LDR", "NPN transistor (2N2222 or BC547)", "White LED and resistor 470 Ω", "Resistors from 10 kΩ to 470 kΩ, or a 100 kΩ potentiometer to find the value", "9 V battery or three AA cells", "Breadboard and wires"],
-          simulate: "Tinkercad has every part you need. Use the slider of the photoresistor as your day and night, and measure the voltage at the base.",
-          safety: "Use batteries. This light has nothing to do with the lamps in your ceiling, so leave those alone.",
+          lab: code`
+            battery 0,0 0,9 B1 9V
+            wire 0,0 7,0
+            ldr 3,5 3,9 LDR1 10000
+            wire 3,5 6,5
+            npn 6,5 7,4 7,6 Q1
+            resistor 7,0 7,2 R2 470
+            led 7,2 7,4 D1 white
+            wire 7,6 7,9
+            wire 0,9 7,9
+          `,
           steps: [
             "Write the requirements: when should it switch on, how bright, how long should the battery last?",
-            "Look up the datasheet of your transistor. Note its legs, its limits and its smallest gain.",
-            "Use your LDR table from [the last project](#/lesson/electronics/sensors/6) to calculate a first value for R1.",
-            "Build and test in blocks: first the LED with the transistor, then the sensor.",
+            "The transistor of the lab makes the base current about 150 times stronger. Which base current does the LED need at least?",
+            "Use your table from [the last project](#/lesson/electronics/sensors/6) to calculate a first value for R1.",
+            "Put R1 between plus and the base, and test it: move the slider of the sensor from bright to dark.",
             "Measure the voltage at the base and the LED current in the light and in the dark. Compare with your calculation.",
-            "Does the light of the LED fall on the LDR? What happens then? Find a better position.",
-            "Leave it on for one night. Write down what worked and what didn't.",
-            "Improve one thing: less current during the day, a softer switching point or a real case."
+            "How much current does the circuit take in bright light, when the LED is off? How long would a 9 V battery with 500 mAh last like that?",
+            "In a real night light, the LED would also shine on its own sensor. What would happen then? Answer without building it.",
+            "Improve one thing: less current during the day, or another switching point. Then let the lab check your idea in the task [A night light](#/lab/night-light)."
           ]
         }
       }

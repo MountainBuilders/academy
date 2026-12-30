@@ -7,8 +7,8 @@
 
   MB.addLevel("electronics", {
     title: "Advanced Electronics",
-    text: "This is where hobby circuits turn into real devices. You build steady power supplies, clean up signals, let chips talk to each other, protect your circuit from people, solder, find faults like a professional, and design your own circuit board.",
-    skills: ["Designing a power supply", "Filtering signals", "Connecting chips with UART, I2C and SPI", "Protecting circuits", "Soldering", "Designing a circuit board", "Finding faults systematically"],
+    text: "This is where simple circuits turn into devices. You design steady power supplies, clean up signals, let chips talk to each other, protect a circuit from people, find out how soldering works, track faults like a professional, and plan a circuit board.",
+    skills: ["Designing a power supply", "Filtering signals", "Connecting chips with UART, I2C and SPI", "Protecting circuits", "Recognizing good solder joints", "Planning a circuit board", "Finding faults systematically"],
     project: "pcb-design",
     lessons: [
       // ------------------------------------------------------------ LESSON 5.1
@@ -36,10 +36,10 @@
           `,
           "**How hot is too hot?** A regulator in the usual TO-220 case without a heat sink gets about **60 °C hotter for each watt**. Inside, it may reach 125 °C at most. In a room with 25 °C, that means: 1 W is fine, 1.5 W is the limit. Above that you need a heat sink, or better, a switching converter.",
           "**Dropout.** A linear regulator needs a little more at its input than it gives out. The old 7805 needs about 2 V more, so at least 7 V. If the battery falls below that, the output falls too. *LDO* regulators (low dropout) are happy with a few tenths of a volt.",
-          "**Switching converters** also exist the other way round: a *boost* converter makes 5 V out of one 1.5 V cell. That's not free energy. The power stays the same, so the current at the input is higher. Buy them as finished modules. Their circuit board is part of the design, and that's a science of its own."
+          "**Switching converters** also exist the other way round: a *boost* converter makes 5 V out of one 1.5 V cell. That's not free energy. The power stays the same, so the current at the input is higher. Engineers mostly use them as finished modules. Their circuit board is part of the design, and that's a science of its own."
         ],
         why: "Every device needs a power supply, and it decides about battery life, heat and reliability. If yours isn't stable, all the rest of your work isn't either.",
-        safety: ["Get your power from batteries or from a finished power adapter with a certification mark. **Never open a power adapter**, not even one that's unplugged. Its capacitors can hold a deadly voltage.", "Regulators get hot enough to burn your skin. Don't test it with a finger. Hold the back of your hand close to it without touching, or better, use a thermometer."],
+        safety: ["**Never open a power adapter**, not even one that's unplugged. Its capacitors can hold a deadly voltage.", "Real regulators get hot enough to burn skin. In the lab, you calculate the heat instead of feeling it."],
         demo: {
           text: "A device needs 5 V. Change the input voltage and the current, and compare how much heat both families make.",
           explorer: {
@@ -115,19 +115,30 @@
           ] }
         ],
         project: {
-          title: "Power supply for your breadboard",
-          brief: ["Build a small power supply that you'll use in every project from now on: 5 V and 3.3 V, protected and stable. Then measure how good it is, like the datasheet of a bought one."],
-          parts: ["Finished power adapter with 9 V DC and at least 500 mA, or a battery holder with 6 AA cells", "Barrel jack that fits", "7805, and a 3.3 V LDO (look up its legs, they differ from the 7805)", "The capacitors from both datasheets", "Schottky diode against swapped wires, fuse of 500 mA", "One LED for each voltage, with its resistor"],
-          simulate: "Tinkercad has a 5 V regulator. In Falstad, you can look at the voltage while the battery gets empty.",
-          safety: "The adapter stays closed. You only use its low-voltage plug. Check with the multimeter which contact of the plug is plus before you connect anything.",
+          title: "A power supply on the screen",
+          brief: ["A regulator keeps the voltage steady, no matter how much current you take. Look inside the idea: in the [Circuit Lab](#/lab/electronics/power-regulation), a Zener diode and a transistor make about 4.5 V out of 9 V. Then measure how good it is, like the datasheet of a bought one."],
+          lab: code`
+            battery 1,1 1,9 B1 9V
+            fuse 1,1 4,1 F1 500m
+            wire 4,1 10,1
+            resistor 6,1 6,5 R1 470
+            zener 6,9 6,5 Z1 5.1V
+            wire 6,5 9,5
+            npn 9,5 10,4 10,6 Q1
+            wire 10,4 10,1
+            wire 10,6 14,6
+            resistor 14,6 14,9 R2 1k
+            wire 1,9 14,9
+          `,
           steps: [
-            "Write the requirements: voltages, currents, how hot it may get.",
-            "Calculate the heat in both regulators for the highest current. Is the 3.3 V one connected to 9 V or to 5 V? What's the difference in heat?",
-            "Draw the circuit with protection, regulators, capacitors and LEDs.",
-            "Build it step by step. First the input with the fuse and diode, then one regulator, then the other.",
-            "Measure the output without a load, with 10 mA, with 100 mA and with 300 mA.",
-            "Measure the temperature after ten minutes at 300 mA, and compare it with your calculation.",
-            "Write a small datasheet: output voltages, highest current, drop under load, temperature."
+            "Find the parts: the fuse, the Zener diode with its resistor, the transistor, and the load R2. What does each one do?",
+            "Measure the voltage at the Zener diode and at the load. The difference is what the transistor needs.",
+            "Change the load to 470 Ω, 220 Ω and 100 Ω. Note volts and current each time. How steady is the output?",
+            "Set the battery to 12 V. How much does the output change?",
+            "Work out the heat in Q1 for each load: volts across it, times current. Which case makes the most?",
+            "Try 47 Ω with the 12 V battery. What does the lab say, and why do real regulators need a heat sink?",
+            "Now calculate a 7805 that gets 9 V and delivers 300 mA. How much heat is that?",
+            "Write a small datasheet: output voltage, change under load, highest useful current, heat."
           ]
         }
       },
@@ -316,7 +327,7 @@
         ],
         project: {
           title: "Clap switch",
-          brief: ["Build a light that you switch with two claps. That sounds like a toy, but it's real signal processing: a sound among other sounds, with noise, a threshold and a timing rule. The hard part isn't to notice the claps. It's to ignore everything else."],
+          brief: ["Program a light that switches with two claps. That sounds like a toy, but it's real signal processing: a sound among other sounds, with noise, a threshold and a timing rule. The hard part isn't to notice the claps. It's to ignore everything else.", "The pretend room in `world.py` has a quiet hum, somebody who is talking, and four claps."],
           kind: "python",
           files: {
             "main.py": code`
@@ -355,16 +366,14 @@
               world.seconds(6)
             `
           },
-          parts: ["Raspberry Pi Pico", "Microphone module with an analog output, for 3.3 V", "LED with resistor, or a light strip with a MOSFET", "Breadboard and wires"],
-          simulate: "Press *Open code* in your project. The pretend room has a quiet hum, somebody who is talking, and four claps. Add more sounds in `world.py`: a slamming door, three claps, a clap that's far away.",
           steps: [
-            "First only record: print the values while you clap, talk and slam a door. What's different about a clap?",
+            "Run the program and read the values. What's different about a clap?",
             "How often do you have to measure to catch a clap of about 10 milliseconds?",
             "Work with the distance from the middle: `abs(value - middle)`. Find a threshold.",
             "Write the rule: two claps, at least 0.15 and at most 0.8 seconds apart. Then the light switches.",
-            "Make a test plan with ten sounds that must not switch it, and five situations where it has to.",
+            "Add more sounds to `world.py`: three claps in a row, one single clap, a clap that's far away, louder talking.",
             "Count the mistakes, change one number, and test again. Do it three times and note the results.",
-            "Write down which mistake is worse for your user: missing a clap or a false alarm? Set the threshold with that in mind."
+            "Write down which mistake is worse for a user: missing a clap or a false alarm? Set the threshold with that in mind."
           ]
         }
       },
@@ -411,7 +420,7 @@
           "**5 V meets 3.3 V.** An Arduino sends with 5 V, and that's too much for a Pico or a GPS module. Two resistors solve it: 1 kΩ in the wire, 2 kΩ to ground. That makes 3.3 V out of 5 V. In the other direction, you don't need anything, because an Uno already takes 3 V for HIGH."
         ],
         why: "As soon as two devices have to cooperate, somebody has to define the language. A clear protocol saves you more trouble than any faster chip.",
-        safety: "Connect the grounds of both devices first, and the signal wires after that. Never connect the plus poles of two devices that have their own power supplies.",
+        safety: "In real devices, the grounds are connected first, and the signal wires after that. Two plus poles of devices with their own power supplies are never connected. One would push its current into the other.",
         demo: {
           text: "A person types into the Serial Monitor, and the sketch answers. It collects letters until a line break comes. Only then does it look at the message.",
           kind: "arduino",
@@ -583,19 +592,50 @@
           ] }
         ],
         project: {
-          title: "Weather station with two boards",
-          brief: ["Build two devices that talk to each other. One stands at the window and measures. The other one stands on your desk and shows the result. You design the language between them, so that it notices damaged messages and a broken cable."],
+          title: "Weather messages that can't lie",
+          brief: ["Two devices talk to each other. One measures the weather, the other one shows it. You program the receiver, so that it notices damaged messages and a broken cable.", "The file `world.js` plays the sender. A good message looks like `<T21.5;H48;78>`. The last number is the check: add up the codes of all characters before the last `;` (without `<`), and take the rest after dividing by 100."],
           kind: "arduino",
-          parts: ["Two boards, for example Arduino and Pico (then you need two resistors for the 5 V side)", "Temperature sensor and light sensor", "Three wires of one to three meters", "LEDs or a display for the receiver"],
-          simulate: "Program the receiver in your project and let `world.js` type the messages of the sender, also damaged ones.",
+          files: {
+            "sketch.ino": code`
+              // The receiver. At the moment, it believes everything it hears.
+
+              void setup() {
+                Serial.begin(9600);
+                Serial.println("Waiting for the weather");
+              }
+
+              void loop() {
+                if (Serial.available() > 0) {
+                  String message = Serial.readStringUntil('>');
+                  Serial.println("Heard: " + message);
+                  // Step 1: does it start with '<'?
+                  // Step 2: cut it into temperature, humidity and check number
+                  // Step 3: work out the check number yourself. Is it the same?
+                  // Step 4: show the values, or say that the message was damaged
+                }
+                // Step 5: say so if nothing good has arrived for 10 seconds
+              }
+            `,
+            "world.js": code`
+              // The sender, and the cable between both boards
+              const message = (words) => "<" + words + ";" + [...words].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 100 + ">";
+
+              world.seconds(30);
+              world.type(message("T21.5;H48"), 1);
+              world.type(message("T21.6;H47"), 4);
+              world.type(message("T21.6;H47").replace("6", "9"), 7);    // one digit got damaged on the way
+              world.type("H47;x", 10);                                  // only a piece arrived
+              world.type(message("T21.8;H46"), 13);                     // after that, the cable is broken
+            `
+          },
           steps: [
-            "Write your protocol on one page: how does a message look, what does it start and end with, how often is it sent?",
-            "Add a check number. A simple one: add up the codes of all letters, and take the rest after dividing by 100.",
-            "Program the sender and look at its messages in the Serial Monitor.",
-            "Program the receiver. Test it by hand first: type good and bad messages yourself.",
-            "Connect both boards: ground first. Check the levels: does 5 V go into a 3.3 V pin anywhere?",
-            "What does the receiver show if nothing has arrived for 10 seconds? It must not show old values as if they were new.",
-            "Test it: pull out the cable, shake it, use the wrong baud rate. Write down what the receiver does each time."
+            "Press *Open code* and run it. Which of the five messages are good, and which would you throw away?",
+            "Check one good message by hand: add up the codes of its characters. (A is 65, 0 is 48. A table of ASCII codes helps.)",
+            "Program the receiver step by step, as the notes in the file say.",
+            "Test it with the messages in `world.js`. Exactly three are good.",
+            "What does it show when nothing has arrived for 10 seconds? It must not show old values as if they were new.",
+            "Write three more damaged messages: two characters swapped, one missing, two messages glued together. Which one slips through?",
+            "Write your protocol on one page, so that somebody else could program the sender."
           ]
         }
       },
@@ -782,7 +822,7 @@
         ],
         project: {
           title: "Weather display",
-          brief: ["Build a small weather station with a display: temperature, humidity and air pressure on one screen, all through two wires. You use two chips you've never seen, and their datasheets are your teachers."],
+          brief: ["Program a small weather station: it finds its chips on the I2C bus, checks that they're the right ones, and shows the weather as a tidy screen made of text.", "The pretend Pico has two pretend chips, a BME280 (sensor) and a display. Only the chip ID of the sensor is real here. The weather itself comes from a list that you write."],
           kind: "python",
           files: {
             "main.py": code`
@@ -806,16 +846,13 @@
               # world.devices.pop(0x76)
             `
           },
-          parts: ["Raspberry Pi Pico", "BME280 module for 3.3 V (temperature, humidity, pressure)", "Small OLED display with SSD1306, I2C, 128 × 64 pixels", "Breadboard and four wires for each module"],
-          simulate: "Press *Open code* in your project. The scan and the chip ID work on the pretend Pico. For the picture on the display, use Wokwi: it has the Pico and the SSD1306. Take the DHT22 as the sensor there.",
           steps: [
-            "Find both datasheets. Note the supply voltage, the address and the current of each chip.",
-            "Connect only the sensor and run a scan. Then connect only the display. Then both.",
+            "Run the scan. Which two addresses answer, and which chip is which?",
             "Read the chip ID of the BME280: register `0xD0` must give `0x60`. Why is this a clever first test?",
-            "The formula for the values is several lines long. Use a finished library, but look up what it does with the calibration values.",
-            "Show the values on the display with `ssd1306.py`. Make the most important number the biggest.",
-            "What does it show when the sensor is unplugged? Test it.",
-            "Extra: air pressure falls before bad weather. Remember the values of the last three hours, and show an arrow up or down."
+            "Write a function `read_weather()`. It takes the next line from a list with temperature, humidity and pressure.",
+            "Write a function that prints the screen: 16 characters wide, 4 lines high. Make the most important value stand out.",
+            "What does the program say when the sensor is unplugged? In `world.py`, a line for that is already prepared.",
+            "Extra: air pressure falls before bad weather. Remember the last three values, and show an arrow up or down."
           ]
         }
       },
@@ -850,7 +887,7 @@
           "**The cheapest protection of all** is a connector that only fits one way round, and a clear label next to it."
         ],
         why: "Most devices don't die of old age. They die on the first day in the hands of someone else. Ten cents for a fuse and a diode decide whether that's the end or just a lesson.",
-        safety: "A fuse protects wires against fire. It doesn't protect people against electric shock. If a fuse blows, find the reason first. Never replace it by a bigger one, and never by a piece of foil or wire.",
+        safety: "A fuse protects wires against fire. It doesn't protect people against electric shock. If a fuse blows in real life, something is wrong. A bigger fuse or a piece of foil instead of it has burned down houses.",
         demo: {
           text: "Two identical circuits hang on the same battery. The left one has no protection, the right one has a Schottky diode. Put the battery in backward.",
           bench: {
@@ -942,36 +979,41 @@
           ] }
         ],
         project: {
-          title: "Make an old project unbreakable",
-          brief: ["Take one of your earlier projects and prepare it for the real world. Then do on purpose what others will do by accident. The goal is a device you can put into anybody's hands."],
-          parts: ["One of your finished projects", "Resettable fuse (polyfuse) or a fuse with a holder", "Schottky diode", "Capacitor for the input", "A plug that only fits one way", "Case and labels"],
-          simulate: "In Falstad, you can add a fuse and a diode and then turn the battery around.",
-          safety: "Do these tests with AA batteries or a power bank, never with lithium cells and never with a wall adapter that has no protection. Keep your face away and the battery within reach, so you can pull it out.",
+          title: "Make a circuit unbreakable",
+          brief: ["Take a simple light and prepare it for people who make mistakes. Then make all those mistakes yourself, on the screen, in the [Circuit Lab](#/lab/electronics/protection)."],
+          lab: code`
+            battery 1,1 1,9 B1 9V
+            wire 1,1 10,1
+            resistor 10,1 10,5 R1 470
+            led 10,5 10,9 D1 green
+            wire 1,9 10,9
+          `,
           steps: [
-            "Write a list: what are ten things that people could do wrong with this device?",
-            "Sort them by how likely they are and how bad the result would be. Work on the worst ones first.",
-            "Measure the normal current and choose the fuse. Calculate what the diode costs you.",
-            "Change the circuit diagram first, and then the circuit.",
-            "Test it: battery backward for ten seconds, a short circuit at the output, pulling out the plug while it's running.",
-            "Give it to somebody who doesn't know it, without any explanation. Watch, and don't help.",
-            "Write down what you improved, what it costs, and what your device still doesn't survive."
+            "Write a list: what are five things that people could do wrong with this circuit?",
+            "Sort them by how likely they are and how bad the result would be.",
+            "Turn the battery around. What does the lab say? Turn it back.",
+            "Put a wire from the upper line to the lower one: a short circuit. Read the warning, then undo it.",
+            "Add two guards: a fuse behind the battery, and a diode right next to the LED that points the other way (the task [Survive a battery the wrong way round](#/lab/guard) has a hint). Measure the normal current first and choose the fuse.",
+            "Make both mistakes again. What happens now?",
+            "Set the battery to 12 V. Does everything still stay within its limits?",
+            "Write down what you improved, and what your circuit still doesn't survive."
           ]
         }
       },
       // ------------------------------------------------------------ LESSON 5.6
       {
         id: "soldering",
-        title: "Soldering: joints that last",
-        goal: "Solder clean joints, recognize bad ones, and work safely with a hot iron.",
+        title: "How soldering works: joints that last",
+        goal: "Understand how a good solder joint is made, recognize bad ones in pictures, and plan a board.",
         minutes: 60,
         words: ["solder", "soldering", "soldering iron", "solder joint", "flux", "cold joint", "bridge", "desolder", "lead-free", "perfboard", "stripboard"],
         explain: [
-          "**Soldering** connects two pieces of metal with a third one that melts more easily. A good joint conducts for decades and holds a part in place. It isn't a talent. It's a movement that you learn with about fifty joints.",
-          "**What you need:** an iron with adjustable temperature, thin solder with flux inside (0.5 to 0.8 mm), a stand, a wet sponge or brass wool, side cutters, safety glasses, and fresh air. For taking things apart, add desoldering braid.",
-          "| Solder | Melts at | Set the iron to |\n|---|---|---|\n| Lead-free (tin, silver, copper) | about 217 to 220 °C | 340 to 370 °C |\n| With lead (60/40) | about 183 to 190 °C | 320 to 350 °C |",
-          "Lead solder flows more easily, but lead is poisonous. For your own projects, start with lead-free solder. Many countries require it in products that are sold.",
-          "**The five steps.** They take about three seconds in all:",
-          "1. Clean the tip and put a tiny bit of fresh solder on it.\n2. Touch the **pad and the leg at the same time**. Count to one.\n3. Bring the solder to the joint, **not to the iron**. The hot metal has to melt it.\n4. When it has flowed around the leg, take away the solder first.\n5. Then take away the iron. Don't move anything for two seconds.",
+          "**Soldering** connects two pieces of metal with a third one that melts more easily. A good joint conducts for decades and holds a part in place. You **won't solder** in this course, because an iron has more than 300 °C. But you should know how it works: every device is full of joints, and many faults hide in them.",
+          "**What professionals use:** an iron with adjustable temperature, thin solder with flux inside, a stand, brass wool to clean the tip, safety glasses, and an exhaust for the smoke. In factories, machines solder thousands of joints at once.",
+          "| Solder | Melts at | Typical iron temperature |\n|---|---|---|\n| Lead-free (tin, silver, copper) | about 217 to 220 °C | 340 to 370 °C |\n| With lead (60/40) | about 183 to 190 °C | 320 to 350 °C |",
+          "Lead solder flows more easily, but lead is poisonous. That's why many countries require lead-free solder in products that are sold.",
+          "**How a joint is made.** A trained person needs about three seconds:",
+          "1. The tip is cleaned and gets a tiny bit of fresh solder.\n2. It touches the **pad and the leg at the same time**, so both get hot.\n3. The solder goes to the joint, **not to the iron**. The hot metal melts it.\n4. When it has flowed around the leg, the solder is taken away first.\n5. Then the iron. Nothing may move for two seconds.",
           circuit`
             title A good joint, seen from the side: a small shiny mountain with hollow slopes
             shape 0,4 9,4 9,5.4 0,5.4 color=board
@@ -984,9 +1026,9 @@
             text 9.4,1.1 "leg of the part" small left
           `,
           "**The secret is heat.** Solder flows to where it's hot. If only the leg is hot and the pad isn't, it sits on it like a drop of water on a waxed car. That's a **cold joint**. It looks connected, works today, and fails next week.",
-          "**The right order:** flat parts first (resistors, diodes), then sockets for chips, then tall ones (capacitors, plugs). Solder a socket and not the chip itself. Then heat can't damage it, and you can exchange it."
+          "**The right order:** flat parts first (resistors, diodes), then sockets for chips, then tall ones (capacitors, plugs). Often a socket is soldered and not the chip itself. Then heat can't damage the chip, and it can be exchanged."
         ],
-        why: "A breadboard is for trying things out. Everything that you want to carry, give away or use for years needs soldered joints. And you can suddenly repair things that others throw away.",
+        why: "A breadboard is for trying things out. Everything that's carried around or used for years has soldered joints. If you can recognize a bad one, you understand why a device works only on some days.",
         safety: [
           "**The iron has more than 300 °C.** Always put it back into its stand, never on the table. Hold it like a pen, at the plastic part. If it falls, let it fall. Never catch it.",
           "Open a window or use a fan. The smoke comes from the flux and irritates your lungs. Wear safety glasses, because solder and cut wires can fly. Wash your hands before you eat, above all with lead solder.",
@@ -994,23 +1036,23 @@
           "First aid for a burn: cool it right away under cool running water, for 20 minutes. No ice. If it's bigger than a coin or blisters, see a doctor."
         ],
         demo: {
-          text: "Four typical beginner joints next to what caused them. The number of seconds isn't the only thing that matters. It's about where the heat goes.",
+          text: "Four typical bad joints next to what caused them. The number of seconds isn't the only thing that matters. It's about where the heat goes.",
           before: { title: "This goes wrong", text: ["Solder melted on the tip of the iron and then dabbed onto the pad: the flux is already burned, and nothing flows.", "Only the leg is hot: the solder forms a ball and doesn't connect with the pad.", "The part moves while the solder is getting hard: the joint looks dull and has fine cracks.", "Ten seconds on the same spot: the pad comes off the board, and the part gets too hot."] },
           after: { title: "This works", text: ["The tip touches the pad and the leg, and the solder touches the joint on the other side.", "Two to three seconds, then away, in the right order: solder first, iron second.", "The part is fixed before you start: bend its legs a little, or use tape.", "It doesn't flow? Stop, let it cool, clean the tip, add some flux and try again."] },
           notes: [
-            "Most problems come from a dirty tip. If it's black, it doesn't pass on any heat. Clean it often, and put it away with some solder on it.",
+            "Most problems come from a dirty tip. If it's black, it doesn't pass on any heat. That's why it's cleaned after every few joints.",
             "Lead-free joints look a little duller than those with lead, even when they're perfect. Judge the shape, not only the shine.",
             "A good joint uses less solder than you think. You should still see the shape of the leg."
           ]
         },
         practice: {
-          text: "Before you heat up the iron, solder once in your head.",
+          text: "You're the inspector in a workshop. Somebody else solders, and you look at the results on the screen. What do you say?",
           steps: [
-            { task: "You want to solder a resistor onto a board. What do you do before the iron gets hot?", answer: "Check the value, bend the legs, put it in, bend the legs apart a little on the other side so it stays in place, put on your glasses, open the window, and clear the table." },
-            { task: "You touch the pad and the leg with the tip, but the solder doesn't melt at the joint. What could be the reason?", answer: "The tip is dirty or touches with too small an area, the temperature is too low, or the pad belongs to a big copper area that carries the heat away. Clean the tip, use its flat side, and give it a second more." },
-            { task: "Two neighboring joints have flowed together. What do you do?", answer: "That's a bridge. Clean the tip and pull it through between the two. If that isn't enough, put desoldering braid on it and heat it from above. The braid soaks up the solder." },
-            { task: "Your board is finished. When do you connect the battery?", answer: "Not yet. First look at every joint with a magnifier. Then check with the beeper that plus and minus aren't connected. Then the power, with a current limit or a fuse." },
-            { task: "Three days later, the device only works when you press on one corner. What do you suspect?", answer: "A cold joint or a crack in that corner. Heat up each joint there again and give it a tiny bit of fresh solder with flux." }
+            { task: "Which things have to be ready before the iron gets hot?", answer: "The value of the part is checked, its legs are bent so it stays in place, the glasses are on, the smoke is taken away, and the table is clear. With a hot iron in the hand, it's too late for all of that." },
+            { task: "The tip touches the pad and the leg, but the solder doesn't melt at the joint. What could be the reason?", answer: "The tip is dirty or touches with too small an area, the temperature is too low, or the pad belongs to a big copper area that carries the heat away." },
+            { task: "Two neighboring joints have flowed together. What is that called, and why is it bad?", answer: "That's a bridge. It connects two nodes that don't belong together, so it can be a short circuit. A technician removes the extra solder with a braid of copper that soaks it up." },
+            { task: "The board is finished. What has to happen before it gets power?", answer: "First, every joint is looked at with a magnifier. Then the meter shows whether plus and minus are connected by accident. Only then comes the power, with a current limit or a fuse." },
+            { task: "Three days later, the device only works when somebody presses on one corner. What do you suspect?", answer: "A cold joint or a crack in that corner. Each joint there has to be heated again with a tiny bit of fresh solder and flux." }
           ]
         },
         exercise: {
@@ -1061,12 +1103,12 @@
           }
         },
         quiz: [
-          { ask: "Where do you hold the solder?", options: [
-            { text: "On the tip of the iron, then you carry it to the joint", why: "On the way, the flux burns off. The solder then doesn't flow anymore." },
+          { ask: "Where does the solder have to go?", options: [
+            { text: "On the tip of the iron, then it's carried to the joint", why: "On the way, the flux burns off. The solder then doesn't flow anymore." },
             { text: "On the joint, opposite of the iron", right: true, why: "If the hot pad and leg melt it, you know that both are hot enough." },
             { text: "Next to the pad, so it can flow in", why: "It'd melt the plastic of the board or drop off." }
           ] },
-          { ask: "The hot iron slips out of your hand. What do you do?", options: [
+          { ask: "A hot iron slips out of somebody's hand. What's the right reaction?", options: [
             { text: "Let it fall, step back, then pull the plug", right: true, why: "A mark on the floor is cheaper than a burned hand." },
             { text: "Catch it by the cable", why: "It swings, and the tip can hit your arm or leg." },
             { text: "Catch it quickly by the handle", why: "Nobody is that precise. The reflex is exactly what you have to unlearn." }
@@ -1078,20 +1120,46 @@
           ] }
         ],
         project: {
-          title: "From the breadboard to a real device",
-          brief: ["Take the [night light from level 2](#/lesson/electronics/ics-datasheets/6) or another small circuit, and solder it on a perforated board. After that, it no longer falls apart, and you can give it to somebody."],
-          parts: ["Perforated board", "Parts of your circuit", "Soldering iron with a stand, lead-free solder, flux", "Side cutters, safety glasses, desoldering braid", "Multimeter", "For practice: a bag of cheap resistors"],
-          simulate: "Without an iron, draw the layout of the board on squared paper: parts on top, connections below. Check it as if you were going to solder it.",
-          safety: "Read the safety box of the first step again. Work with an adult if you're under 18. Plan for breaks. Most burns happen to tired people.",
+          title: "Plan a board, and let a program check it",
+          brief: ["Before anybody solders a board, somebody has to plan it: where does each leg go, and which holes are connected below? A bridge or a missing connection on the plan becomes a fault on the board.", "You write the plan as a list in the Coding Workspace, and a small program looks for the faults. No iron, no smoke."],
+          kind: "python",
+          files: {
+            "main.py": code`
+              # The plan of a small board: a battery plug, a resistor and an LED.
+              # Every leg has a name, a hole (column, row) and the node it belongs to.
+              legs = [
+                  ("battery +", (1, 1), "plus"),
+                  ("battery -", (1, 5), "minus"),
+                  ("R1 leg 1", (3, 1), "plus"),
+                  ("R1 leg 2", (6, 1), "A"),
+                  ("D1 long leg", (7, 1), "A"),
+                  ("D1 short leg", (6, 1), "minus"),
+              ]
+
+              # Traces connect holes: node, from, to
+              traces = [
+                  ("plus", (1, 1), (3, 1)),
+                  ("A", (6, 1), (7, 1)),
+              ]
+
+              # Check 1: two legs in the same hole
+              for i, (name, hole, node) in enumerate(legs):
+                  for other, place, other_node in legs[i + 1:]:
+                      if hole == place:
+                          print("FAULT:", name, "and", other, "want the same hole", hole)
+
+              # Check 2 is yours: which legs have no trace of their own node?
+              # Check 3 is yours: does a trace touch a leg of another node? That's a bridge.
+            `
+          },
           steps: [
-            "Practice first: solder 20 resistors onto a spare board. Judge every joint: good, cold, too little, too much.",
-            "Draw your layout on squared paper. Start with the biggest part, and keep the connections short.",
-            "Solder the flat parts first. After every five joints, check them with your eyes and the beeper.",
-            "Cut off the legs with your glasses on, and hold them while you cut.",
-            "Before the power: check with the meter that there's no connection between plus and minus.",
-            "Test it and compare the voltages with those on the breadboard.",
-            "Take off one part again and put it back. Unsoldering has to be learned too.",
-            "Take a photo of your first joints and of your last ones. Compare."
+            "Press *Open code* and run the program. It finds one fault. Move the leg to a free hole.",
+            "Write check 2: every leg needs a trace of its own node that starts or ends at its hole. Which legs have none?",
+            "Add the missing traces to the plan, and run the check again.",
+            "Write check 3: a trace that starts or ends at a leg of another node is a bridge. Build one in on purpose to test your check.",
+            "Plan a bigger board: the [night light from level 2](#/lesson/electronics/ics-datasheets/6). Write its legs and traces into the lists.",
+            "Let the program print the board as a small map: one character per hole.",
+            "Write down the order in which a professional would solder these parts, and why."
           ]
         }
       },
@@ -1104,14 +1172,14 @@
         words: ["debugging", "troubleshooting", "fault", "repair", "oscilloscope", "logic analyzer", "symptom", "method", "half-split", "intermittent", "reference"],
         explain: [
           "It doesn't work. That's not a disaster, it's the normal state of every new circuit. Beginners change things until it works by luck. Professionals ask questions until only one answer is left.",
-          "1. **Stop and look.** Power off. Smell, burned spots, loose wires, parts the wrong way round? A photo helps, too. You often find it in the picture.\n2. **What exactly happens, and when?** *It doesn't work* isn't a symptom. *The LED flashes once, then nothing* is.\n3. **What was the last thing that changed?** If it worked yesterday, the answer is usually there.\n4. **Power first.** Measure the supply directly at the legs of the chip, not at the battery. Half of all faults end here.\n5. **Hardware or software?** Load the smallest program that proves something: blink one pin. If that works, the board is alive.\n6. **Cut it in half.** Measure in the middle. Is it good up to there? Then the fault is behind it.\n7. **One change at a time.** And write down what you expected and what you saw.\n8. **Understand it.** A fault that disappears by itself comes back by itself.",
+          "1. **Stop and look.** Power off. Loose wires, parts the wrong way round, a strange value? In a workshop, burned spots and a smell count too.\n2. **What exactly happens, and when?** *It doesn't work* isn't a symptom. *The LED flashes once, then nothing* is.\n3. **What was the last thing that changed?** If it worked yesterday, the answer is usually there.\n4. **Power first.** Measure the supply directly at the legs of the chip, not at the battery. Half of all faults end here.\n5. **Hardware or software?** Load the smallest program that proves something: blink one pin. If that works, the board is alive.\n6. **Cut it in half.** Measure in the middle. Is it good up to there? Then the fault is behind it.\n7. **One change at a time.** And write down what you expected and what you saw.\n8. **Understand it.** A fault that disappears by itself comes back by itself.",
           "**Symptoms and usual suspects:**",
           "| What you see | Look here first |\n|---|---|\n| Nothing at all | power, fuse, polarity |\n| Something gets hot | short circuit, part the wrong way round |\n| It restarts again and again | supply too weak, motor without its own supply |\n| It works only when you touch it | floating input, missing ground, cold joint |\n| It works for ten minutes | heat |\n| Strange letters | baud rate, missing ground |\n| Values jump | noise, missing capacitor, loose wire |",
-          "**The best trick of repair shops:** compare it with one that works. If you have two identical boards, measure the same points on both. Where the numbers differ, you're close. That's why it pays to write down the voltages of a device while it still works.",
-          "**Bigger tools.** A multimeter shows you averages. An **oscilloscope** shows how a voltage changes over time, down to millionths of a second. A **logic analyzer** (there are cheap ones for USB) records digital signals and translates I2C or UART into readable bytes. You don't need them often, but then nothing else will do."
+          "**The best trick of repair shops:** compare it with one that works. With two identical boards, they measure the same points on both. Where the numbers differ, you're close. That's why it pays to write down the voltages of a device while it still works.",
+          "**Bigger tools.** A multimeter shows you averages. An **oscilloscope** shows how a voltage changes over time, down to millionths of a second. A **logic analyzer** (there are cheap ones for USB) records digital signals and translates I2C or UART into readable bytes. The recording of the pretend boards on this site is a simple logic analyzer."
         ],
         why: "Building takes a day. Finding the fault takes a week, or half an hour, and the difference is only the method. It's what companies pay experienced engineers for.",
-        safety: "When you look for a fault, you work on a circuit that behaves differently than planned. Limit the current, keep the switch within reach, and use one hand if you can. Leave everything that's connected to a wall outlet to professionals.",
+        safety: "Never open or repair a real device because of this lesson, and leave everything that's connected to a wall outlet to professionals. You learn the method here, on circuits that can't hurt you.",
         demo: {
           text: "This board **works**. Measure every point against G and write the numbers down. That's your reference. In the exercise, you get a board of the same kind that's broken.",
           bench: {
@@ -1145,7 +1213,7 @@
           ]
         },
         practice: {
-          text: "For each symptom, decide on the *next* step. Not the solution, only the next step.",
+          text: "You help somebody in a workshop who describes the symptoms to you. For each one, decide on the *next* step. Not the solution, only the next step.",
           steps: [
             { task: "A board with a Pico does nothing. The LED on the USB charger is on.", answer: "Measure 3.3 V directly at the 3V3 pin of the Pico. That tells you whether the board has power at all, before you think about the program." },
             { task: "3.3 V are there. Your program is 200 lines long. Is it the program or the wiring?", answer: "Load a program with five lines that blinks the LED on the board. If it blinks, the board, the cable and your tools are fine. Then add one part after the other." },
@@ -1226,19 +1294,29 @@
           ] }
         ],
         project: {
-          title: "Repair something real",
-          brief: ["Find a broken battery-powered device and repair it: a toy, a flashlight, a remote control, headphones, a clock. If you can't save it, find out exactly why it died. Both are a success."],
-          parts: ["A broken device that runs on AA, AAA or 9 V batteries", "Multimeter, small screwdrivers", "Isopropyl alcohol and cotton swabs for the contacts", "Phone for photos", "A box for the screws"],
-          simulate: "Ask a friend to build faults into a circuit in Tinkercad: a wrong value, a missing wire, a part the wrong way round. You only get the symptoms.",
-          safety: "Only devices with ordinary batteries. **No power adapters, chargers, microwaves, TVs or anything else with a plug, and nothing with a lithium battery inside**, such as phones or vapes. Take out the batteries before you open it.",
+          title: "The customer sends it back",
+          brief: ["This night light in the [Circuit Lab](#/lab/electronics/hardware-debugging) came back with a note: *It never shines.* There are **three faults** in it. Find them with the method from this lesson, one after the other, and write a repair report."],
+          lab: code`
+            battery 1,1 1,9 B1 9V
+            switch 1,1 3,1 S1 closed
+            wire 3,1 12,1
+            resistor 5,1 5,5 R1 1M
+            ldr 5,5 5,9 LDR1 200000 light=0
+            wire 5,5 8,5
+            npn 9,5 10,4 10,6 Q1
+            resistor 10,1 10,2 R2 470
+            led 10,4 10,2 D1 white
+            wire 10,6 10,9
+            wire 1,9 10,9
+          `,
           steps: [
-            "Describe the symptom in one exact sentence. Ask the owner when it began and what happened before.",
-            "Take a photo before every step, so you can put it together again.",
-            "Look first: green or white crust on the contacts, broken wires, cracked joints?",
-            "Clean the contacts and measure the voltage where it arrives on the board.",
-            "Follow the path of the current. Write down every measurement with its expected value.",
-            "Repair it, then prove that it was the reason.",
-            "Write a repair report: symptom, measurements, cause, repair, how to prevent it. A stranger should be able to repeat it."
+            "Describe the symptom in one exact sentence. When should it shine, and when not?",
+            "Look first: does every line really reach the next part? Does every part point the right way?",
+            "Measure the voltage at the plus line, at the base of Q1 and at both ends of the LED. Write down the expected value next to each one.",
+            "Repair one fault, measure again, and only then look for the next one.",
+            "The last fault isn't something missing. It's a value that doesn't fit. Compare it with the [task *A night light*](#/lab/night-light).",
+            "Prove it: bright light, LED off. Dark, LED on with 5 to 20 mA.",
+            "Write a repair report: symptom, measurements, cause, repair, how to prevent it. A stranger should be able to follow it."
           ]
         }
       },
@@ -1268,13 +1346,13 @@
             text 17.4,4.4 "copper on the other side" small left
           `,
           "**The words you need:** a **footprint** is the pattern of pads for one part. A **trace** is a copper line. A **via** is a hole with copper inside that connects both sides. The **silkscreen** is the white print. **Gerber** files are what the factory gets.",
-          "**The way to a board**, for example with the free program [KiCad](https://www.kicad.org):",
-          "1. **Diagram.** Draw it and let the program check it (ERC).\n2. **Footprints.** Choose one for each part. Print it on paper at 100 % and lay the real part on it.\n3. **Placement.** This is 80 % of the work. Plugs at the edge, parts that belong together close together, hot ones away from sensors.\n4. **Traces.** First the power, then sensitive signals, then the rest.\n5. **Ground plane.** Fill the free area with copper that's connected to ground. It shortens every way back and calms the circuit.\n6. **Check** with the design rules (DRC), then with your own eyes, then with somebody else's.\n7. **Export and order.** Look at the Gerber files in a viewer before you pay.",
+          "**How companies get to a board.** They use special drawing programs. You do the planning part of it, with your own small program:",
+          "1. **Diagram.** It's drawn, and the program checks it (ERC).\n2. **Footprints.** Every part gets one, with the measurements from its datasheet.\n3. **Placement.** This is 80 % of the work. Plugs at the edge, parts that belong together close together, hot ones away from sensors.\n4. **Traces.** First the power, then sensitive signals, then the rest.\n5. **Ground plane.** The free area is filled with copper that's connected to ground. It shortens every way back and calms the circuit.\n6. **Check** with the design rules (DRC), then with your own eyes, then with somebody else's.\n7. **Export.** Somebody looks at the Gerber files in a viewer before the factory gets them.",
           "**Rules that good boards follow:**",
           "| Rule | Why |\n|---|---|\n| 100 nF right next to the supply pin of each chip | it only helps when it's close |\n| Wide traces for power: about 0.3 mm for 1 A, 0.8 mm for 2 A | thin copper gets hot and loses voltage |\n| 0.2 mm or more between traces | every cheap factory can do that |\n| 0.5 mm distance to the edge | the board gets cut there |\n| Test points for the supply and the important signals | you'll be glad to have them |\n| Name, version and date on the silkscreen | in half a year, there will be three versions |"
         ],
         why: "A board turns a pile of wires into a product. It's smaller, survives a fall, and the tenth one is as good as the first.",
-        safety: "Order your boards instead of etching them at home. The acids used for that are dangerous to your skin and eyes, and they don't belong in the sink. And don't design boards for wall power. The distances for that are regulated by law, for good reasons.",
+        safety: "Etching boards at home needs acids that are dangerous to skin and eyes. Companies make boards in closed machines. Boards for wall power follow distances that are regulated by law, so they aren't part of this course at all.",
         demo: {
           text: "How wide does a trace have to be? This calculator uses the formula from the IPC-2221 standard for copper of 0.035 mm on the outside of the board.",
           explorer: {
@@ -1307,7 +1385,7 @@
             { task: "Where does the temperature sensor go?", answer: "At the edge, far away from the regulator and the processor. Best with a slot in the board between them. Otherwise it measures the heat of your own circuit." },
             { task: "The footprint library offers *TO-92* and *TO-92 inline wide*. How do you find out which one fits?", answer: "Look at the drawing of the case in the datasheet, compare the distances, print the board at 100 % and push the real part through the paper. Wrong footprints are the most common reason for a second version." },
             { task: "Two traces have to cross, and you only have one layer left. What do you do?", answer: "Go through a via to the other side, pass under the other trace, and come up again. Crossing on the same side would be a short circuit." },
-            { task: "The design check shows no faults. Can you order?", answer: "Not yet. It only checks distances and connections. It doesn't know whether your plug is upside down, whether a screw hits a trace, or whether the text is readable. Look at every side, and sleep on it for one night." }
+            { task: "The design check shows no faults. Can the factory start?", answer: "Not yet. It only checks distances and connections. It doesn't know whether your plug is upside down, whether a screw hits a trace, or whether the text is readable. Look at every side, and sleep on it for one night." }
           ]
         },
         exercise: {
@@ -1383,25 +1461,43 @@
           ] }
         ],
         project: {
-          title: "Your own circuit board",
+          title: "Your own circuit board, as a plan",
           brief: [
-            "Turn one of your circuits into a real board. Good candidates: the temperature monitor, the night light, the power supply for your breadboard, or something you've always wanted.",
-            "You don't have to order it to pass this project. But the files have to be ready, so that you could. Drawing it is half of the learning. Finding your own mistakes is the other half."
+            "Plan the board for one of your circuits, for example the temperature monitor or the night light. You don't order or build it. The plan is the project: widths, places, and a review that finds the mistakes before they cost money.",
+            "Test the circuit in the [Circuit Lab](#/lab/electronics/pcb-design) first. Then a program in the Coding Workspace works out the traces."
           ],
-          parts: ["Computer with [KiCad](https://www.kicad.org) (free)", "The datasheets of all your parts, for the footprints", "A printer, to test it on paper", "If you order it: the boards, the parts, and an iron"],
-          simulate: "KiCad shows your board in 3D from all sides. It's the best way to find plugs that are upside down.",
-          safety: "Choose a circuit with 12 V or less. If you solder the board, the safety rules of the soldering lesson apply.",
+          kind: "python",
+          files: {
+            "main.py": code`
+              # Every trace of the board: name, current in amperes, length in millimeters
+              traces = [
+                  ("battery to switch", 0.5, 30),
+                  ("LED", 0.015, 20),
+                  ("sensor", 0.0001, 45),
+              ]
+
+              # How wide does a trace have to be, if it may get 10 degrees warmer?
+              # The formula is an old industry rule (IPC-2221) for outside layers and normal copper.
+              def width(amps, warmer=10):
+                  area = (amps / (0.048 * warmer ** 0.44)) ** (1 / 0.725)     # in square mils
+                  return max(0.15, area / 1.378 * 0.0254)                     # in mm. Below 0.15 mm it gets expensive
+
+              for name, amps, length in traces:
+                  print(f"{name}: at least {width(amps):.2f} mm wide")
+
+              # Your turn: the resistance of each trace, the volts lost on it, and a warning above 0.1 V
+            `
+          },
+          lab: "",
           steps: [
-            "Choose a circuit that already works on a breadboard. Never put an untested circuit on a board.",
-            "Write the requirements: size, mounting holes, plugs, currents. Which traces carry more than 0.5 A?",
-            "Draw the diagram in KiCad and fix all warnings of the ERC.",
-            "Choose the footprints. Print them at 100 % and test them with the real parts.",
-            "Place the parts. Take a break. Place them again, better.",
-            "Draw the power traces first, with the calculated width. Then the signals, then the ground plane.",
-            "Run the DRC. Then do your own design review with the table from this lesson, and let somebody else look at it too.",
-            "Look at the Gerber files in a viewer, and compare them with the diagram, one connection after the other.",
-            "If you order it: build one board, test it block by block, and list the changes for version 2.",
-            "Fill in the report. Upload the pictures of the diagram and the board, and explain three decisions you made."
+            "Choose a circuit and build it on the lab board. Never plan a board for a circuit that hasn't worked anywhere.",
+            "Write the requirements: size, mounting holes, plugs, currents.",
+            "Press *Open code* and write all traces of your circuit into the list, with the currents you measured.",
+            "Work out the resistance of each trace: `0.0000172 * length / (width * 0.035)` ohms, all in millimeters. How many volts get lost?",
+            "Write a parts list: name, value, size of the package, and where it stands (column and row).",
+            "Print the board as a map made of characters. Are plugs at the edge? Are the small capacitors right at their chips?",
+            "Do your own design review with the table from this lesson. Write down at least five questions and their answers.",
+            "Fill in the report, and explain three decisions you made."
           ]
         }
       }

@@ -45,6 +45,13 @@
       "Read blueprints and manuals, and find faults step by step",
       "Pass timed aptitude tests, and apply for an apprenticeship with confidence"
     ],
+    // Shown on the course page and on the last step of every lesson. js/pages/lesson.js and js/pages/courses.js draw it.
+    safety: [
+      "**You learn with your head here, not on a machine.** All tasks work on this page, on paper or with pictures. No task needs you to go to an elevator.",
+      "In real life, use elevators only as a normal passenger. Never open a panel, a hoistway door or a machine room, never pry or hold a door, and never climb out of a car. People die doing this.",
+      "If you're stuck in an elevator: press the alarm button, stay in the car, stay calm and wait for trained people.",
+      "This course is not a license and not a training for work on real equipment. That happens in an apprenticeship, next to a qualified mechanic."
+    ],
     modules: [] // filled by the files level-1.js to level-9.js
   });
 })();

@@ -65,7 +65,7 @@ window.MB = window.MB || {};
 
     // One row for each test
     const rows = el("tbody");
-    const examples = [["Current through the LED", "10 mA", "9.4 mA"], ["Works after 1 hour", "yes", "yes, 31 °C warm"], ["Light at 20 cm", "I can read", "a bit too dark"]];
+    const examples = [["Current through the LED", "10 mA", "9.4 mA"], ["Battery nearly empty (3 V)", "still shines", "2 mA, too dark"], ["Battery the wrong way round", "nothing breaks", "LED gets 9 V backward"]];
     const drawRows = (tests) => MB.fill(rows, tests.map((test, i) => el("tr", null,
       [["what", "What you tested"], ["expected", "Expected"], ["measured", "Measured"]].map(([key, words], n) => {
         const box = MB.input({ value: test[key], max: 160, "aria-label": `${words}, test ${i + 1}`, placeholder: examples[i]?.[n] ? `Such as: ${examples[i][n]}` : words, oninput: () => save((report) => { report.tests[i][key] = box.value; }) });
@@ -86,7 +86,7 @@ window.MB = window.MB || {};
       longField("requirements", "What does it have to do?", "Give numbers where you can: how bright, how long, how exact, how much current."),
       isFinal && longField("decisions", "Which three decisions were the most important?", "For each one: what did you choose, what was the other option, and what did you give up?"),
       el("div", null, el("h3", null, "Tests"),
-        el("p", { class: "hint" }, "Write the expected result before you measure. If you tested in a simulator, say so."),
+        el("p", { class: "hint" }, "Write the expected result before you measure. You measure in the Circuit Lab, or read the recording of the pretend board."),
         el("table", { class: "report-table" }, el("thead", null, el("tr", null, ["What you tested", "Expected", "Measured"].map((words) => el("th", { scope: "col" }, words)))), rows),
         MB.button({ label: "Add a test", icon: "plus", kind: "plain", small: true, onclick: addTest })),
       longField("faults", "What went wrong, and how did you find the cause?", "Something always goes wrong. Name the symptom, what you checked and what it was."),
@@ -101,11 +101,11 @@ window.MB = window.MB || {};
     const draw = () => {
       const { handedInAt } = latest();
       MB.fill(box, el("h2", null, "Hand in this project"),
-        el("p", null, "Send your report to Mountain Builders. The email is already written. Add a photo of the circuit yourself, because a website can't attach files for you."),
+        el("p", null, "Send your report to Mountain Builders. The email is already written. Add a screenshot of your circuit or your program yourself, because a website can't attach files for you."),
         MB.mailButtons({ subject: `Project: ${project.name}`, small: true, text: () => MB.report.text(latest()) }),
         handedInAt ? el("p", { class: "row" }, icon("circle-check", 18), `Handed in ${MB.timeAgo(handedInAt)}`)
           : MB.button({ label: "I sent it", icon: "check", kind: "plain", small: true, onclick: () => { change((p) => { p.handedInAt = Date.now(); }); MB.store.log("built", `Handed in the project "${project.name}"`, `#/projects/${project.id}`); draw(); } }),
-        el("p", { class: "hint" }, "Handing in is your choice and doesn't change your points. No teacher grades every project, so an answer can't be promised. If you're under 18, ask a parent or guardian first, and leave people and addresses out of your photos."));
+        el("p", { class: "hint" }, "Handing in is your choice and doesn't change your points. No teacher grades every project, so an answer can't be promised. If you're under 18, ask a parent or guardian first, and leave names and addresses out of your pictures."));
     };
     draw();
     return box;

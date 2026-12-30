@@ -69,7 +69,9 @@ window.MB = window.MB || {};
     // ---------- STEP 1 ----------
     // Your own video comes first, if there is one for this lesson (js/content/lesson-videos.js)
     // why = "Why it matters", shown right after the first paragraph. safety = what to watch out for.
-    const safetyBox = (words) => words && el("section", { class: "safety" }, icon("shield", 24), el("div", null, el("h3", null, "Safety first"), MB.markdown(words)));
+    // The electronics course happens only on the screen, so its box explains real dangers and doesn't give building instructions.
+    const isOnScreen = course.category === "electronics";
+    const safetyBox = (words) => words?.length > 0 && el("section", { class: "safety" }, icon("shield", 24), el("div", null, el("h3", null, isOnScreen ? "Danger in the real world" : "Safety first"), MB.markdown(words)));
     const explain = () => {
       const [first, ...rest] = [lesson.explain].flat();
       return [MB.lessonVideo(courseId, lessonId),
@@ -306,11 +308,13 @@ window.MB = window.MB || {};
         el("h3", { class: "build-title" }, icon("hammer", 22), isLevelProject ? `Level project: ${project.title}` : project.title),
         MB.markdown(project.brief),
         isLevelProject && el("p", null, el("strong", null, "This one counts for your level certificate. "), course.category === "electronics" ? "It needs a short engineering report, which you write on the project page." : "Finish every step, write what you learned, and mark it as complete on the project page."),
-        project.parts && [el("h3", null, "Parts"), el("ul", { class: "parts-list" }, project.parts.map((text) => el("li", null, MB.inline(text))))],
-        project.simulate && [el("h3", null, "No parts yet?"), MB.markdown(project.simulate)], // the same project in a simulator
-        safetyBox(project.safety),
+        isOnScreen && MB.onScreenNote(),
+        project.parts && [el("h3", null, "What you need"), el("ul", { class: "parts-list" }, project.parts.map((text) => el("li", null, MB.inline(text))))],
+        safetyBox([project.safety, course.safety].flat().filter(Boolean)),
         el("h3", null, "Steps"),
         el("ol", { class: "build-steps" }, project.steps.map((text) => el("li", null, MB.inline(text)))),
+        // project.lab = the circuit this project starts with. "" is an empty board.
+        project.lab !== undefined && el("div", { class: "row" }, MB.button({ label: "Open the Circuit Lab", icon: "zap", kind: mine ? "plain" : undefined, href: `#/lab/${courseId}/${lessonId}` })),
         mine
           ? el("div", { class: "build-mine panel-grey" },
             el("p", null, el("strong", null, mine.completedAt ? "You completed this project." : "You've started this project."), ` ${MB.projects.stepsDone(mine)} of ${MB.plural(mine.steps.length, "step")} done.`),

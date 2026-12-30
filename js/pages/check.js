@@ -115,9 +115,17 @@ window.MB = window.MB || {};
       [5, () => !(quiz?.length > 2) || new Set(quiz.map(({ options }) => options.findIndex((option) => option.right))).size > 1, "The right answer is always in the same place. Mix them up."],
       [6, () => isText(project.title) && Array.isArray(project.brief) && isText(project.brief) && isText(project.steps), "The project needs a title, a brief (a list of paragraphs) and steps."],
       [6, () => !project?.files || hasMainFile(project), "The project has files, so it needs a kind and its main file."],
+      [6, () => course.category !== "electronics" || (project.lab !== undefined || project.kind) && !project.parts, "Electronics happens only on the screen: the project needs lab (a circuit, or \"\" for an empty board) or a kind of code, and no parts to buy."],
+      [6, () => !project?.lab || !labProblem(project.lab), `The circuit for the lab doesn't fit: ${project?.lab ? labProblem(project.lab) : ""}`],
       ...linkRules([[lesson.explain, lesson.why, lesson.safety], demo, practice, exercise, quiz, project]),
       ...drawingRules([lesson.explain, demo, practice, exercise, quiz, project])
     ];
+  };
+
+  // Does a circuit fit on the board of the Circuit Lab, with only parts from its shelf? Gives back what went wrong.
+  const labProblem = (text) => {
+    const lost = text.trim().split("\n").length - MB.labText(text).split("\n").length;
+    return lost ? `${MB.plural(lost, "part")} can't be shown on the board.` : "";
   };
 
   // Links to other pages of this site, such as [Loops](#/lesson/python-foundations/loops)
@@ -126,6 +134,7 @@ window.MB = window.MB || {};
     if (page === "lesson") return MB.findLesson(first, second);
     if (page === "course") return MB.findCourse(first);
     if (page === "courses" && first) return MB.findCategory(first);
+    if (page === "lab" && first) return second ? MB.findLesson(first, second) : MB.labTasks.some((task) => task.id === first);
     return page in MB.pages || page === "";
   };
   const linkRules = (steps) => steps.flatMap((part, i) =>
@@ -145,6 +154,13 @@ window.MB = window.MB || {};
     Object.entries(MB.lessonVideos).forEach(([place, video]) => {
       if (!MB.findLesson(...place.split("/"))) problems.push(`lesson-videos.js: there is no lesson called "${place}".`);
       else if (!MB.lessonVideo(...place.split("/"))) problems.push(`lesson-videos.js: the link for "${place}" isn't a YouTube link or an mp4 or webm file: ${video?.link || "nothing"}`);
+    });
+    // Practice tasks of the Circuit Lab: the start may not pass, the solution has to
+    MB.labTasks.forEach((task) => {
+      const passes = (text) => MB.checkLabTask(task, text).every((goal) => goal.passed);
+      if (labProblem(task.start || "") && task.start) problems.push(`lab-tasks.js: the start of "${task.id}" doesn't fit on the board.`);
+      if (passes(MB.labText(task.start))) problems.push(`lab-tasks.js: the start of "${task.id}" already passes, so there is nothing to solve.`);
+      if (!passes(MB.labText(task.solution))) problems.push(`lab-tasks.js: the solution of "${task.id}" doesn't pass.`);
     });
     MB.showcase.forEach((one) => {
       if (one.permission !== true) problems.push(`showcase.js: "${one.title}" is hidden, because it doesn't say  permission: true .`);

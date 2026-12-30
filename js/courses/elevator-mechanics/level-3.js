@@ -1,9 +1,8 @@
 // level-3.js = Elevator Mechanics, level 3: electricity (modules 11 to 15 of the curriculum).
-// Everything a student builds here runs on batteries of 9 V or less. Never add wall power.
+// Students build only on the screen: in the lessons and in the Circuit Lab. Never add a task with real electricity.
 (() => {
   const { q, n, p, sites } = MB.write;
   const { code, lessonCircuit: circuit, lessonLadder: ladder } = MB;
-  const battery = "Use batteries of 9 V or less, never a wall outlet. Take the battery off before you change something. If a part gets warm, disconnect it.";
 
   MB.addLevel("elevator-mechanics", {
     title: "Electricity",
@@ -39,7 +38,7 @@
           "What hurts is the current through the body. About 1 mA tingles. From about 10 mA, muscles cramp and people may not be able to let go. About 100 mA through the chest can stop the heart, and burns and falls come on top. Wall power can easily push that much through a person. Dry skin protects a little, wet skin hardly at all."
         ],
         why: "Doors, motors, brakes, lights and safety circuits of an elevator all run on electricity. This lesson is the language for everything that follows.",
-        safety: "In this course you work only with batteries of 9 V or less. Work on wall power and in machine rooms belongs to trained people who first switch it off, lock it and test that it's dead.",
+        safety: "In this course you work only on the screen. Please don't try the circuits with real parts. Work on wall power and in machine rooms belongs to trained people who first switch it off, lock it and test that it's dead.",
         terms: [["Voltage", "The push between two points, in volts"], ["Current", "The flow of charge, in amps"], ["Resistance", "What holds the current back, in ohms"], ["Power", "Voltage × current, in watts"], ["DC", "Direct current: always the same direction"], ["AC", "Alternating current: changes its direction, 60 Hz in the US"]],
         worked: [
           { title: "a lamp", text: "A 24 V lamp draws 0.5 A.", steps: ["`P = V × I = 24 × 0.5 =` **12 W**.", "In 10 hours it uses `12 × 10 = 120 Wh = 0.12 kWh`."] },
@@ -67,7 +66,7 @@
           q("Which of these is a good insulator?", 2, ["Aluminum", "A good conductor."], ["Salt water", "It conducts."], ["Dry rubber", "That's why cables and gloves are made of it."]),
           q("Why does alternating current travel over the country?", 0, ["A transformer can change its voltage easily", "High voltage means small current and small losses."], ["It isn't dangerous", "It is, very much."], ["It doesn't need wires", "It does."])
         ],
-        project: { title: "Energy detective", brief: ["Find out what the electricity in your home does, only by reading labels."], steps: ["Read the labels of eight devices: volts, amps, watts.", "Calculate the missing value for each one.", "Estimate the hours per day and calculate kWh per month.", "Look at an electric bill for the price per kWh, and calculate the cost.", "Which one surprised you?"], safety: "Only read labels from outside. Don't open devices and don't pull plugs that others need." },
+        project: { title: "Energy detective", brief: ["Find out what electricity in a home costs. These are typical labels, so you don't have to look for them behind your devices.", "| Device | Label | Hours per day |\n|---|---|---|\n| Refrigerator | 120 V, 1.3 A | 8 |\n| TV | 120 V, 100 W | 4 |\n| Microwave | 120 V, 1,100 W | 0.25 |\n| Space heater | 120 V, 12.5 A | 3 |\n| Router | 12 V, 1 A | 24 |\n| LED lamp | 120 V, 9 W | 5 |"], steps: ["Calculate the missing value for each device: volts, amps or watts.", "Calculate the kWh per month (30 days).", "Use 17 cents per kWh, or the price from an electric bill, and calculate the cost of each one.", "Order them by cost. Which one surprised you?", "The heater runs on a circuit with a 15 A breaker. How many amps are left for everything else?"] },
         summary: ["Voltage pushes, current flows, resistance holds back.", "Current needs a closed loop.", "P = V × I.", "The current through the body is what kills. Trained people work on circuits that are switched off, locked and tested."],
         resources: [sites.circuits("direct-current/chpt-1/static-electricity/", "Basic concepts"), sites.engineering]
       },
@@ -98,7 +97,7 @@
           `
         ],
         why: "A coil that should have 200 Ω measures 20 Ω. Ohm's law tells you at once that ten times the current will flow, and why the fuse blew.",
-        safety: "Practice measuring only on batteries. A meter used the wrong way on wall power can explode in your hand.",
+        safety: "You practice measuring on the screen, in the lesson and in the Circuit Lab. A real meter used the wrong way on wall power can explode in your hand.",
         terms: [["Ohm's law", "V = I × R"], ["Multimeter", "Measures voltage, current and resistance"], ["Continuity", "A connection with almost no resistance. The meter beeps"], ["OL", "Over limit: too big to show, or an open circuit"], ["Clamp meter", "Measures the current from outside, around one wire"]],
         worked: [
           { title: "a relay coil", text: "A relay coil for 24 V has 480 Ω.", steps: ["`I = V ÷ R = 24 ÷ 480 = 0.05 A` = **50 mA**.", "`P = V × I = 24 × 0.05 =` **1.2 W**."] },
@@ -126,7 +125,7 @@
           q("Before you measure ohms, you...", 1, ["turn the voltage up", "The meter brings its own small voltage."], ["switch the power off and check that it's dead", "Otherwise the value is wrong and the meter is at risk."], ["touch both tips with your fingers", "Then you measure yourself too."]),
           q("The display shows 1.2 kΩ. That's...", 1, ["1.2 Ω", "Don't miss the k."], ["1,200 Ω", "kilo = 1,000."], ["12,000 Ω", "One zero too many."])
         ],
-        project: { title: "Ohm's law on the kitchen table", brief: ["Prove the law yourself with a battery, resistors and a cheap multimeter. No parts? Use the circuit on step 2 of this lesson, or PhET."], steps: ["Measure the real voltage of a 9 V battery.", "Take three resistors of 1 kΩ or more. Calculate the current for each one.", "Connect them one after the other and measure.", "Make a table: calculated, measured, difference in percent.", "Why aren't they exactly equal? Look at the tolerance ring."], safety: battery },
+        project: { title: "Ohm's law in the lab", lab: "battery 2,2 2,8 B1 9V\nammeter 2,2 7,2 A1\nresistor 12,2 12,8 R1 1k\nwire 7,2 12,2\nwire 2,8 12,8", brief: ["Prove the law yourself in the [Circuit Lab](#/lab/elevator-mechanics/ohms-law): a battery, a resistor and a current meter, all on the screen."], steps: ["Calculate the current for 1 kΩ, 2.2 kΩ and 4.7 kΩ at 9 V.", "Click R1, choose each value, and read A1. Make a table: calculated, measured.", "Do it again with 12 V.", "Measure the volts at R1 with the red and the black probe. Divide by the current. What do you get?", "Real resistors have a tolerance of 5%. Between which two values can a real 1 kΩ resistor lie, and what does that do to the current?"] },
         summary: ["V = I × R, in volts, amps and ohms.", "P = V × I and P = I² × R.", "Voltage next to the part, current in the loop, ohms with the power off.", "Double current means four times the heat."],
         resources: [sites.circuits("direct-current/chpt-2/voltage-current-resistance-relate/", "Ohm's law"), sites.phet]
       },
@@ -190,7 +189,7 @@
           q("In a series circuit, R1 is twice as big as R2. Which gets more voltage?", 2, ["R2", "The smaller one gets less."], ["Both the same", "Only the current is the same."], ["R1, twice as much", "Same current, twice the resistance."]),
           q("What is dangerous about a short circuit?", 1, ["No current flows any more", "That's an open circuit."], ["The current gets extremely high", "Almost no resistance. Wires get hot until the fuse cuts them off."], ["The voltage doubles", "It breaks down instead."])
         ],
-        project: { title: "Two circuits side by side", brief: ["Build both kinds with a battery and two small lamps or LEDs with resistors, or on paper and in PhET."], steps: ["Draw the series circuit and the parallel circuit.", "Predict: which one is brighter? What happens if you take out one lamp?", "Build them and check your predictions.", "Measure the voltages at each part.", "Write down two things at home that are in parallel, and explain how you know."], safety: battery },
+        project: { title: "Two circuits side by side", lab: "", brief: ["Build both kinds in the [Circuit Lab](#/lab/elevator-mechanics/series-parallel), with a 9 V battery and two lamps each."], steps: ["Predict: in which circuit are the lamps brighter? What happens if you take out one lamp?", "Build the series circuit: battery and two lamps in one loop.", "Build the parallel circuit next to it, with a battery of its own.", "Click each lamp and note its volts and amps. Were you right?", "Delete one lamp in each circuit. What happens to the other one? *Undo* brings it back.", "Write down two things in a home that are in parallel, and explain how you know."] },
         summary: ["Series: same current, resistances add, voltage is shared.", "Parallel: same voltage, currents add, total smaller than the smallest.", "Across an open in series you measure the full voltage.", "Safety contacts belong in series."],
         resources: [sites.circuits("direct-current/chpt-5/what-are-series-and-parallel-circuits/", "Series and parallel"), sites.phet]
       },
@@ -258,7 +257,7 @@
           q("In the lesson's circuit, R2 opens. What does the voltage at R3 do?", 2, ["It falls to 0", "R3 still has its path."], ["It stays at 6 V", "The share of R1 changes."], ["It rises", "The remaining resistance is bigger and gets more of the voltage."]),
           q("How do you check your results?", 0, ["Currents at a junction and voltages in a loop have to add up", "Kirchhoff's two rules."], ["All currents have to be equal", "Only in series."], ["The sum of all resistors is the total", "Only in series."])
         ],
-        project: { title: "Design a puzzle", brief: ["Whoever can invent a problem has understood it."], steps: ["Draw a circuit with four resistors, two of them in parallel. Choose values that give round numbers.", "Solve it completely: total, all voltages, all currents.", "Check it with PhET or with the electronics workbench of this Academy.", "Add a fault: one resistor open. Calculate again.", "Give it to a friend and let them find the fault from your readings."] },
+        project: { title: "Design a puzzle", lab: "", brief: ["Whoever can invent a problem has understood it. The [Circuit Lab](#/lab/elevator-mechanics/combination-circuits) checks your solution."], steps: ["Draw a circuit with four resistors, two of them in parallel.", "Solve it completely: total, all voltages, all currents.", "Build it in the lab and compare every number.", "Add a fault: delete one resistor. Calculate again, then compare.", "Write the readings down as a puzzle: which resistor is missing? Solve it again next week."] },
         summary: ["Simplify until one resistor is left, then go back.", "Series shares one end alone, parallel shares both ends.", "Check with Kirchhoff.", "A fault changes readings in other places too."],
         resources: [sites.circuits("direct-current/chpt-7/what-is-a-series-parallel-circuit/", "Series-parallel circuits")]
       },
@@ -326,7 +325,7 @@ rung K1 -> Motor`,
           q("Why doesn't a transformer work with a battery?", 1, ["The voltage is too small", "Small AC voltages work fine."], ["It needs a changing current", "Only a changing magnetic field pushes current in the second coil."], ["The battery has no ground", "That's not needed."]),
           q("One phase of a three-phase motor is missing. What do you notice?", 2, ["It runs faster", "It loses power."], ["Nothing", "It's very easy to hear."], ["It hums, gets hot and hardly turns", "The overload relay should switch it off."])
         ],
-        project: { title: "Protection tour", brief: ["Find out what protects you at home, only by looking."], steps: ["Look at the outside of your home's breaker panel. Write down five breakers with their amps. Leave the cover on.", "Find a GFCI outlet, usually in the bathroom or kitchen. Its test button may be pressed.", "Find three plugs with a ground pin and three without. What is different about the devices?", "Draw the path of the current if a hot wire touched the metal case of a washing machine.", "Explain to a family member why a bigger fuse is a bad idea."], safety: "Look only. The panel cover stays on, and nothing gets unscrewed." },
+        project: { title: "Protection tour", brief: ["Find out what protects people in a home. Everything you need is in this table and in pictures on the internet. The real panel stays closed.", "| Protection | What it notices | Typical value |\n|---|---|---|\n| Breaker | too much current | 15 or 20 A |\n| GFCI outlet | current that leaks away, for example through a person | about 5 mA |\n| Ground pin | gives a fault a safe way, so the breaker trips | - |"], steps: ["Search for a picture of an open breaker panel with labels. Name five things you know from this lesson.", "A hair dryer falls into water. Which of the three protections reacts, and why not the breaker?", "Which kinds of devices have a ground pin, and which don't? Look at pictures and find the rule.", "Draw the path of the current if a hot wire touched the metal case of a washing machine.", "Write three sentences for a family member: why a bigger fuse is a bad idea."] },
         summary: ["NO closes when used, NC opens. Safety uses NC.", "A relay lets a small current switch a big one.", "Fuses and breakers protect cables, overload relays protect motors, GFCI and ground protect people.", "Transformer: voltages behave like the turns."],
         resources: [sites.engineering, sites.circuits("digital/chpt-5/relay-construction/", "Relays")]
       },

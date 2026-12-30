@@ -9,7 +9,7 @@ window.MB = window.MB || {};
   const run = async (button, problem, work) => {
     problem.textContent = "";
     button.disabled = true;
-    try { await work(); } catch (error) {
+    try { await work(); return true; } catch (error) {
       if (!MB.account.closedByStudent(error)) problem.textContent = MB.account.explain(error);
     } finally { button.disabled = false; }
   };
@@ -105,8 +105,9 @@ window.MB = window.MB || {};
       if (!answer) return;
       ({ password } = answer);
     }
-    await run(button, problem, async () => { await account.remove(password); MB.toast("Your account was deleted"); });
+    return run(button, problem, async () => { await account.remove(password); MB.toast("Your account was deleted"); });
   };
+  MB.deleteAccount = deleteAccount; // the page "Delete my data" uses it too
 
   // The line for problems comes from the page, so a message survives when this part is drawn again
   const signedIn = (problem) => {
@@ -127,13 +128,17 @@ window.MB = window.MB || {};
           act({ label: "Save now", icon: "save", kind: "plain" }, () => account.saveNow()),
           act({ label: "Sign out", kind: "plain" }, leaveAccount)),
         el("div", { class: "danger-zone" }, el("p", null, "Delete your account and the online copy of your work."),
-          MB.button({ label: "Delete account", icon: "trash-2", kind: "danger", small: true, onclick: (event) => deleteAccount(event.currentTarget, problem) }))));
+          MB.button({ label: "Delete account", icon: "trash-2", kind: "danger", small: true, onclick: (event) => deleteAccount(event.currentTarget, problem) })),
+        el("p", { class: "hint" }, el("a", { href: "#/delete-data" }, "Delete everything we have about you"))));
   };
 
   // ==================== THE PAGE ====================
   MB.pages.account = () => {
     const { account } = MB;
     if (!account.on) return { title: "Account", content: MB.emptyState({ icon: "user", heading: "h1", title: "Accounts aren't open yet", text: "You don't need one. Every lesson works without it, and your work is saved in this browser.", action: MB.button({ label: "Go to the courses", href: "#/courses" }) }) };
+
+    if (!MB.consent.allowed && account.state !== "in" && account.state !== "loading") return { title: "Account", content: [
+      MB.pageHeader({ title: "Account", text: "Keep your progress and projects, and go on with them on any device." }), MB.consentNeeded()] };
 
     const place = el("div", { class: "stack-wide" });
     const problem = alertLine();
@@ -160,7 +165,7 @@ window.MB = window.MB || {};
               el("li", null, el("strong", null, "You don't need an account. "), "Every lesson works without one."),
               el("li", null, el("strong", null, "Saved online: "), "your name, progress, notes, projects, prompts and certificates."),
               el("li", null, el("strong", null, "Only in this browser: "), "your chats, background and settings."),
-              el("li", null, el("strong", null, "You can leave at any time. "), "Deleting your account also deletes the online copy. ", el("a", { href: "#/privacy" }, "More about privacy")))))
+              el("li", null, el("strong", null, "You can leave at any time. "), "Deleting your account also deletes the online copy. ", el("a", { href: "#/privacy" }, "More about privacy"), ". ", el("a", { href: "#/delete-data" }, "Delete my data")))))
       ]
     };
   };

@@ -139,3 +139,44 @@
   .report-table thead { display: none; }
   .report-table tr { margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 }
+
+/* ---------- THE CIRCUIT LAB ---------- */
+.lab-note { display: flex; gap: 11px; padding: 11px 14px; background: var(--grey-1); border: 1px solid var(--line); border-radius: var(--corner); }
+.lab-note .icon { flex: none; margin-top: 2px; }
+.lab-shelf { display: grid; gap: 10px; }
+.lab-shelf summary { min-height: 32px; font-size: .9375rem; }
+.lab-shelf details[open] > summary { margin-bottom: 8px; }
+.lab-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 8px; }
+.lab-tool { display: grid; grid-template-rows: 34px auto; justify-items: center; align-items: center; gap: 4px; min-height: 68px; padding: 7px 5px; background: var(--white); border: 1px solid var(--edge); border-radius: var(--corner); cursor: pointer; font-size: .8125rem; font-weight: 600; line-height: 1.2; }
+.lab-tool:hover { background: var(--grey-2); }
+.lab-tool[aria-pressed="true"] { border-color: var(--black); box-shadow: 0 0 0 2px var(--black); background: #eef3f7; }
+.lab-tool svg.circuit { max-width: 72px; max-height: 34px; width: auto; }
+.lab-tools-hand .lab-tool, .meter .lab-tool { display: flex; justify-content: center; min-height: 44px; padding: 6px 14px; font-size: .9375rem; }
+.lab-tools-hand { display: flex; }
+.lab-status { font-weight: 600; min-height: 1.5em; }
+.lab-board { border: 1px solid var(--line); border-radius: var(--corner); padding: 0; }
+.lab-board svg { min-width: 560px; width: 100%; max-width: 860px; }
+.lab-board[data-tool="place"] svg { cursor: crosshair; }
+.lab-dots circle { fill: #b9c3cb; }
+.lab-mark { fill: none; stroke: #257de0; stroke-width: 2.5; }
+.lab-mark-first { fill: rgb(37 125 224 / .35); }
+.lab-mark-cursor { stroke: var(--black); stroke-dasharray: 4 3; }
+.lab-below { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; align-items: start; }
+.lab-part { display: grid; gap: 12px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: var(--corner); }
+.lab-part input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--black); }
+.lab-part .field label { display: flex; justify-content: space-between; gap: 12px; }
+.lab-now { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lab-list { display: grid; gap: 6px; margin-top: 10px; }
+.lab-item { display: flex; flex-wrap: wrap; gap: 4px 12px; width: 100%; min-height: 40px; padding: 7px 12px; background: var(--white); border: 1px solid var(--line); border-radius: var(--corner); text-align: left; cursor: pointer; }
+.lab-item[aria-pressed="true"] { border-color: var(--black); }
+.lab-group { margin: 16px 0 8px; }
+.lab-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px 18px; }
+.lab-tasks li { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.lab-tasks [aria-current="page"] { font-weight: 700; }
+.lab-next { margin-top: 14px; }
+/* On a phone, the parts stand in one row that slides sideways, so the board isn't far below them */
+@media (max-width: 600px) {
+  .lab, .lab-shelf { grid-template-columns: minmax(0, 1fr); } /* the row may not push the page wider */
+  .lab-shelf .lab-tools:not(.lab-tools-hand) { display: flex; overflow-x: auto; padding: 3px; }
+  .lab-shelf .lab-tools:not(.lab-tools-hand) .lab-tool { flex: 0 0 82px; }
+}

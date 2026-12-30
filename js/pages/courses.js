@@ -189,6 +189,8 @@ window.MB = window.MB || {};
               el("h2", null, "What you'll be able to do"),
               el("ul", { class: "goals" }, course.objectives.map((goal) => el("li", null, icon("check", 17), goal)))),
             extras && el("section", { class: "panel" }, el("h2", null, "Before you start"), extras.foundations.map((text) => el("p", null, MB.inline(text)))),
+            // The safety rules of a course about real machines, such as elevators
+            course.safety && el("section", { class: "safety" }, icon("shield", 24), el("div", null, el("h2", null, "Safety first"), MB.markdown(course.safety))),
             extras && resultPanel(course),
             stats.finished && el("section", { class: "panel" }, el("h2", null, "You finished the course"), MB.shareMore("Tell others", {
               small: "Course finished", title: course.title, feedback: false,

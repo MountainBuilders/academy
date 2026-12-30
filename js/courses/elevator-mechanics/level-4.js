@@ -1,9 +1,8 @@
 // level-4.js = Elevator Mechanics, level 4: electronics (modules 16 to 19 of the curriculum).
-// Everything a student builds here runs on batteries of 9 V or less.
+// Students build only on the screen: in the lessons and in the Circuit Lab.
 (() => {
   const { q, n, p, sites } = MB.write;
   const { code, lessonCircuit: circuit, lessonTrade: trade } = MB;
-  const battery = "Use batteries of 9 V or less, never a wall outlet. Take the battery off before you change something.";
 
   MB.addLevel("elevator-mechanics", {
     title: "Electronics",
@@ -64,7 +63,7 @@
           q("A drive has been switched off for ten seconds. Is it safe to touch inside?", 2, ["Yes, off is off", "Capacitors stay charged."], ["Yes, with dry hands", "Hundreds of volts don't care."], ["No, its capacitors can still be charged", "Wait as the manufacturer says, then a trained person measures."]),
           q("Which part is a switch without moving parts?", 2, ["A relay", "It has a moving contact."], ["A fuse", "It opens only once."], ["A transistor", "It switches millions of times without wear."])
         ],
-        project: { title: "Dissect a dead gadget", brief: ["Look at real parts on a real board. Use a small device that ran on batteries only, such as a broken toy or remote control."], steps: ["Take out the batteries and open it.", "Find and photograph: resistors, capacitors, diodes or LEDs, transistors, chips.", "Look for the letters on the board: R, C, D, Q, U.", "Draw a block diagram: input, processing, output.", "Look for damage: burns, cracks, domed capacitors, rust at the contacts."], safety: "Only devices that ran on batteries. Nothing with a power plug, no monitors, no chargers, no lithium batteries." },
+        project: { title: "Read a board from a picture", brief: ["Look at real parts without opening anything. Repair websites and encyclopedias have sharp pictures of circuit boards."], steps: ["Search for a picture of a simple circuit board, for example of a remote control.", "Find: resistors, capacitors, diodes or LEDs, transistors, chips.", "Look for the letters on the board: R, C, D, Q, U.", "Draw a block diagram: input, processing, output.", "Search for pictures of damaged boards: burns, cracks, domed capacitors, rust at the contacts. Write down how you'd recognize each one."], safety: "Pictures only. Don't open any device for this, also not a broken one." },
         summary: ["Electricity brings energy, electronics processes signals.", "R limits, C stores, D directs, Q switches, U thinks.", "R = (supply − LED voltage) ÷ current.", "A coil needs a flyback diode. A capacitor may still be charged."],
         resources: [sites.circuits("semiconductors/", "Semiconductors"), sites.engineering]
       },
@@ -217,7 +216,7 @@
           "1. What exactly doesn't work? What still works?\n2. Look, listen, smell. With the power off, where that's required.\n3. Is the supply voltage there?\n4. Halve, measure, write down.\n5. Repair by a qualified person. Then test **all** functions, and ask why it broke."
         ],
         why: "An hour of standstill in a hospital is expensive and dangerous. A mechanic with a method finds in ten minutes what someone who guesses doesn't find in a day.",
-        safety: "You practice on batteries and on the screen. Measuring inside elevator equipment is work for qualified people with the right training, meters and protection. An apprentice only does it under their direction.",
+        safety: "You practice only on the screen. Measuring inside elevator equipment is work for qualified people with the right training, meters and protection. An apprentice only does it under their direction.",
         terms: [["Fault", "The cause: a broken part or connection"], ["Symptom", "What you notice of it"], ["Half-split", "Cutting the search area in two with each measurement"], ["Data sheet", "The manufacturer's document with all values"], ["Tolerance", "How far a value may be off"]],
         worked: [
           { title: "a chain with 24 V", text: "From minus you measure: 24 V at point 1, 24 V at point 2, 24 V at point 3, 0 V at point 4.", steps: ["Up to point 3 all is well.", "At point 4 the voltage is gone.", "The open is **between point 3 and point 4**.", "Prove it: across that contact you'll measure 24 V."] },
@@ -274,7 +273,7 @@
           q("The data sheet says 1,000 Ω ± 5%. You measure 1,060 Ω.", 2, ["Fine", "950 to 1,050 is allowed."], ["The part is shorted", "Then it would be near 0."], ["Out of tolerance", "It's 6% off."]),
           q("What comes first in troubleshooting?", 2, ["Replace the most expensive part", "That's guessing with money."], ["Measure everything", "Without a question, numbers don't help."], ["Find out exactly what doesn't work, and what still does", "That already rules out most of it."])
         ],
-        project: { title: "The fault report", brief: ["Let somebody hide a fault from you, find it, and write a report like a professional."], steps: ["Build a small battery circuit with a switch, a resistor and an LED, or use the workbench on this page.", "Ask someone to put in one fault while you look away: a loose wire, a turned LED, a wrong resistor.", "Write down the symptom before you touch anything.", "Measure, and note each step: where, expected, measured, conclusion.", "Prove the fault, repair it, and test everything.", "Write the report on one page: symptom, steps, cause, repair, test."], safety: battery },
+        project: { title: "The fault report", lab: "battery 1,1 1,9 B1 9V\nswitch 1,1 4,1 S1 closed\nwire 4,1 12,1\nresistor 7,1 7,5 R1 1M\nled 7,5 7,9 D1 green\nresistor 12,1 12,4 R2 470\nled 12,5 12,9 D2 red\nwire 1,9 12,9", brief: ["This panel in the [Circuit Lab](#/lab/elevator-mechanics/electronic-troubleshooting) has two signal lamps, and both stay dark although the switch is closed. **Each branch has one fault.** Find them, and write a report like a professional."], steps: ["Write down the symptom before you touch anything.", "Put the black probe on minus and leave it there. Measure along each branch with the red one.", "Note each step: where, expected, measured, conclusion.", "Repair the first branch and test it. Then do the second one.", "Test everything: both lamps on, 10 to 20 mA each, and both off when the switch is open.", "Write the report on one page: symptom, steps, cause, repair, test."] },
         summary: ["A good closed contact shows 0 V, an open one the full voltage.", "Halve the search area.", "Compare with the data sheet and its tolerance.", "After the repair: test everything, and ask why."],
         resources: [sites.circuits("direct-current/chpt-5/component-failure-analysis/", "Component failure analysis")]
       }

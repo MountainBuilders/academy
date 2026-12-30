@@ -55,6 +55,9 @@ MB.config = {
   // Students write to this address to join, to send a certificate, a showcase project or lesson feedback.
   // Everybody who visits the site can see it.
   email: "mountainbuilderss@gmail.com",
+  // When somebody asks you to delete their data, the site promises an answer after this many days at the latest.
+  // Many privacy laws say one month. What you have to do then is in DELETE-DATA.md.
+  deleteDays: 30,
 
   // ---------- YOUR SOCIAL MEDIA ----------
   // Shown in the menu, below "Meet the founder" and on the Join page: [icon, name, link].

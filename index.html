@@ -81,6 +81,7 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/core/dom.js"></script>
   <script defer src="js/core/icons.js"></script>
+  <script defer src="js/core/consent.js"></script>
   <script defer src="js/core/store.js"></script>
   <script defer src="js/core/catalog.js"></script>
   <script defer src="js/core/router.js"></script>
@@ -97,6 +98,7 @@
   <script defer src="js/content/logo-data.js"></script>
   <script defer src="js/content/mountain-art.js"></script>
   <script defer src="js/content/challenges.js"></script>
+  <script defer src="js/content/lab-tasks.js"></script>
   <script defer src="js/content/lesson-videos.js"></script>
   <script defer src="js/content/showcase.js"></script>
   <script defer src="js/content/partners.js"></script>
@@ -131,6 +133,7 @@
 
   <!-- Components: pieces that several pages use -->
   <script defer src="js/components/ui.js"></script>
+  <script defer src="js/components/consent-bar.js"></script>
   <script defer src="js/components/mountain.js"></script>
   <script defer src="js/components/circuit-drawing.js"></script>
   <script defer src="js/components/exercise-drawing.js"></script>
@@ -139,6 +142,7 @@
   <script defer src="js/components/elevator-sim.js"></script>
   <script defer src="js/components/charts.js"></script>
   <script defer src="js/components/circuit-bench.js"></script>
+  <script defer src="js/components/circuit-lab.js"></script>
   <script defer src="js/components/breadboard.js"></script>
   <script defer src="js/components/code-editor.js"></script>
   <script defer src="js/components/output-panel.js"></script>
@@ -165,6 +169,7 @@
   <script defer src="js/pages/review.js"></script>
   <script defer src="js/pages/search.js"></script>
   <script defer src="js/pages/coding.js"></script>
+  <script defer src="js/pages/lab.js"></script>
   <script defer src="js/pages/chat.js"></script>
   <script defer src="js/pages/toolkit.js"></script>
   <script defer src="js/pages/tools.js"></script>
@@ -185,6 +190,7 @@
   <script defer src="js/pages/account.js"></script>
   <script defer src="js/pages/settings.js"></script>
   <script defer src="js/pages/privacy.js"></script>
+  <script defer src="js/pages/delete-data.js"></script>
   <script defer src="js/pages/terms.js"></script>
   <script defer src="js/pages/about.js"></script>
   <script defer src="js/pages/check.js"></script>
@@ -197,6 +203,9 @@
   <div id="background" aria-hidden="true"></div>
 
   <button id="skip" class="skip" type="button">Skip the menu</button>
+
+  <!-- The question about saving, at the bottom of the screen until somebody answers. js/components/consent-bar.js fills it. -->
+  <section id="consent" class="consent" aria-labelledby="consent-title" hidden></section>
 
   <!-- Only on phones: a bar with the menu button -->
   <header class="top-bar">

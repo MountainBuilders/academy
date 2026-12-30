@@ -6,7 +6,7 @@
   MB.addLevel("electronics", {
     title: "Foundations of Electronics",
     text: "What electricity is, how voltage, current and resistance belong together, and how to read the drawings engineers use. You start from zero.",
-    skills: ["Explaining voltage, current, resistance and power", "Calculating with Ohm's law", "Reading circuit diagrams", "Working safely with low voltage"],
+    skills: ["Explaining voltage, current, resistance and power", "Calculating with Ohm's law", "Reading circuit diagrams", "Knowing the dangers of electricity"],
     project: "engineering-loop",
     lessons: [
       // ------------------------------------------------------------ LESSON 1.1
@@ -33,8 +33,8 @@
           "One thing confuses everybody at first: electrons are negative, so they really drift from minus to plus. When people chose the direction of current, they didn't know that yet. We still draw current from **plus to minus**, all over the world, and all formulas work that way.",
           "What if plus and minus are connected directly, with no lamp in between? That's a **short circuit**. Almost nothing slows the current down, so it gets very big, and the wire and the battery get hot within seconds."
         ],
-        why: "Everything you'll build, from a night light to a robot, is a path for current with something useful in the middle. If you can see that path in your head, you can find most faults.",
-        safety: "This course uses batteries, USB and finished power supplies with 12 volts at most. Never use a wall socket for experiments, and never open a device that's plugged in. Don't connect plus and minus of a battery directly. Don't carry a loose 9 V battery in a pocket with keys or coins, because metal can short it.",
+        why: "Everything you'll design, from a night light to a robot, is a path for current with something useful in the middle. If you can see that path in your head, you can find most faults.",
+        safety: "This course happens completely on your screen. Please don't build its circuits with real parts, and never experiment with a wall socket or a device that's plugged in. In a real short circuit, a battery and its wires get hot enough to burn skin or start a fire.",
         demo: {
           text: "This circuit works like a real one. Close S1 and watch both meters. Then open S2 instead of S1.",
           bench: {
@@ -60,7 +60,7 @@
             { task: "Which parts does a flashlight need, and what does each one do?", answer: "The batteries push the current. The switch opens and closes the loop. The LED or bulb turns energy into light. Metal strips inside the case are the wires." },
             { task: "It stays dark. Name three places where the loop could be broken.", answer: "An empty battery, dirt or rust on a contact, a switch that doesn't close, a broken lamp, a battery that isn't pushed in all the way. One gap is enough, so an engineer checks them one after another." },
             { task: "A metal strip inside is broken. What could replace it for a test: a paper clip, a rubber band, aluminum foil or a toothpick?", answer: "The paper clip or the foil, because metal conducts. Rubber and dry wood are insulators." },
-            { task: "Somebody puts foil straight across the battery, from plus to minus. What happens to the lamp, and what happens to the battery?", answer: "The foil is a short circuit. Nearly all the current takes the easy way through the foil, so the lamp goes dark, and the battery and the foil get hot. Never test this with a real battery." }
+            { task: "Somebody puts foil straight across the battery, from plus to minus. What happens to the lamp, and what happens to the battery?", answer: "The foil is a short circuit. Nearly all the current takes the easy way through the foil, so the lamp goes dark, and the battery and the foil get hot. Never try this with a real battery." }
           ]
         },
         exercise: {
@@ -114,15 +114,20 @@
         ],
         project: {
           title: "A tester for materials",
-          brief: ["Build your first real circuit and use it to find out which things around you conduct electricity.", "The resistor protects the LED. You'll calculate it yourself soon. For now, never leave it out."],
-          parts: ["Battery holder with two AA batteries (3 V together)", "One red LED", "One resistor of 100 Ω (brown, black, brown)", "Four wires with clips, or jumper wires and a breadboard"],
-          simulate: "Look for three things at home with a battery and a switch, such as a remote control or a toy. Draw the loop of each one and mark where the switch opens it. You can come back and build the tester later.",
+          brief: ["Build a tester in the [Circuit Lab](#/lab/electronics/circuit): an LED that shines when something between two open ends conducts.", "In the lab, a resistor plays the material. Copper is a plain **wire**. A pencil lead has about **100 Ω**, salt water about **1 kΩ**, damp skin about **100 kΩ** and dry skin about **1 MΩ**. Wood, plastic and glass are the empty gap.", "R1 protects the LED. You'll calculate it yourself soon. For now, never leave it out."],
+          lab: code`
+            battery 2,2 2,8 B1 3V
+            resistor 2,2 7,2 R1 100
+            led 13,2 13,8 D1 red
+            wire 2,8 13,8
+          `,
           steps: [
-            "Connect in a loop: battery plus, resistor, long leg of the LED, short leg of the LED, battery minus. The LED shines.",
-            "Open the loop at one place, so you have two loose wire ends.",
-            "Choose ten things and write down your guess for each: conducts or doesn't.",
-            "Touch both wire ends to each thing and write down the result.",
-            "Explain every wrong guess in one sentence, for example for a pencil or a painted spoon."
+            "Open the board. Follow the loop with your eyes, from plus to minus. Where is it open?",
+            "Write down a guess for each material: does the LED shine, glow a little or stay dark?",
+            "Close the gap with a wire. That's copper. Click the LED and note its current.",
+            "Delete the wire (*Undo* works too) and put a resistor into the gap: 100 Ω, 1 kΩ, 100 kΩ and 1 MΩ, one after the other. Note the current each time.",
+            "Compare with your guesses. Explain every wrong one in one sentence.",
+            "Where would you draw the line between *conducts* and *doesn't conduct*? Give a number and a reason."
           ]
         }
       },
@@ -154,7 +159,7 @@
           "| Typical current | |\n|---|---|\n| An LED | about 10 mA |\n| An Arduino Uno by itself | about 50 mA |\n| A small motor | 100 to 500 mA |\n| A phone while charging | 1 to 3 A |"
         ],
         why: "With these three numbers you can work out what will happen before you connect anything. That's the difference between engineering and hoping.",
-        safety: "Voltage pushes, but the current does the harm. Dry skin has a high resistance, so 9 V can't push a dangerous current through your hand. The 120 or 230 V of a wall socket can, and it can kill. That's why this course stays with batteries and USB. Keep your hands dry anyway.",
+        safety: "Voltage pushes, but the current does the harm. Dry skin has a high resistance, so 9 V can't push a dangerous current through a hand. The 120 or 230 V of a wall socket can, and it can kill. That's one reason why everything in this course is simulated.",
         demo: {
           text: "Move the sliders. The line shows how much current the resistor lets through at every voltage. The dot is your circuit.",
           explorer: {
@@ -219,14 +224,20 @@
         ],
         project: {
           title: "Predict, then check",
-          brief: ["Engineers don't trust a formula because somebody says so. They predict a number, measure and compare.", "Do the same with five resistors in a free simulator, such as [Falstad](https://www.falstad.com/circuit/), which needs no account. You'll repeat it with a real multimeter in level 3."],
-          simulate: "The whole project happens in a simulator: the [Falstad circuit simulator](https://www.falstad.com/circuit/) needs no account, [Tinkercad Circuits](https://www.tinkercad.com/circuits) looks more like real parts and needs a free account.",
+          brief: ["Engineers don't trust a formula because somebody says so. They predict a number, measure and compare.", "Do the same with five resistors in the [Circuit Lab](#/lab/electronics/volts-amps-ohms). The current meter A1 is already in the loop."],
+          lab: code`
+            battery 2,2 2,8 B1 9V
+            ammeter 2,2 7,2 A1
+            resistor 12,2 12,8 R1 10k
+            wire 7,2 12,2
+            wire 2,8 12,8
+          `,
           steps: [
-            "Build a loop with a battery of 9 V, one resistor and an ammeter.",
-            "Make a table with three columns: resistor, predicted current, measured current.",
-            "Fill in your predictions for 100 Ω, 330 Ω, 1 kΩ, 4.7 kΩ and 10 kΩ before you measure anything.",
-            "Measure all five and fill in the last column.",
+            "Make a table with three columns in your report: resistor, predicted current, measured current.",
+            "Fill in your predictions for 470 Ω, 1 kΩ, 2.2 kΩ, 4.7 kΩ and 10 kΩ before you measure anything.",
+            "Click R1, choose each value, then click A1 and read the current. Fill in the last column.",
             "Change the battery to 5 V. Predict and measure two of them again.",
+            "Now try 100 Ω with 9 V. The lab warns you. Calculate the watts and explain the warning.",
             "Write one sentence: how close were you, and what explains a difference?"
           ]
         }
@@ -246,10 +257,10 @@
           "Batteries tell you how long they last in **milliampere-hours** (mAh). 2000 mAh can give 20 mA for about `2000 / 20 = 100 hours`. In real life it's less, because the voltage sinks while the battery empties.",
           "Now to the two kinds of electricity. **DC** (direct current) always flows the same way. Batteries, USB and solar panels give DC, and electronics runs on it. **AC** (alternating current) changes its direction all the time: 60 times a second in North America, 50 times in Europe and most of the world. AC comes out of wall sockets, because its voltage is easy to change and that makes it practical over long distances.",
           chart({ x: { label: "Time", unit: "ms", max: 50 }, y: { label: "Voltage", unit: "V", min: -6, max: 6 }, title: "DC and AC with 60 Hz", lines: [{ name: "DC, 5 V", of: () => 5 }, { name: "AC, 60 times a second", of: (t) => 5 * Math.sin(2 * Math.PI * 60 * t / 1000) }] }),
-          "The black box of a charger is a **power supply**. It turns dangerous AC from the wall into a low, steady DC voltage. Buy it finished, and never open it."
+          "The black box of a charger is a **power supply**. It turns dangerous AC from the wall into a low, steady DC voltage. Nobody should ever open one. What's inside can kill, even after the plug was pulled."
         ],
-        why: "Parts don't burn because of volts or amperes alone. They burn because of watts. Check the power and your circuits stay alive.",
-        safety: "Wall power can kill. In this course you never build, open or repair anything that's connected to a wall socket. Parts inside a power supply can stay charged after you've pulled the plug, so leave it closed. If something in your own circuit gets hot, disconnect the battery first and look for the reason afterwards.",
+        why: "Parts don't burn because of volts or amperes alone. They burn because of watts. Check the power, and your designs stay cool.",
+        safety: "Wall power can kill. Parts inside a power supply can stay charged even after the plug was pulled, so nobody but a trained person should ever open one. If a real device gets very hot, smells or smokes, switch it off if you can do that safely, stay away from it and tell an adult.",
         demo: {
           text: "One resistor on an adjustable supply. Find out which combinations are safe and which would smoke.",
           bench: {
@@ -313,14 +324,22 @@
         ],
         project: {
           title: "Power detective",
-          brief: ["Every charger and every device has a label with its electrical values. Learn to read them, because you'll need exactly this when you choose a power supply for your own device."],
-          safety: "Only read labels you can see from outside. Don't unscrew anything.",
+          brief: ["Every charger and every device has a label with its electrical values. Learn to read them here, on five made-up labels.", "| Label | Input | Output |\n|---|---|---|\n| A: phone charger | 100-240 V ~ 0.35 A | 5 V ⎓ 2 A |\n| B: laptop charger | 100-240 V ~ 1.5 A | 20 V ⎓ 3.25 A |\n| C: toy | - | 4.5 V ⎓ 0.3 A (from batteries) |\n| D: game console charger | 100-240 V ~ 1 A | 15 V ⎓ 2.6 A |\n| E: router adapter | 100-240 V ~ 0.5 A | 12 V ⎓ 1 A |", "Then check one of your answers in the [Circuit Lab](#/lab/electronics/power-ac-dc), where a 5 V source stands for charger A."],
+          lab: code`
+            battery 2,1 2,9 B1 5V
+            ammeter 2,1 5,1 A1
+            wire 5,1 15,1
+            resistor 7,1 7,5 R1 330
+            led 7,5 7,9 D1 green
+            wire 2,9 15,9
+          `,
           steps: [
-            "Find five labels: phone charger, laptop charger, lamp, toy, game console or anything else.",
-            "Write down the input and the output: volts, amperes and whether it says AC (~) or DC (⎓).",
+            "Say for each input and output whether it's AC (~) or DC (⎓).",
             "Calculate the output power of each one with P = V × I.",
             "Sort them from the smallest to the biggest power.",
-            "Choose one charger with 5 V and write down: how many LEDs with 10 mA could it supply?",
+            "How many LEDs with 10 mA each could charger A supply? Calculate it.",
+            "Open the board. Add two more branches like the first one, each with its own resistor and LED. Does A1 show what you expect?",
+            "Your router needs 12 V and 1 A. Which of the five labels fits, and why not the others?",
             "Explain in two sentences why a charger with *more* amperes than needed is fine, but one with more *volts* isn't."
           ]
         }
@@ -464,49 +483,50 @@
             { text: "They pass each other without touching", right: true, why: "On paper lines have to cross somewhere. Only a dot makes a connection." },
             { text: "The person who drew it made a mistake", why: "Crossing lines are normal and allowed." }
           ] },
-          { ask: "In the diagram, R1 is left of the LED. On your breadboard it's on the right. Is that wrong?", options: [
+          { ask: "In the diagram, R1 is left of the LED. On the lab board you put it on the right. Is that wrong?", options: [
             { text: "Yes, the diagram shows where the parts go", why: "It shows connections, not places." },
             { text: "Only if the LED is red", why: "The color has nothing to do with it." },
             { text: "No, as long as the same legs are connected", right: true, why: "The diagram is a map of connections. Place the parts wherever it's practical." }
           ] },
-          { ask: "A diagram has five ground signs. What do you do when you build it?", options: [
+          { ask: "A diagram has five ground signs. What do you do when you move it onto the lab board?", options: [
             { text: "Connect all five places with each other and with minus", right: true, why: "The same sign means the same wire. Forgetting one of them is a classic mistake." },
             { text: "Connect each one to its own battery", why: "They're all one point: the minus of the same supply." },
             { text: "Nothing, ground is only a decoration", why: "Without ground there's no way back to the battery and no current." }
           ] }
         ],
         project: {
-          title: "Draw a device you own",
-          brief: ["Choose something simple with a battery: a flashlight, a doorbell, a bicycle light or a singing birthday card. Draw the diagram that could be inside.", "You don't have to open it. Think about what must be there so it can do what it does."],
+          title: "Draw what could be inside",
+          brief: ["Choose one of these: a **flashlight** (a switch and a light), a **doorbell** (a button and a buzzer), or a **bicycle light** (a switch and two LEDs). Draw the diagram that could be inside, on the empty board of the [Circuit Lab](#/lab/electronics/read-schematics).", "Nobody has to open anything. Think about what must be there so it can do what it does."],
+          lab: "",
           steps: [
             "List what the device does and when, for example: light on while the button is held.",
             "Write down the blocks: power, switch or sensor, output.",
-            "Draw the diagram with pencil and ruler. Use the symbols from this lesson.",
-            "Give every part a letter, a number and a value or a guess with a question mark.",
-            "Follow the current from plus to minus with your finger. Is every loop closed?",
-            "Redraw it with ground signs and a supply sign. Compare: which version is easier to read?",
-            "Take a photo and add the link or a note to this project."
+            "Draw the diagram on the board. Use straight wires, plus at the top and minus at the bottom.",
+            "Choose a value for each part. The lab gives every part a letter and a number by itself.",
+            "Follow the current from plus to minus. Is every loop closed? Then switch it on and see whether you were right.",
+            "Open *Everything on the board, in words* below the board. Could somebody build a copy in the lab from this list alone?",
+            "Tidy it up: no crossing wires, no detours. Take a screenshot if you want to keep it."
           ]
         }
       },
       // ------------------------------------------------------------ LESSON 1.5
       {
         id: "parts-and-bench",
-        title: "Your parts, your bench, your rules",
-        goal: "Know what each family of parts does, and work so that nothing gets damaged, including you.",
+        title: "Your parts, your lab, your rules",
+        goal: "Know what each family of parts does, and work with a method that prevents faults.",
         minutes: 45,
-        words: ["component", "kit", "parts", "buy", "safety", "lab", "rules", "static", "battery", "tools", "starter kit"],
+        words: ["component", "parts", "safety", "lab", "circuit lab", "rules", "static", "battery", "tools", "simulator"],
         explain: [
           "There are millions of electronic parts, but most circuits use the same few families. Every family has **one job**. If you know the job, you can guess what a strange circuit does.",
           "| Family | Its job | Letter |\n|---|---|---|\n| Resistor | limits the current | R |\n| Capacitor | stores a little energy for a short time | C |\n| Diode, LED | lets current through in one direction, the LED also shines | D |\n| Transistor | a switch without a lever, moved by electricity | Q |\n| Inductor, relay | uses the magnetic field of a coil | L, K |\n| Sensor | turns light, heat or movement into an electrical value | varies |\n| Chip (integrated circuit) | many tiny parts in one package | U |\n| Microcontroller | a small computer that reads and switches pins | U |",
-          "**You don't need to buy anything to start.** Every lesson works on this page, and every project has a way to do it in a free simulator. Real parts teach you more, though. If you want them, buy in two steps:",
-          "- **Levels 1 to 3:** a breadboard with jumper wires, a battery holder for AA cells, a 9 V battery with a clip, resistors from 100 Ω to 1 MΩ, LEDs, push buttons, a light sensor (LDR), a 10 kΩ knob (potentiometer), a few 2N2222 transistors and 1N4007 diodes, capacitors of 100 nF and 100 µF, a buzzer, and a simple multimeter.\n- **From level 4:** an Arduino Uno or a compatible board, a Raspberry Pi Pico, a small servo, a motor with a driver board, a temperature sensor and a distance sensor. Starter kits often contain most of it.",
-          "These are the rules of your lab:",
-          "1. **Clear the table.** Dry, tidy, no drinks, no metal lying around.\n2. **Power comes last and goes first.** Connect the battery at the very end, and disconnect it before you change a wire.\n3. **Look before you switch on.** Plus and minus right? Do any bare wires touch? Are the values the ones you calculated?\n4. **Switch on for one second** and use your nose and eyes. Smell, smoke or heat means: power off, then think.\n5. **Know the limits** of every part: volts, amperes, watts. They're in its datasheet.\n6. **Wear safety glasses** when you cut wires or solder. The ends fly.",
-          "Chips have one more enemy: **static electricity**. The spark you get from a door handle in winter has thousands of volts. It's too short to hurt you, but it can kill a chip. Touch something metal that's connected to the ground, such as a radiator, before you pick up a chip."
+          "**You don't need to buy or build anything.** This course happens completely on your screen, in two places:",
+          "- **The [Circuit Lab](#/lab)** is your workbench. You place parts, draw wires, switch the power on and measure. The site calculates every volt and every milliampere. Mistakes cost nothing: a burned LED is only a message.\n- **The [Coding Workspace](#/code)** comes in from level 3 on. Your programs run on a pretend Arduino Uno and a pretend Raspberry Pi Pico, and you see a recording of every pin.",
+          "Engineers work with fixed rules. Use them in the lab too, because they prevent most faults:",
+          "1. **Keep it tidy.** Straight wires, plus at the top, minus at the bottom. Then you can see a mistake.\n2. **Power comes last.** Click *Power* off, build, check, and only then switch it on.\n3. **Look before you switch on.** Plus and minus right? Do any wires touch that shouldn't? Are the values the ones you calculated?\n4. **Read the warnings.** In a real workshop, the warning is smell, smoke or heat. Here it's a sentence under the board.\n5. **Know the limits** of every part: volts, amperes, watts. They're in its datasheet.\n6. **One block at a time.** Build a piece, test it, then add the next one.",
+          "Real chips have one more enemy: **static electricity**. The spark from a door handle in winter has thousands of volts. It's too short to hurt a person, but it can kill a chip. That's why people in electronics factories wear a wristband that's connected to the ground."
         ],
         why: "Most beginners don't fail because electronics is hard. They fail because of a loose wire, a wrong part or a burnt one. Good habits remove these faults before they happen.",
-        safety: ["**Batteries store real energy.** Start with AA cells. Stop using a battery that leaks, swells or gets hot, and bring it to a collection point.", "Don't build with bare lithium cells, such as those from phones or laptops. They can catch fire if they're shorted, crushed or charged the wrong way. In level 7 you learn how to use finished modules with protection.", "If you're under 18, tell an adult what you're building, and don't solder alone."],
+        safety: ["**Batteries store real energy.** One that leaks, swells or gets hot is dangerous. It belongs at a collection point, and not into the trash.", "Bare lithium cells, such as those from phones or laptops, can catch fire if they're shorted, crushed or charged the wrong way. Leave them alone.", "The lab rules above are how professionals work. You use them here on the screen, to train your head. They aren't an invitation to build something at home."],
         demo: {
           before: { title: "How faults are made", text: ["The battery is connected all the time, because it's quicker.", "All wires are red. Three of them hang in the air.", "The circuit has 14 parts, and it was built in one go.", "It doesn't work, so five things are changed at once.", "Nobody wrote anything down."] },
           after: { title: "How faults are found", text: ["The battery is connected only for a test.", "Red is plus, black is minus, other colors are signals.", "One block was built and tested, then the next one.", "It doesn't work, so one thing is checked, then the next.", "A notebook says which values were expected and which were measured."] },
@@ -517,17 +537,17 @@
           ]
         },
         practice: {
-          text: "A friend asks for help: *My circuit doesn't work, and something smells.* You look at the table.",
+          text: "Imagine a workshop. Somebody calls you: *My circuit doesn't work, and something smells.* You look at the table.",
           steps: [
             { task: "What do you do first, before you ask anything?", answer: "Disconnect the power. The smell means that a part is far too hot. Questions can wait, heat can't." },
             { task: "The LED is connected directly to a 9 V battery. What is missing, and what happened?", answer: "A resistor. Without it, almost nothing limits the current. The LED flashed brightly and died, and that was the smell." },
             { task: "There's a glass of juice next to the breadboard. Why is that a problem, even if nobody spills it?", answer: "Because sooner or later somebody does. Juice conducts, so it connects everything with everything. Move the glass, not the breadboard." },
-            { task: "Your friend wants to put in a new LED and try again right away. What do you suggest?", answer: "First calculate the resistor, then draw the circuit, build it without power, check it, and only then connect the battery for one second. A new LED in the same circuit dies the same way." }
+            { task: "The person wants to put in a new LED and try again right away. What do you suggest?", answer: "First calculate the resistor, then draw the circuit and try it in a simulator. A new LED in the same circuit dies the same way." }
           ]
         },
         exercise: {
           kind: "written",
-          task: ["Write your own **power-on checklist**: the things you will check every single time before you connect a battery. Put them in an order that makes sense, and add a short reason to each one.", "Then use it on this circuit and write down what you would find: *A 9 V battery is connected. A red LED sits directly between plus and minus. The wires of a buzzer touch each other. A metal ruler lies under the breadboard.*"],
+          task: ["Write your own **power-on checklist**: the things you check every single time before you switch on the power in the [Circuit Lab](#/lab). Put them in an order that makes sense, and add a short reason to each one.", "Then use it on this imaginary workbench and write down what you would find: *A 9 V battery is connected. A red LED sits directly between plus and minus. The wires of a buzzer touch each other. A metal ruler lies under the breadboard.*"],
           minWords: 90,
           checklist: [
             "The list has at least five points, and power comes at the end.",
@@ -562,14 +582,16 @@
         ],
         project: {
           title: "Set up your lab",
-          brief: ["Give your projects a home. It can be a corner of a table with a box of parts, a free simulator, or both."],
-          simulate: "Create a free account for [Tinkercad Circuits](https://www.tinkercad.com/circuits) with the permission of an adult if you're under 13, or bookmark the [Falstad simulator](https://www.falstad.com/circuit/), which needs no account. Build the battery, resistor and LED from [the last lesson](#/lesson/electronics/read-schematics) there.",
+          brief: ["Your lab is the [Circuit Lab](#/lab/electronics/parts-and-bench) on this site. Get to know every drawer before you need it."],
+          lab: "",
           steps: [
-            "Choose your place: a real table, a simulator, or both.",
-            "Sort your parts by family and write labels. In the simulator, find the resistor, the LED, the button and the battery.",
-            "Write the lab rules on a card and put it where you can see it.",
-            "Start a notebook. The first page gets the date, your goal for this course and one device you'd love to build one day.",
-            "Test one LED with a resistor to prove that your lab works."
+            "Open the board and all three drawers: *Sensors and knobs*, *More parts*, *Outputs and meters*.",
+            "Place one part from each family of the table in this lesson. What can you change about it?",
+            "Clear the board. Build a battery, a resistor of 470 Ω and an LED in one loop.",
+            "Try the tools: turn a part around, delete it, undo it. Switch the power off and on.",
+            "Measure the volts at the resistor with the red and the black probe. Then switch the power off. What does the meter show now?",
+            "Do something wrong on purpose, such as a wire from plus to minus. Read the warning, then repair it.",
+            "Write your three most important lab rules into the notes of this project, and one device you'd love to design one day."
           ]
         }
       },
@@ -599,7 +621,7 @@
           `,
           "**Define.** Write down what the device must do, with numbers. *A bright light* can't be tested. *I can read a book at 20 cm* can. Such sentences are called **requirements**.",
           "**Plan.** Break the big problem into blocks. Nearly every device has four: **power**, **input** (a switch or a sensor), **brain** (something that decides) and **output** (light, sound, movement). A pocket light has only power, input and output.",
-          "**Calculate.** Work out voltages, currents and heat before you build. Let's do it for an LED. A red one needs about 2 V and works well with 10 mA. With a battery of 4.5 V, the resistor has to take the rest: `4.5 − 2 = 2.5 V`. Now Ohm's law: `R = 2.5 V / 0.01 A = 250 Ω`. You can't buy 250 Ω in most kits, so you take the next one, 270 Ω.",
+          "**Calculate.** Work out voltages, currents and heat before you build. Let's do it for an LED. A red one needs about 2 V and works well with 10 mA. With a battery of 4.5 V, the resistor has to take the rest: `4.5 − 2 = 2.5 V`. Now Ohm's law: `R = 2.5 V / 0.01 A = 250 Ω`. Nobody makes 250 Ω as a standard value, so engineers take the next one, 270 Ω.",
           "**Build and test.** Build one block, test it, then add the next. Write down what you expect *before* you measure. If the two numbers are different, you've found something interesting.",
           "**Find the fault.** When it doesn't work, check the simple things first: power, plus and minus, loose wires, wrong values. Change **one thing at a time** and test again.",
           "**Improve and document.** Every version has a weakness. Write down what it is, what you measured and what you'd do next. Without notes, you'll make the same mistake in a year."
@@ -695,18 +717,16 @@
         ],
         project: {
           title: "LED pocket light",
-          brief: ["Design and build a small light that somebody can really use: for reading in a tent, for the keyhole or for a dark cupboard.", "It's a small device, but you go through the whole loop: requirements, calculation, building, testing and improving. All later projects work the same way."],
-          parts: ["Battery holder for three AA cells (4.5 V)", "White or other LED", "The resistor you calculated", "A switch", "Breadboard with wires, or wires with clips", "A case: a box, a tube or a mint tin (put tape inside a metal one)"],
-          simulate: "Build it in [Tinkercad Circuits](https://www.tinkercad.com/circuits) or in the [Falstad simulator](https://www.falstad.com/circuit/). Measure the current there, and make a drawing of the case.",
-          safety: "Connect the battery last. If your case is made of metal, cover the inside with tape, so it can't short the circuit.",
+          brief: ["Design a small light for somebody: for reading in a tent, for a keyhole or for a dark cupboard. It stays on the screen, but you go through the whole loop like an engineer: requirements, calculation, building, testing and improving.", "You build it in the [Circuit Lab](#/lab/electronics/engineering-loop). All later projects work the same way."],
+          lab: "",
           steps: [
             "Define: write three requirements with numbers in the report below.",
-            "Plan: draw the blocks and the circuit diagram.",
-            "Calculate the resistor, its power and how long the batteries last. Write down every number.",
-            "Build the circuit without the case, check it with your power-on checklist, and test it.",
-            "Measure or test three things and write down expected and measured results.",
-            "Put it into a case and test it again. Did something change?",
-            "Give it to somebody for a day and ask what annoyed them.",
+            "Plan: which parts do you need, and in which order does the current go through them?",
+            "Calculate the resistor for a 4.5 V battery and a white LED (about 3 V), its power, and how long batteries with 2000 mAh would last. Write down every number.",
+            "Build it in the lab with a battery, a switch, your resistor and the LED. Go through your checklist before you close the switch.",
+            "Test three things and write down expected and measured results: the current, the volts at the LED, the volts at the resistor.",
+            "Test the bad days too: change the battery to 3 V (nearly empty) and to 5 V. Is the light still useful, and is it still safe?",
+            "Imagine the person who uses it. What would annoy them after a week? Change one thing in your circuit.",
             "Write down one fault you had and one thing the next version should do better."
           ]
         }

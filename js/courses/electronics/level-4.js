@@ -6,7 +6,7 @@
 
   MB.addLevel("electronics", {
     title: "Microcontrollers",
-    text: "Your circuits learn to think. You program two boards, a Raspberry Pi Pico in Python and an Arduino Uno in C++. They read buttons, knobs and sensors and switch lights and motors. Everything runs on this page, even if you don't own a board yet.",
+    text: "Your circuits learn to think. You program two boards, a Raspberry Pi Pico in Python and an Arduino Uno in C++. They read buttons, knobs and sensors and switch lights and motors. Everything runs on pretend boards on this page. You don't need a real one.",
     skills: ["Programming a Raspberry Pi Pico in Python", "Programming an Arduino in C++", "Reading buttons, knobs and sensors", "Switching motors and other strong loads", "Doing several things at the same time"],
     project: "no-delay",
     lessons: [
@@ -16,12 +16,12 @@
         title: "A tiny computer that follows orders",
         goal: "Understand what a microcontroller is, and make its pins do what you want.",
         minutes: 50,
-        words: ["microcontroller", "raspberry pi pico", "pico", "arduino", "gpio", "pin", "micropython", "python", "blink", "output", "board", "thonny"],
+        words: ["microcontroller", "raspberry pi pico", "pico", "arduino", "gpio", "pin", "micropython", "python", "blink", "output", "board"],
         explain: [
-          "A **microcontroller** is a complete computer in one chip, with a processor, memory and pins. It has no screen and no keyboard. It runs one program, starts it as soon as it gets power, and repeats it until the battery is empty. There's one in your toothbrush, dozens in every car, and soon there'll be one in your projects.",
+          "A **microcontroller** is a complete computer in one chip, with a processor, memory and pins. It has no screen and no keyboard. It runs one program, starts it as soon as it gets power, and repeats it until the battery is empty. There's one in your toothbrush, dozens in every car, and you're about to program one.",
           "Its connection to the world is its **GPIO** pins, short for *general purpose input/output*. Your program decides what each one is:",
           "- As an **output**, a pin is either on (it has 3.3 V or 5 V) or off (0 V). It can light an LED or control a transistor.\n- As an **input**, it tells your program whether there's voltage or not. That's how it notices a button.",
-          "In this level you'll use the two most popular boards:",
+          "In this level you'll program the two most popular boards. Both are **pretend boards** on this site. They behave like the real ones, but nothing has to be bought or plugged in:",
           "| | Raspberry Pi Pico | Arduino Uno |\n|---|---|---|\n| Language here | Python | C++ |\n| Voltage of the pins | **3.3 V** | **5 V** |\n| Current per pin, at most | 12 mA | 20 mA |\n| Memory for your program's data | 264 KB | 2 KB |\n| Speed | 133 MHz | 16 MHz |\n| Good for | calculating, many projects, small price | learning, robust, parts for 5 V |",
           circuit`
             title Some pins of the Pico, with one LED connected to GP15
@@ -33,11 +33,11 @@
             text 14.4,2 "for your parts" small left
             text 14.4,5 "can read voltages" small left
           `,
-          "**From this page to a real board.** Install the free program [Thonny](https://thonny.org). Hold the BOOTSEL button of the Pico while you plug it in, and let Thonny install MicroPython on it (that's Python for small boards). Then you can run your programs with one click. If you save one on the Pico as `main.py`, it starts by itself, without a computer.",
+          "**Where your programs run.** Press *Run* on this page, or open the [Coding Workspace](#/code) for your own projects. A file called `world.py` or `world.js` describes what's connected to the board: a button that's pressed at second 2, a sensor that gets warm, a motor. On a real Pico, a program that's saved as `main.py` starts by itself as soon as there's power.",
           "New to programming? The first lessons of [Python Foundations](#/course/python-foundations) make this level much easier. But you can also start right here. Every line has a note."
         ],
-        why: "A circuit with ten parts can do one thing. The same ten parts with a microcontroller can do a thousand things, and you change your mind by typing instead of soldering.",
-        safety: ["The pins of the Pico are made for 3.3 V. **5 V on a pin can destroy it.** Connect sensors to 3V3, not to 5V.", "Every LED still needs its resistor. Pull out the USB plug before you change a wire."],
+        why: "A circuit with ten parts can do one thing. The same ten parts with a microcontroller can do a thousand things, and you change your mind by typing instead of changing parts.",
+        safety: ["The pins of the Pico are made for 3.3 V. **5 V on a pin can destroy a real one.** The pretend board forgives you, but get used to the rule.", "Every LED needs its resistor, also in your drawings. Without it, a pin and an LED die together."],
         demo: {
           text: "The first program on every new board is a blinking LED. Run it. The board on this page is a pretend one: its time runs faster, and afterward you see a recording of what each pin did.",
           kind: "python",
@@ -192,7 +192,7 @@
         ],
         project: {
           title: "A light that says something",
-          brief: ["Build your first device with a microcontroller: a light that sends a message by its rhythm. It could be your initials in Morse code, a heartbeat, or a signal that tells your family whether you want to be disturbed."],
+          brief: ["Write your first program for a microcontroller: a light that sends a message by its rhythm. It could be your initials in Morse code, a heartbeat, or a signal that says *please don't disturb*.", "Everything runs on the pretend Pico in the Coding Workspace. The recording below the program shows you the rhythm of your light."],
           kind: "python",
           files: {
             "main.py": code`
@@ -214,15 +214,13 @@
               world.seconds(8)          # how long the program runs
             `
           },
-          parts: ["Raspberry Pi Pico with pins, and a USB cable that can transfer data", "Breadboard", "One to three LEDs, each with a resistor of 220 or 330 Ω", "Wires"],
-          simulate: "Press *Open code* in your project. The program runs on a pretend Pico, and the recording shows you the rhythm of your light. [Wokwi](https://wokwi.com) has a Pico too.",
           steps: [
+            "Press *Open code*, run the program and look at the recording. Which line of the program makes which part of the picture?",
             "Work out the current: the Pico gives 3.3 V, and a red LED takes 2 V. Is 220 Ω okay for 12 mA at most?",
-            "Install Thonny and MicroPython, and make the LED on the board blink first: `Pin(\"LED\", Pin.OUT)`.",
-            "Connect one LED to GP15 through its resistor. Check it, then plug in the USB cable.",
-            "Write your rhythm on paper, in tenths of a second. Then program it.",
-            "Show it to somebody who doesn't know what it means. Can they tell the patterns apart?",
-            "Save it as `main.py` and run it from a power bank, without a computer."
+            "Write your rhythm as a note at the top of the program, in tenths of a second. Then program it.",
+            "Give every length a name in capital letters, so you can change the speed in one place.",
+            "Read the recording as if you didn't know the message. Can you tell the patterns apart?",
+            "Add a second pattern with another meaning, and a pause of 2 seconds between the two."
           ]
         }
       },
@@ -396,17 +394,15 @@
         ],
         project: {
           title: "Morse beacon",
-          brief: ["Build a beacon that sends a word in Morse code, as if you were on a mountain without a phone. The point is to use functions of your own, so that the program reads like a sentence."],
+          brief: ["Program a beacon that sends a word in Morse code. The point is to use functions of your own, so that the program reads like a sentence.", "It runs on the pretend Uno in the Coding Workspace."],
           kind: "arduino",
-          parts: ["Arduino Uno or a compatible board, with a USB cable", "Nothing else. Pin 13 has an LED on the board.", "Extra: a buzzer, so the message can be heard"],
-          simulate: "Run it right here in your project, or in Tinkercad Circuits with an Arduino Uno.",
           steps: [
-            "Install the free Arduino software from [arduino.cc](https://www.arduino.cc/en/software) and upload the example *Blink*. If that works, your board, cable and settings are fine.",
             "Look up the rules: a dash is as long as three dots. The pause inside a letter is one dot, between letters three, between words seven.",
             "Write two functions, `dot()` and `dash()`, with one constant for the length of a dot.",
             "Send SOS. Then write a function for each letter that you need for your own word.",
+            "Set `world.seconds(...)` in `world.js` long enough for the whole word.",
             "Read the recording of the pin and compare it with the rules.",
-            "Ask somebody to write down the dots and dashes. Is it too fast? Change the one constant.",
+            "Make it twice as fast by changing only the one constant.",
             "Extra: print the letters with `Serial` while they're being sent."
           ]
         }
@@ -440,7 +436,7 @@
           "**Problem 3: state or change?** *The button is down* and *the button has just been pressed* are two different things. For a doorbell, you need the first one. For a counter or a light switch, you need the second. So your program has to remember how it was the last time: `if (now != last)`."
         ],
         why: "Almost every device has a button. If yours counts twice or misses a press, people don't trust it, even if everything else is perfect.",
-        safety: "Never connect an *output* directly to ground through a button. If the program sets the pin HIGH and somebody presses, the pin is shorted. Check that the pin is set to INPUT_PULLUP before you wire it.",
+        safety: "An *output* that's connected directly to ground through a button is a short circuit as soon as the program sets the pin HIGH and somebody presses. That's why engineers set such a pin to INPUT_PULLUP first.",
         demo: {
           text: "This sketch counts presses. Somebody presses the button exactly **three times**, at 1, 2 and 3 seconds. Run it and look at the count.",
           kind: "arduino",
@@ -591,17 +587,16 @@
         ],
         project: {
           title: "Reaction timer",
-          brief: ["Build a game that measures how fast you are. A light goes on after a random time. You press the button, and the device tells you how many milliseconds you needed. People will want to beat each other, so it has to be fair."],
+          brief: ["Program a game that measures how fast somebody is. A light goes on after a random time. The player presses the button, and the device says how many milliseconds it took. It has to be fair.", "The player is pretend, too: in the file `world.js` you decide when the button is pressed."],
           kind: "arduino",
-          parts: ["Arduino Uno", "Push button, LED with 330 Ω", "Breadboard and wires", "Extra: a buzzer, or a second button for two players"],
-          simulate: "Run it in your project here. In the file `world.js` you can press the pretend button at any time you like. Or build it in Tinkercad.",
           steps: [
             "Write the requirements. What happens if somebody presses too early? What does it show?",
+            "In `world.js`, connect a button: `world.press(2, [3, 3.2])` holds it from second 3 to 3.2. In the program, pin 2 is `INPUT_PULLUP`.",
             "Program it step by step: first the light after a fixed time, then the measurement with `millis()`, then a random time with `random(2000, 5000)`.",
-            "At the start, call `randomSeed(analogRead(A0))`, or the times will be the same every time. Can you explain why an open pin is useful here?",
-            "Handle the early press: it has to be recognized as a foul.",
-            "Test it with ten rounds and write down the results. Is there one that can't be true?",
-            "Let three people play. What did they do that you hadn't thought of?"
+            "Handle the early press: it has to be recognized as a foul. Test it with a press at second 0.5.",
+            "Test five more moments, also a button that's held down from the start. Is there a result that can't be true?",
+            "What if nobody presses at all? The game must not wait forever.",
+            "Write a table: situation, expected, what the program really did."
           ]
         }
       },
@@ -776,7 +771,7 @@
         ],
         project: {
           title: "Mood light with three knobs",
-          brief: ["Build a lamp that can shine in any color. An RGB LED is three LEDs in one case: red, green and blue. You mix them with three knobs, just like the pixels of your screen."],
+          brief: ["Program a lamp that can shine in any color. An RGB LED is three LEDs in one case: red, green and blue. You mix them with three knobs, just like the pixels of your screen.", "The knobs are in the file `world.py`. The recording shows the brightness of each color."],
           kind: "python",
           files: {
             "main.py": code`
@@ -806,14 +801,12 @@
               world.seconds(5)
             `
           },
-          parts: ["Raspberry Pi Pico", "RGB LED (common cathode), three resistors of 220 Ω", "Three knobs of 10 kΩ, for GP26, GP27 and GP28", "Something that spreads the light: a frosted jar, paper or a ping-pong ball"],
-          simulate: "Press *Open code* in your project. In `world.py`, you turn the three pretend knobs. Wokwi has the Pico, the RGB LED and potentiometers too.",
           steps: [
-            "Look up the datasheet of your LED. Which leg is the common one? What voltage does each color need?",
-            "Calculate the three resistors for 3.3 V. Why is blue difficult?",
-            "Program one color, test it, then add the others with a list or a function instead of copying.",
-            "Use the squared brightness from the exercise and compare it with the simple version.",
-            "Find the three values for a white that looks white. They won't be equal. Write them down.",
+            "Calculate the resistors for 3.3 V and 10 mA: red takes about 2 V, green and blue about 3 V. Why is blue difficult?",
+            "Run the program. One color works already. Which pin is it, and which knob belongs to it?",
+            "Add the other two with a list or a function instead of copying.",
+            "Use the squared brightness from the exercise and compare the recording with the simple version.",
+            "Turn the pretend knobs in `world.py`. Which three values make yellow? Which ones make purple?",
             "Extra: let the lamp change its color slowly by itself when all three knobs are at zero."
           ]
         }
@@ -1054,7 +1047,7 @@
         ],
         project: {
           title: "Calibrate a thermometer",
-          brief: ["Build a thermometer that you can really trust, and find out how good it is. In the end you can say: *it's accurate to half a degree*, and prove it."],
+          brief: ["Real sensors are always a bit off. This pretend one is, too. Find out how much, correct it, and prove how exact it is afterward.", "In the file `world.py`, `REAL` is the real temperature. Your program doesn't know it. That's your reference, like a good thermometer next to a bad one."],
           kind: "python",
           files: {
             "main.py": code`
@@ -1080,16 +1073,14 @@
               world.volts(26, 0.5 + (REAL * 1.03 + 1.5) / 100)
             `
           },
-          parts: ["Raspberry Pi Pico", "TMP36 (check that it isn't a 2N2222, they look alike)", "A thermometer you trust", "A capacitor of 100 nF between the supply legs of the sensor", "A small plastic bag, to keep the sensor dry"],
-          simulate: "Press *Open code* in your project. In `world.py`, you set the real temperature. The pretend sensor is a bit off, and you correct it with two known temperatures.",
-          safety: "Never dip the sensor into water without a cover. For the warm point, use lukewarm water from the tap, not boiling water.",
           steps: [
-            "Look at the pinout twice before you connect it. If plus and ground are swapped, a TMP36 gets very hot.",
-            "Program it with the average and the fault check.",
-            "Compare it at two temperatures: ice water (0 °C) and lukewarm water, with the sensor in the bag. Wait three minutes each time.",
-            "Work out the correction. Is the error the same at both temperatures? If not, you need `degrees = a × value + b`.",
-            "Test the corrected version at a third temperature that you didn't use for the calculation.",
-            "Write down: range, accuracy, how long it needs to follow a change. That's the beginning of your own datasheet."
+            "Run the program with `REAL = 0` and write down what the sensor says.",
+            "Do the same with `REAL = 35`. Is the error the same at both temperatures?",
+            "If it isn't, you need `degrees = a × value + b`. Work out a and b from your two pairs of numbers.",
+            "Put the correction into the program, with a note that says where the numbers come from.",
+            "Test it at a third temperature that you didn't use for the calculation, for example 20.",
+            "Add the average and the fault check from the exercise. What does your program say if the sensor is unplugged (0 V)?",
+            "Write down the range and the accuracy. That's the beginning of a datasheet."
           ]
         }
       },
@@ -1126,7 +1117,7 @@
           "**Why not power the motor from the board?** The motor pulls the voltage down when it starts. The microcontroller then restarts, and your program begins again. A device that restarts whenever the motor moves almost always has this problem."
         ],
         why: "Everything that moves, heats or shines brightly needs a driver. This one circuit works for thousands of projects. You only change the load.",
-        safety: ["A motor supply can deliver several amperes. Check for short circuits before you connect it, and use a fuse near the battery.", "Keep fingers, hair and sleeves away from moving parts. A motor can start at any time while you're programming. Only use low voltages here, up to 12 V. For anything at the wall outlet, buy a finished, certified switch."],
+        safety: ["A real motor supply can deliver several amperes. Without a fuse, a short circuit there makes wires glow.", "Moving parts catch fingers, hair and sleeves, and a motor can start at any time while somebody is programming. Here, both are only lines on a recording."],
         demo: {
           text: "S1 stands for the pin of the board. Close it, and compare the current of the pin with the current of the motor. Then try a stronger motor.",
           bench: {
@@ -1258,19 +1249,31 @@
         ],
         project: {
           title: "Desk fan with a brain",
-          brief: ["Build a fan for your desk with a speed knob. You combine a program, a driver and something that moves. It's the first project where a mistake can make parts hot, so test it in blocks."],
+          brief: ["Design a fan with a speed knob. You combine a driver, which you test in the [Circuit Lab](#/lab/electronics/drive-loads), and a program, which runs on the pretend Uno in the Coding Workspace."],
           kind: "arduino",
-          parts: ["Arduino Uno or Pico", "Small DC motor (3 to 6 V) with a propeller that has soft blades, or a 5 V fan", "Logic level MOSFET, 220 Ω, 10 kΩ, diode 1N4007", "Knob of 10 kΩ", "Separate supply for the motor, for example three AA cells", "Capacitor of 470 µF next to the motor"],
-          simulate: "Tinkercad has motors, MOSFETs and an Uno. It also shows you the current of the motor.",
-          safety: "Fix the motor before you start it. Wear glasses when the propeller turns for the first time. Pull out the battery before you change a wire.",
+          lab: code`
+            battery 1,1 1,9 B1 4.5V
+            wire 1,1 13,1
+            switch 3,1 3,6 S1 open
+            wire 3,6 11,6
+            resistor 7,6 7,9 R1 10k
+            nmos 11,6 12,5 12,7 Q1 power
+            motor 12,1 12,5 M1 50
+            diode 15,5 15,1 D1
+            wire 12,5 15,5
+            wire 13,1 15,1
+            wire 12,7 12,9
+            wire 1,9 12,9
+          `,
           steps: [
-            "Look up the data of your motor, above all the stall current. If you can't find it, measure the resistance of the motor and calculate it.",
-            "Build the driver without the board. Connect the gate to plus with a wire: the motor runs. To minus: it stops.",
-            "Then connect the board, with the common ground, and test it with a simple on and off.",
-            "Load the program from the exercise and find the lowest value at which your motor still turns.",
-            "Touch the MOSFET after five minutes. Is it as cool as you calculated?",
-            "Block the fan for one second with a pencil. What do the current and the board do?",
-            "Extra: add the temperature sensor from [the last lesson](#/lesson/electronics/read-sensors), so the fan starts by itself."
+            "In the lab, S1 plays the pin of the Uno. Close it: the motor turns. Open it: what does R1 do now?",
+            "Calculate the current of the motor from its 50 Ω, then measure it.",
+            "Delete the diode. The lab doesn't show the spike, but a real transistor would suffer. Explain why, and put it back.",
+            "Set the motor to 30 Ω, as if something was blocking it. How big is the current now?",
+            "Press *Open code*. In `world.js`, add a knob: `world.volts(\"A0\", (t) => t)`. The voltage rises by one volt per second.",
+            "Use your program from the exercise: the knob at A0 sets the PWM of pin 9. Compare the two curves in the recording.",
+            "Most motors don't turn below a certain value. Add that: below 60, the output is 0.",
+            "Extra: switch the fan off when the knob hasn't moved for 3 seconds."
           ]
         }
       },
@@ -1492,8 +1495,8 @@
         project: {
           title: "Temperature monitoring device",
           brief: [
-            "Build a device that watches over something: your room, a fish tank, a fridge, a greenhouse or a server. It measures all the time, remembers the extremes, and calls for help when something's wrong.",
-            "The starter program already measures and prints. Everything else is up to you, one step at a time. The recording under the program shows you whether it does what it should."
+            "Program a device that watches over something: a room, a fish tank, a fridge or a greenhouse. It measures all the time, remembers the extremes, and calls for help when something's wrong.",
+            "It runs on the pretend Uno. The board gets warm, gets cool, and loses its sensor at the end. The starter program already measures and prints. Everything else is up to you, one step at a time. The recording under the program shows you whether it does what it should."
           ],
           kind: "arduino",
           files: {
@@ -1551,17 +1554,13 @@
               world.press(2, [30, 30.3], [41, 41.2], { bounce: true });
             `
           },
-          parts: ["Arduino Uno, or a Pico with Python", "TMP36 with 100 nF next to it", "Red LED with 330 Ω, and a buzzer", "Push button", "Breadboard, wires, a case", "Extra: a small I2C display (level 5 explains how it works)"],
-          simulate: "Press *Open code* in your project. The pretend board gets warm, gets cool, and loses its sensor at the end. Change `world.js` for your own tests.",
-          safety: "If your device watches over something important, such as medicine or animals, tell people clearly that it's a school project. Check it with a second thermometer.",
           steps: [
             "Decide what it watches over, and for whom. Write at least five requirements with numbers: range, accuracy, limits, how fast the alarm comes, what happens in case of a fault.",
-            "Draw the block diagram and the circuit diagram. Calculate the current of the LED and the buzzer. Can the pins supply both?",
+            "Calculate the current of the alarm LED with 330 Ω at 5 V. Can the pin supply an LED and a buzzer with 15 mA together?",
             "Program the five steps from the starter file, one after the other. Test each one before you start the next.",
             "Use two limits for the alarm, so it doesn't flicker.",
-            "Test the faults on purpose: pull out the sensor, short it, press the button during an alarm, let it run for a night.",
-            "Compare it with a good thermometer at two temperatures, and correct it.",
-            "Build it into a case where air reaches the sensor, but not the heat of the board.",
+            "Test the faults on purpose. Change `world.js`: the sensor is unplugged at once, it's shorted (0 V), the button is pressed during an alarm.",
+            "Let it run for a long time: set `world.seconds(...)` to 300. Does it still do the right thing at the end?",
             "Fill in the report: requirements, measured values, the faults you found, and what the next version should do better."
           ]
         }

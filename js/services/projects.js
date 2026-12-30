@@ -159,6 +159,9 @@ window.MB = window.MB || {};
     return project;
   };
 
+  // The files a project from a lesson starts with
+  const filesFor = ({ kind, files }) => ({ ...(files || starters[kind]) });
+
   // The project that belongs to a lesson's Build step, if the student started it
   const forLesson = (courseId, lessonId) => MB.store.data.projects.find((project) => project.lesson?.courseId === courseId && project.lesson?.lessonId === lessonId);
 
@@ -210,7 +213,7 @@ window.MB = window.MB || {};
   };
 
   MB.projects = {
-    find, change, create, forLesson, complete, emptyReport,
+    find, change, create, forLesson, complete, emptyReport, filesFor,
     hasCode: (project) => project.kind !== "general",
     stepsDone: (project) => project.steps.filter((step) => step.done).length,
     reopen: (id) => change(id, (project) => { project.completedAt = null; }),

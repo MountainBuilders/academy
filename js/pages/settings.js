@@ -87,7 +87,7 @@ window.MB = window.MB || {};
     return {
       title: "Settings",
       content: [
-        MB.pageHeader({ title: "Settings", text: "Changes are saved as you make them." }),
+        MB.pageHeader({ title: "Settings", text: MB.consent.isSaving ? "Changes are saved as you make them." : "Changes last until you close or reload the page." }),
         el("div", { class: "columns columns-even" },
           el("div", { class: "stack-wide" },
             el("section", { class: "panel" }, el("h2", null, "Your name"), MB.field({ label: "First name or nickname", hint: "Used to greet you on the dashboard. You can leave it empty.", input: name })),
@@ -95,16 +95,18 @@ window.MB = window.MB || {};
               el("div", { class: "pair" }, MB.field({ label: "Theme", input: theme }), MB.field({ label: "Text size", input: size })), example.node),
             el("section", { class: "panel stack" }, el("h2", null, "Mountain in the background"), MB.field({ label: "When you scroll", input: movement }), movementNote)),
           el("div", { class: "stack-wide" },
+            MB.consentPanel(),
             el("section", { class: "panel" }, el("h2", null, "AI Chat"), ai, el("div", { class: "row" }, MB.button({ label: "Check again", icon: "rotate-ccw", kind: "plain", small: true, onclick: checkAgain }))),
             el("section", { class: "panel" }, el("h2", null, "Your work"),
-              el("p", null, MB.account.on
+              el("p", null, !MB.consent.isSaving ? "Right now, nothing new is saved in this browser. A backup file keeps your work, and you can restore it on your next visit." : MB.account.on
                 ? ["Everything you do is saved in this browser. With an ", el("a", { href: "#/account" }, "account"), ", your progress and projects are also saved online, so you can go on with them on another device. A backup file is an extra copy that also has your chats. "]
                 : "Everything you do is saved in this browser on this device. There are no accounts, so it won't appear on another device by itself, and clearing your browser data removes it. A backup file keeps it safe and lets you move it. ", el("a", { href: "#/privacy" }, "More about privacy")),
               el("div", { class: "row" },
                 MB.button({ label: "Download backup", icon: "download", onclick: MB.downloadBackup }),
                 MB.button({ label: "Restore a backup", icon: "upload", kind: "plain", onclick: () => picker.click() })),
               picker, problem,
-              el("div", { class: "danger-zone" }, el("p", null, MB.account.state === "in" ? "Start again from zero, here and in your account." : "Start again from zero on this device."), MB.button({ label: "Erase everything", icon: "trash-2", kind: "danger", small: true, onclick: erase })))))
+              el("div", { class: "danger-zone" }, el("p", null, MB.account.state === "in" ? "Start again from zero, here and in your account." : "Start again from zero on this device."), MB.button({ label: "Erase everything", icon: "trash-2", kind: "danger", small: true, onclick: erase })),
+              el("p", { class: "hint" }, "Emails, Discord or a child's data? ", el("a", { href: "#/delete-data" }, "Delete my data")))))
       ],
       leave: example.close
     };

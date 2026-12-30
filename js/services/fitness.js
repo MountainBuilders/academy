@@ -64,12 +64,12 @@ window.MB = window.MB || {};
     log: list(saved.log).filter(isDate).slice(-60), trained: [...new Set(list(saved.trained).filter(isDate))].slice(-400)
   });
 
-  const load = () => { try { return tidy(JSON.parse(localStorage.getItem(DRAWER))); } catch { return null; } };
+  const load = () => { try { return tidy(JSON.parse(MB.drawers.get(DRAWER))); } catch { return null; } };
   const save = (state) => {
-    try { localStorage.setItem(DRAWER, JSON.stringify(state)); MB.fitnessOnline?.changed(state); return true; }
+    try { MB.drawers.set(DRAWER, JSON.stringify(state)); MB.fitnessOnline?.changed(state); return true; }
     catch { MB.toast?.("This browser couldn't save your plan. Its storage may be full or blocked.", "bad"); return false; }
   };
-  const erase = () => { try { localStorage.removeItem(DRAWER); } catch { /* nothing was stored */ } MB.fitnessOnline?.forget(); };
+  const erase = () => { try { MB.drawers.remove(DRAWER); } catch { /* nothing was stored */ } MB.fitnessOnline?.forget(); };
 
   // ==================== WHO IS THIS FOR? ====================
   const groupOf = (age) => (age < 13 ? "child" : age < 18 ? "teen" : age < 65 ? "adult" : "older");

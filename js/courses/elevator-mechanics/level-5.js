@@ -60,7 +60,7 @@
           q("The sensor works, the output lamp of the controller is on, the motor stands still. Where do you look?", 2, ["At the sensor", "It works."], ["At the program", "It gave the order."], ["Between output and motor", "Relay, contactor, fuse, cable or motor."]),
           q("Why does a closed loop also need a time limit?", 0, ["A broken sensor would never report \"done\"", "Then it would run forever."], ["To save electricity", "That's nice, but not the reason."], ["Because clocks are exact", "That's no reason."])
         ],
-        project: { title: "Map a machine", brief: ["Choose a machine you use every week and draw it as a control system."], steps: ["Choose: washing machine, vending machine, car wash, automatic door.", "Watch it for a full run and write down each step.", "Draw boxes: inputs, controller, outputs, feedback.", "Mark which parts are open loop and which closed.", "Think of three failures. How would the machine notice?"] },
+        project: { title: "Map a machine", brief: ["Choose a machine you use every week and draw it as a control system."], steps: ["Choose: washing machine, vending machine, car wash, automatic door.", "Watch it for a full run and write down each step.", "Draw boxes: inputs, controller, outputs, feedback.", "Mark which parts are open loop and which closed.", "Think of three failures. How would the machine notice?"], safety: "Only watch, from where customers stand. Don't open or touch anything that moves." },
         summary: ["Notice, decide, act.", "Closed loops measure and correct.", "Setpoint minus actual value is the error.", "Plan for the failure of every sensor."],
         resources: [sites.engineering]
       },

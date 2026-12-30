@@ -75,7 +75,7 @@
 
   MB.addLevel("electronics", {
     title: "Robotics and Automation",
-    text: "Now things start to move. You drive motors, give machines senses, teach them to correct themselves, and write programs that keep their head when something goes wrong. At the end, a robot drives through your room.",
+    text: "Now things start to move. You drive motors, give machines senses, teach them to correct themselves, and write programs that keep their head when something goes wrong. At the end, a robot drives through a room on your screen.",
     skills: ["Choosing and driving motors", "Reading robot sensors", "Control loops", "State machines", "Fail-safe automation", "Bringing hardware and software together"],
     project: "integrate-robot",
     lessons: [
@@ -116,7 +116,7 @@
           "| IN1 | IN2 | The motor |\n|---|---|---|\n| HIGH | LOW | turns forward |\n| LOW | HIGH | turns backward |\n| LOW | LOW | rolls to a stop |\n| HIGH | HIGH | brakes |"
         ],
         why: "Nearly everything that moves by itself has this circuit inside: robots, printers, car windows, toys, camera lenses.",
-        safety: ["Gears are stronger than your fingers. Keep hair, sleeves and cables away, and keep a switch within reach that cuts the power.", "Put a robot on a box so that its wheels hang in the air when you test a new program. It'll start driving when you don't expect it."],
+        safety: ["Gears are stronger than fingers. They catch hair, sleeves and cables, so real machines have covers and a switch that cuts the power.", "People who build robots put them on a box for the first test, so the wheels hang in the air. A robot often starts when nobody expects it. Yours only drives on the screen."],
         demo: {
           text: "Click the four switches and find out what each combination does. One mistake is allowed here. In a real bridge, it wouldn't be.",
           bench: {
@@ -269,20 +269,74 @@
         ],
         project: {
           title: "Motor test bench",
-          brief: ["Cheap motors come without a datasheet. So you make one yourself. You build a small test bench with a lever, a driver and your multimeter, and measure what your motor can do. You'll need these numbers for the robot at the end of this level."],
+          brief: ["Cheap motors come without a datasheet. So you make one yourself, for a pretend motor. A sensor at its wheel gives 4 pulses per turn. Your program tries different PWM values, counts, and prints the curve.", "The stall current you find in the [Circuit Lab](#/lab/electronics/motors-drivers)."],
           kind: "arduino",
-          parts: ["Arduino Uno", "Module with the TB6612FNG", "Gear motor for 3 to 6 V, with its wheel", "Battery holder with 4 AA cells, only for the motor", "Potentiometer 10 kΩ", "Capacitors: 100 nF at the motor, 100 µF or more at the driver", "Multimeter, stopwatch, some thread, a few coins as weights"],
-          simulate: "Tinkercad has gear motors and the L293D, an older relative of this driver.",
-          safety: "Block the wheel for one second at most. The motor and the driver get hot quickly. Take the battery out before you change the wiring.",
+          files: {
+            "sketch.ino": code`
+              // Motor test bench. At the moment, it only measures one single PWM value.
+              const int MOTOR = 5;
+              const int WHEEL = 2;       // 4 pulses for each turn
+
+              // Runs the motor for one second and counts the pulses
+              int countPulses(int pwm) {
+                analogWrite(MOTOR, pwm);
+                delay(300);                       // the motor needs a moment to get up to speed
+                int pulses = 0;
+                int before = digitalRead(WHEEL);
+                unsigned long start = millis();
+                while (millis() - start < 1000) {
+                  int now = digitalRead(WHEEL);
+                  if (now == HIGH && before == LOW) pulses++;
+                  before = now;
+                  delay(2);
+                }
+                analogWrite(MOTOR, 0);
+                return pulses;
+              }
+
+              void setup() {
+                pinMode(MOTOR, OUTPUT);
+                pinMode(WHEEL, INPUT);
+                Serial.begin(9600);
+                Serial.print("PWM 200: ");
+                Serial.println(countPulses(200));
+              }
+
+              void loop() {
+              }
+            `,
+            "world.js": code`
+              // A pretend motor: it doesn't move below a certain power, and it's a bit slow
+              let turns = 0, speed = 0, last = 0;
+              const wheel = (t) => {
+                const wanted = Math.max(0, world.output(5) - 0.22) * 6;      // turns per second
+                const passed = Math.max(0, t - last);
+                last = t;
+                speed += (wanted - speed) * Math.min(1, passed / 0.1);
+                turns += speed * passed;
+                return turns;
+              };
+              world.signal(2, (t) => wheel(t) * 4 % 1 < 0.5);
+              world.name(5, "Motor");
+              world.name(2, "Wheel");
+              world.seconds(20);
+            `
+          },
+          lab: code`
+            battery 2,1 2,9 B1 4.5V
+            ammeter 2,1 7,1 A1
+            wire 7,1 12,1
+            motor 12,1 12,9 M1 100
+            wire 2,9 12,9
+          `,
           steps: [
-            "Read the datasheet of the driver: which pins does it have, and what does STBY need so that it wakes up?",
-            "Draw the circuit. The motor gets its own battery. All grounds are connected.",
-            "Load your program from the exercise. The wheel hangs in the air.",
-            "Find the smallest PWM value at which the wheel starts to turn, in both directions.",
-            "Count the turns in 10 seconds at 100, 150, 200 and 255. Draw the curve. Is it a straight line?",
-            "Measure the current without a load, then while you brake the wheel gently with your fingers, then blocked for one second.",
-            "Wind a thread around the axle and hang weights on it. How much can it lift, and at which radius? Work out the torque in kg·cm.",
-            "Write your datasheet: one page with a table, your curve and the limits that you'd give to others."
+            "Run the program. How many turns per second does the motor make at PWM 200?",
+            "Measure it at 50, 100, 150, 200 and 255, with a loop. Print a table.",
+            "Is the curve a straight line? Where does it start?",
+            "Find the smallest PWM value at which the wheel turns. Let the program search for it.",
+            "In the lab, 100 Ω stands for a motor that runs freely, 50 Ω for one that's slowed down, and 30 Ω for one that's blocked. Measure the current each time.",
+            "Which driver would you choose for the blocked motor, and how much reserve does it need?",
+            "Write your datasheet: one page with a table, the smallest PWM value and the limits you'd give to others."
           ]
         }
       },
@@ -314,7 +368,7 @@
           "**Wheels that count.** A disc with 20 slots turns with the wheel, and a small light sensor sees each slot. With a wheel of 6.5 cm in diameter, one slot means `20.4 / 20 = 1.02 cm`. So the robot knows how far it has driven, as long as the wheel doesn't slip."
         ],
         why: "Without sensors, a robot repeats a movie. With them, it reacts to what's really there. And how it handles wrong values decides whether you can trust it.",
-        safety: "Test the two resistors before you connect the Pico. Put 5 V on the side where the echo comes in, and measure the other side against ground. It has to be about 3.3 V.",
+        safety: "The echo pin of this sensor gives 5 V, and a Pico can take only 3.3 V. Two resistors solve that. An engineer measures the divided voltage before anything is connected. You calculate it and check it in the lab.",
         demo: {
           text: "Something comes closer to the robot, then it goes away again. The stars show the distance. Two of the lines can't be true.",
           kind: "python",
@@ -521,7 +575,7 @@
         ],
         project: {
           title: "Robot radar",
-          brief: ["Put the distance sensor on a servo. It turns from left to right, measures at each angle and draws a map of what's in front of it. That's the eye of your robot, and you'll need it again at the end of this level."],
+          brief: ["Put a pretend distance sensor on a pretend servo. It turns from left to right, measures at each angle and draws a map of what's in front of it. That's the eye of your robot, and you'll need it again at the end of this level.", "The file `world.py` has a room around your radar, with a box and a chair in it. Does your map show both?"],
           kind: "python",
           files: {
             "main.py": code`
@@ -563,16 +617,13 @@
               world.seconds(30)
             `
           },
-          parts: ["Raspberry Pi Pico", "HC-SR04 with 1 kΩ and 2 kΩ for the echo", "Small servo, such as the SG90", "5 V supply for the servo (its start can take more than 500 mA)", "Cardboard, tape", "Capacitor of 220 µF or more at the servo"],
-          simulate: "Press *Open code* in your project. There's a pretend room around your radar, with a box and a chair in it. Does your map show both? Wokwi has the Pico, the HC-SR04 and the servo together.",
-          safety: "Check the divided echo with your multimeter before you connect the Pico. The servo gets its 5 V directly from the supply, and never through a pin of the board.",
           steps: [
-            "Draw the circuit, with the two resistors. Where does the servo get its power from?",
-            "Test the sensor alone. Use a ruler and note ten distances: real and measured.",
-            "Move the servo alone. At which PWM values is it at 0, 90 and 180 degrees? Cheap ones differ.",
-            "Combine them: go to an angle, wait until the servo has arrived, measure the median, go on.",
+            "Run the program. It measures straight ahead. What does it see?",
+            "Calculate the two resistors that turn the 5 V of the echo into 3.3 V, and check them in the [Circuit Lab](#/lab): 5 V, 1 kΩ and 2.2 kΩ.",
+            "Move the servo: which pulse length belongs to 0, 90 and 180 degrees?",
+            "Combine both: go to an angle, wait until the servo has arrived, measure the median, go on.",
             "Print one line for each angle, with stars for the distance. Turn your head, and you see a map.",
-            "Test different objects: a book, a pillow, a bottle, a slanted board. Which ones does it miss? Make a table.",
+            "Move the box in `world.py`, and add a second one. Does the map follow?",
             "Find the direction with the most free space, and let the servo point to it. Your robot will use exactly that."
           ]
         }
@@ -604,7 +655,7 @@
           "**Two traps.** If KP is too big, the machine overreacts. It shoots past the goal, turns around, shoots past it again. That's an **oscillation**. The second trap is the limit of the motor: it can't give more than 100 %. If the sum goes on growing while the motor is already at its limit, it takes forever to come down again. So stop adding when you've reached the limit. That's called **anti-windup**."
         ],
         why: "Cruise control in a car, a drone that hovers, an oven that holds 180 degrees, a camera that stays steady: they all use this loop. Once you understand it, you can make shaky things calm.",
-        safety: "A control loop with a wrong sign doesn't correct an error, it makes it bigger, up to full power. So test every new one with little power, with the wheels in the air and your hand on the switch.",
+        safety: "A control loop with a wrong sign doesn't correct an error, it makes it bigger, up to full power. In a real machine that breaks things and hurts people. Here you can watch it safely, and learn to recognize it.",
         demo: {
           text: "A wheel should turn at 30 cm per second. After 3 seconds, the robot drives up a hill. You're the engineer: find values for KP and KI.",
           explorer: {
@@ -811,19 +862,75 @@
         ],
         project: {
           title: "The robot that keeps its distance",
-          brief: ["Build a small vehicle that always stays 20 cm away from your hand. If you come closer, it backs away. If you go away, it follows. That's a control loop you can touch, and you'll see each of your numbers in its behavior."],
+          brief: ["Program a vehicle that always stays 20 cm away from a hand. If the hand comes closer, it backs away. If it goes away, it follows. That's a control loop, and you'll see each of your numbers in its behavior.", "The robot and the hand are in the file `world.js`. The hand moves twice."],
           kind: "arduino",
-          parts: ["Two gear motors with wheels and a TB6612FNG", "Arduino or Pico", "HC-SR04 at the front", "Batteries and a main switch", "A flat board or cardboard as the body, and a ball or a bottle cap as the third foot"],
-          simulate: "Use the heated box or the wheel from this lesson and rewrite it for a distance. What does the model of a driving robot look like?",
-          safety: "Start with the wheels in the air. If it drives toward your hand and faster and faster, the sign is wrong. Switch it off and turn it around.",
+          files: {
+            "sketch.ino": code`
+              // Keep 20 cm distance. At the moment, the robot only looks.
+              const int TRIGGER = 3;
+              const int ECHO = 4;
+              const int FORWARD = 5;
+              const int BACKWARD = 6;
+              const float GOAL = 20.0;     // cm
+              const float KP = 0.0;        // your turn: how strongly does it react?
+
+              float distance() {
+                digitalWrite(TRIGGER, HIGH);
+                delayMicroseconds(10);
+                digitalWrite(TRIGGER, LOW);
+                return pulseIn(ECHO, HIGH, 30000) / 58.0;
+              }
+
+              // power: -255 (full speed backward) to 255 (full speed forward)
+              void drive(int power) {
+                power = constrain(power, -255, 255);
+                analogWrite(FORWARD, power > 0 ? power : 0);
+                analogWrite(BACKWARD, power < 0 ? -power : 0);
+              }
+
+              void setup() {
+                pinMode(TRIGGER, OUTPUT);
+                pinMode(ECHO, INPUT);
+                pinMode(FORWARD, OUTPUT);
+                pinMode(BACKWARD, OUTPUT);
+                Serial.begin(9600);
+              }
+
+              void loop() {
+                float cm = distance();
+                float error = cm - GOAL;      // more than 0: the hand is too far away
+                drive(KP * error);
+                Serial.println(cm, 1);
+                delay(50);
+              }
+            `,
+            "world.js": code`
+              // A pretend robot and a hand. All numbers are centimeters.
+              let place = 0, speed = 0, last = 0;
+              const hand = (t) => (t < 5 ? 40 : t < 10 ? 60 : 30);
+              const gap = (t) => {
+                const passed = Math.max(0, t - last);
+                last = t;
+                const wanted = (world.output(5) - world.output(6)) * 60;     // full power is 60 cm per second
+                speed += (wanted - speed) * Math.min(1, passed / 0.4);       // the motor needs time to get faster
+                place += speed * passed;
+                return Math.max(2, hand(t) - place);
+              };
+              world.distance(3, 4, gap);
+              world.name(5, "Forward");
+              world.name(6, "Backward");
+              world.seconds(15);
+            `
+          },
           steps: [
+            "Run it. The robot doesn't move. What does the sensor say at second 1, 6 and 11?",
             "Write down: what's the goal, what's measured, what's the error, and what does the motor do when the error is negative?",
-            "First only P. The motors stay off when the error is smaller than 2 cm.",
-            "Print the time and the distance, and look at them in the Serial Plotter of the Arduino IDE.",
-            "Raise KP until it shakes. Note the value, and take half of it.",
-            "Make a table with five pairs of values: how long until it's within 2 cm, how far does it overshoot, does it shake?",
-            "Move your hand slowly, then quickly. Where are the limits of your robot? What limits it: the sensor, the motor or the program?",
-            "Write a page: your best values, two charts and what you'd try next."
+            "Set `KP` to 2. Does the robot reach 20 cm each time?",
+            "Swap plus and minus in the error once. What happens? In real life, that's the moment for the emergency switch.",
+            "Raise `KP` step by step (5, 10, 20, 40), until the distance shoots past the goal and swings. Note the value, and take half of it.",
+            "Make a table with five values: how long until it's within 2 cm, how far does it overshoot, does it swing?",
+            "Let the motors stay off while the error is smaller than 1 cm. What's better now, and what's worse?",
+            "Make the motor in `world.js` slower (1.0 instead of 0.4). Which `KP` works now, and why?"
           ]
         }
       },
@@ -856,7 +963,7 @@
           "**The watchdog** is a small clock in the chip that your program has to reset regularly. If the program hangs, nobody resets it, and the watchdog restarts the board."
         ],
         why: "With lots of nested ifs, a program works on your table and fails in real life, because nobody thought of the 17th combination. With states, the whole behavior fits on one page, and you can check every arrow.",
-        safety: "An emergency stop in the program is fine for a small robot. A machine that can hurt somebody needs a switch that really cuts the power of its motors, no matter what the program is doing.",
+        safety: "A machine that can hurt somebody needs an emergency switch that really cuts the power of its motors, no matter what the program is doing. A stop that exists only in the program isn't enough.",
         demo: {
           text: "The robot from the picture. It hits something after 1.5 seconds, and again later. Read the code block by block, and compare it with the recording.",
           kind: "arduino",
@@ -1114,8 +1221,8 @@
           ] }
         ],
         project: {
-          title: "An automatic door made of cardboard",
-          brief: ["Build the door from the exercise as a model, with a real motor, real end switches and a real sensor. It should survive ten people who have never seen it, and one who tries to break it."],
+          title: "An automatic door",
+          brief: ["Program the door of a shop so that it survives everything: ten people in a row, a switch that fails, and something that's stuck in the gap.", "The pretend door is in the file `world.js`. At its end, you can break things."],
           kind: "arduino",
           files: {
             "sketch.ino": code`
@@ -1145,17 +1252,14 @@
               // world.signal(4, () => place() > 0.02 || world.onTime(6) > 0.5);     // something is stuck in the door
             `}`
           },
-          parts: ["Arduino Uno", "Gear motor with the TB6612FNG, or a servo", "Two small switches for the ends", "Motion sensor (PIR) or HC-SR04", "LED for the alarm, and a stop button", "Cardboard, string, tape", "Batteries for the motor"],
-          simulate: "Press *Open code* in your project and put in your program from the exercise. It moves a pretend door. At the end of `world.js`, you can break things: a switch that fails, or something that's stuck in the door.",
-          safety: "Use a weak motor and a light door. Test with a pencil in the gap, and never with a finger.",
           steps: [
-            "Draw the state picture on one page. Add the stop button and the start after a power failure.",
-            "Test the end switches and the sensor alone, with a program that only prints them.",
-            "Build the mechanics and move it by hand first. Does it get stuck anywhere?",
-            "Load your program. Print every change of state with its time.",
-            "Write a test plan with ten situations: what do you do, and what should happen? Include at least four faults.",
-            "Do the tests, and note what really happened. Repair, and repeat all of them.",
-            "Let somebody else use it. Write down what surprised you."
+            "Draw the state picture as a note at the top of your program: every state, and what leads to the next one.",
+            "Put in your program from the exercise. Print every change of state with its time.",
+            "Add a start after a power failure: the program doesn't know where the door is. What does it do first?",
+            "Write a test plan with ten situations: what happens in the world, and what should the door do? Include at least four faults.",
+            "Do the tests by changing `world.js`, and note what really happened.",
+            "Repair, and repeat **all** of the tests. A repair often breaks something else.",
+            "Write down what surprised you."
           ]
         }
       },
@@ -1185,7 +1289,7 @@
           "**Keep a diary.** Write down the time, the moisture and each portion. After a week, you know how much your plant really drinks, and you notice when something changes."
         ],
         why: "Heating, greenhouses, aquariums, factories: automatic means that nobody is watching. The normal case is easy. The work is in everything that can go wrong.",
-        safety: ["Keep all the electronics **above** the water. Let every cable hang down in a loop first, so drops fall off before they reach the board. Use batteries, or a finished 5 V adapter far away from the water.", "Watch out for the **siphon**: if the end of the hose is lower than the water in the container, the water keeps flowing after the pump has stopped. Fix the end above the water level."],
+        safety: ["Water and electricity are dangerous together. That's why your plant lives in a file here, and nobody waters real electronics.", "Designers also watch out for the **siphon**: if the end of the hose is lower than the water in the container, the water keeps flowing after the pump has stopped. They fix the end above the water level."],
         demo: {
           text: "The simple version: too dry means a portion, then a pause. The world here is a real loop: when the pump runs, the soil gets wetter. One second stands for about a minute.",
           kind: "python",
@@ -1228,7 +1332,7 @@
           ]
         },
         practice: {
-          text: "Plan the system with numbers, before you buy anything.",
+          text: "Plan the system with numbers, before you write a single line of code.",
           steps: [
             { task: "Your pump moves 100 liters per hour. A portion should be 50 ml. How long does it have to run?", answer: "100 liters per hour are 100,000 ml in 3600 seconds, so 28 ml per second. `50 / 28 = 1.8 seconds`. Then measure it with a cup. The number in the datasheet is for a pump that doesn't have to lift the water." },
             { task: "The plant needs 150 ml per day, and you're away for 14 days. How much water do you need? And what if all of it comes out at once?", answer: "`150 × 14 = 2100 ml`, so a bit more than 2 liters. The pot and the container have to stand in a tray that can hold all of it. If you don't have one that big, use two smaller systems." },
@@ -1383,7 +1487,7 @@
         ],
         project: {
           title: "Automatic plant care",
-          brief: ["Build the prototype for a real plant. It measures, waters, keeps a diary and calls for help. After a week of testing, you trust it with your plant for two weeks. That's the real exam."],
+          brief: ["Program a device that takes care of a plant. It measures, waters, keeps a diary and calls for help. Water and electricity don't meet here: the pot, the pump and the plant are in the file `world.py`."],
           kind: "python",
           files: {
             "main.py": code`
@@ -1418,18 +1522,14 @@
               # world.volts(26, 2.6)
             `
           },
-          parts: ["Raspberry Pi Pico", "Capacitive soil moisture sensor", "Small 5 V pump with a hose", "MOSFET that switches with 3.3 V, 10 kΩ, 220 Ω, flyback diode", "LED with resistor", "Container and a tray that can hold all of the water", "Battery pack with AA cells, or a power bank"],
-          simulate: "Press *Open code* in your project. The pretend pot dries up and gets wet when you pump. Change `world.py` for your fault tests.",
-          safety: "Electronics above the water, cables with a loop, the end of the hose above the water level. Test it for a week while you're at home.",
           steps: [
-            "Ask the plant's owner, or look it up: how wet does it like it? How much water does it get now?",
-            "Calibrate the sensor in air, in water, and in the soil when it's exactly right.",
-            "Measure the pump with a cup: how many ml in 2 seconds, at the real height?",
-            "Build it block by block: first only measuring, then the pump into a cup, then the plant.",
-            "Let it write a diary for three days without the pump. What do you learn from the curve?",
-            "Switch the pump on. Then test the faults: pull out the sensor, unplug it, empty the container, take away the power during a portion.",
-            "After a week, evaluate the diary: how often, how much, how even? Change one number and give a reason.",
-            "Write the manual for the person who takes care of it while you're away. One page, no technical words."
+            "Write the requirements: how wet should the soil be, how much water per portion, how many portions at most per hour?",
+            "Run the program with a sensor in dry air and in water: change `world.py` and note both values. That's your calibration.",
+            "Program it block by block: first only measuring, then the pump with a limit, then the faults.",
+            "Let it write a diary: time, moisture, portions. What do you learn from the curve?",
+            "Test the faults: a sensor in the air, a broken cable, an empty container. Each one needs a warning, and the pump has to stop.",
+            "What happens if the program starts again in the middle of a portion? Make sure that it can't water twice.",
+            "Write the manual for somebody who knows nothing about it. One page, no technical words."
           ]
         }
       },
@@ -1465,7 +1565,7 @@
           "**5. Mechanics count too.** The heavy battery goes low and between the wheels. Two driven wheels and a ball as the third foot are the simplest robot that can turn on the spot: one wheel forward, the other one backward."
         ],
         why: "Making parts work together that somebody else has built is what engineers do all day. Whoever can do that calmly is worth more than somebody who knows every part by heart.",
-        safety: ["Use AA cells, and no loose lithium cells. A robot bumps into things, and a damaged lithium cell can catch fire.", "The main switch belongs on top, where you can reach it while the robot is driving. Don't leave it alone while it's on."],
+        safety: ["Real robots bump into things. A damaged lithium battery in them can catch fire, and a wheel can catch a finger or a tail.", "That's why every real robot has a main switch on top and is never left alone. Yours drives through a room on the screen, where the only thing that can get hurt is a wall made of numbers."],
         demo: {
           text: "A self-test. Before the robot drives, it checks every block and tells you what's wrong. Here, one wire is loose.",
           kind: "arduino",
@@ -1722,8 +1822,8 @@
         project: {
           title: "Your own small robot",
           brief: [
-            "Build a robot that finds its way through your room by itself. It avoids obstacles, frees itself from corners and stops when you want it to.",
-            "The size, the shape and the character are up to you. If you want more, let it follow a line, look around with your radar, or drive to the brightest place in the room."
+            "Program a robot that finds its way through a room by itself. It avoids obstacles, frees itself from corners and stops when you want it to.",
+            "It drives through the pretend room in the file `world.js`, and the recording shows you every wheel. This is a complete engineering project: plan, blocks, tests, faults and a report."
           ],
           kind: "arduino",
           files: {
@@ -1752,18 +1852,15 @@
             `,
             "world.js": `// The pretend room, 200 x 140 cm. Change the start, the speed or the room.\n${ROOM}`
           },
-          parts: ["Two gear motors with wheels, and a ball or cap as the third foot", "TB6612FNG module", "Arduino Uno or Pico", "HC-SR04, one or two bumpers", "Battery holder with AA cells, main switch, fuse", "Capacitors: 100 nF for each motor, 470 µF at the driver", "A body made of wood, plastic or cardboard", "Start button and an LED for the state"],
-          simulate: "Press *Open code* in your project. The robot drives through a pretend room, and the recording shows you every wheel. That's a full project if you don't have the parts yet.",
-          safety: "The main switch is on top. For the first tests, the wheels hang in the air. No loose lithium cells. Keep it away from stairs, pets and small children.",
           steps: [
-            "Write the requirements: how fast, how long, how heavy, which obstacles? What must it never do?",
-            "Make the power budget and the pin plan. Draw the block diagram and the circuit.",
-            "Build the body and test the balance with the battery, before any electronics goes on.",
-            "Bring it up block by block: power, board, left motor, right motor, sensor, bumper. Note what you measured at each step.",
+            "Write the requirements: how close may it come to a wall, how long may it be stuck? What must it never do?",
+            "Make the power budget for two motors with 200 mA each, a board with 50 mA and a sensor with 15 mA. How long would batteries with 2000 mAh last?",
+            "Bring it up block by block: left motor, right motor, sensor, bumper. Test each one alone, and note what you saw.",
             "Write a self-test, and let it run at every start.",
-            "Load the driving program. First with the wheels in the air, then at half speed on the floor.",
-            "Test drive: ten minutes in a room. Count how often it gets stuck, and why. Improve one thing, then repeat the test.",
-            "Make a one-minute video, and fill in the report: requirements, circuit, tests, faults, and what version 2 will do better."
+            "Write the driving program with states: DRIVE, BACK, TURN, STOPPED. Print every change.",
+            "Test drive: how often does it touch a wall in 60 seconds? Improve one thing, then repeat the test.",
+            "Change the room and the starting place. Does it still work, or did it only learn one room by heart?",
+            "Fill in the report: requirements, tests, faults, and what version 2 will do better."
           ]
         }
       }

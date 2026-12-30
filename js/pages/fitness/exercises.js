@@ -24,7 +24,7 @@ window.MB = window.MB || {};
     const search = MB.input({ type: "search", value: view.text, placeholder: "For example: core, push-up, balance", oninput: () => { view.text = search.value; draw(); } });
     const mine = el("input", { type: "checkbox", checked: view.mine, onchange: () => { view.mine = mine.checked; draw(); } });
     draw();
-    return [el("section", { class: "panel stack" }, el("h2", null, "Exercise library"), el("div", { class: "fit-sizes" }, MB.field({ label: "Search", input: search }), MB.field({ label: "Group", input: group })), el("label", { class: "fit-check" }, mine, "Only exercises I can do with my equipment"), count, results),
+    return [care("Before you train", MB.fitnessData.safety), el("section", { class: "panel stack" }, el("h2", null, "Exercise library"), el("div", { class: "fit-sizes" }, MB.field({ label: "Search", input: search }), MB.field({ label: "Group", input: group })), el("label", { class: "fit-check" }, mine, "Only exercises I can do with my equipment"), count, results),
       part("Good form first", bullets(["Go slowly enough that you could stop at any moment.", "Breathe. Breathe out on the hard part, and don't hold your breath.", "Stop when something hurts, or when you can't keep the shape in the picture.", "Lifting close to your limit isn't part of this planner. For that you need a coach beside you."]))];
   };
 

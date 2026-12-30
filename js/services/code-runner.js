@@ -505,7 +505,8 @@ def academy_run(files, entry, answers, tests, limit, world):
       const { address, integrity } = data;
       try {
         if (!new URL(address).href.startsWith(MB.config.pythonAddress)) throw new Error("This file doesn't belong to Python.");
-        const answer = await fetch(address, { integrity });
+        // "no-store" = the browser keeps no copy, for people who didn't allow saving. Then Python has to be downloaded again next time.
+        const answer = await fetch(address, { integrity, cache: MB.consent.allowed ? "default" : "no-store" });
         if (!answer.ok) throw new Error(`Error ${answer.status} for ${address}`);
         const body = await answer.arrayBuffer();
         worker.postMessage({ address, body, type: answer.headers.get("Content-Type") }, [body]);

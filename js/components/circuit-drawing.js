@@ -231,7 +231,8 @@ window.MB = window.MB || {};
       if (times + through > 2) lines.append(draw("circle", { cx: point[0] * STEP, cy: point[1] * STEP, r: 3.6, class: "part-dot" }));
     }
 
-    const [wide, high] = [edge.right - edge.left + 12, edge.bottom - edge.top + 12].map(Math.ceil);
+    if (edge.left === Infinity) cover(0, 0); // an empty board: without this, the size would be "Infinity"
+    const [wide, high] = [edge.right - edge.left + 12,edge.bottom - edge.top + 12].map(Math.ceil);
     const parts = circuit.parts.filter((part) => spoken[part.kind]).map((part) => [spoken[part.kind], part.name, valueOf(part)].filter(Boolean).join(" "));
     const words = circuit.parts.filter((part) => ["box", "chip"].includes(part.kind)).map((part) => part.words || part.name).filter(Boolean);
     return draw("svg", {

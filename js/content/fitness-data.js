@@ -158,7 +158,7 @@ window.MB = window.MB || {};
     ["step-up", "Step-up on a low step", "single", 1, "", "knees", "reps", true, "Put the whole foot on the first stair. Stand up, then step down slowly.", "Hold the rail. The step must not move."],
     ["split-squat", "Split squat, holding on", "single", 2, "", "knees", "reps", true, "One foot forward, one back, a hand on a wall. Lower the back knee toward the floor, then come up.", "Smaller steps down are fine. The front heel stays on the floor."],
     ["reverse-lunge", "Step back into a lunge", "single", 2, "", "knees", "reps", true, "Step back, bend both knees, push back to standing.", "Go slowly. Hold on to something if you wobble."],
-    ["rear-split", "Split squat with the back foot raised", "single", 3, "", "knees", "reps", true, "Put the back foot on a low, steady step. Lower straight down and come up through the front leg.", "Try it without weight first, near a wall."],
+    ["rear-split", "Split squat with the back foot raised", "single", 3, "", "knees", "reps", true, "Put the back foot on the lowest stair, no higher. Lower straight down and come up through the front leg.", "Do it without weight, with one hand on the rail or the wall."],
 
     ["calf-raise", "Calf raise", "single", 1, "", "", "reps", false, "Stand beside a wall. Rise onto your toes, stay up for 1 second, and lower your heels slowly.", "Keep a hand on the wall."],
 
@@ -172,7 +172,7 @@ window.MB = window.MB || {};
     ["band-pull", "Hinge with a band", "hinge", 2, "band", "back", "reps", false, "Stand on the band and hold it. Push your hips back with a long back, then stand up tall.", "Check the band for cracks first. A torn band can snap back."],
     ["rdl", "Hinge with weights", "hinge", 2, "dumbbell pack gym", "back", "reps", false, "Hold the weights in front of your legs. Push your hips back, slide the weights down to your knees, stand up.", "Learn it with the broomstick first. Stop if you feel it in your lower back."],
     ["one-hinge", "Hinge on one leg", "hinge", 3, "", "", "reps", true, "Stand on one leg, one hand on a wall. Lean forward with a long back while the other leg goes back.", "Move slowly. It's fine if you don't get far."],
-    ["deadlift", "Lift weights from the floor", "hinge", 3, "dumbbell gym", "back", "reps", false, "Stand between the weights, push your hips back, hold them, long back. Push the floor away and stand up.", "Have somebody who knows the lift check your form before you add weight."],
+    ["deadlift", "Lift weights from the floor", "hinge", 3, "dumbbell gym", "back", "reps", false, "Stand between the weights, push your hips back, hold them, long back. Push the floor away and stand up.", "Only with somebody beside you who knows the lift, such as a coach. Start with very light weights."],
 
     ["wall-push", "Push-up at the wall", "push", 1, "", "", "reps", false, "Hands on the wall at chest height, body straight. Bend your elbows, then push away.", "The further away your feet, the harder it gets."],
     ["band-press", "Chest press with a band", "push", 1, "band", "", "reps", false, "Band around your upper back, ends in your hands. Push forward until your arms are nearly straight.", "Check the band for cracks first."],
@@ -181,17 +181,17 @@ window.MB = window.MB || {};
     ["floor-press", "Press weights lying on the floor", "push", 2, "dumbbell", "shoulders", "reps", false, "Lie on your back, knees bent, weights above your chest. Lower your elbows gently to the floor, push up.", "Pick up and put down the weights by rolling to the side."],
     ["overhead", "Press weights overhead", "push", 2, "dumbbell gym", "shoulders back", "reps", false, "Weights at your shoulders, stomach firm. Press up until your arms are straight, lower slowly.", "If your back arches, take less weight."],
     ["push-up", "Push-up on the floor", "push", 3, "", "wrists shoulders", "reps", false, "Hands under your shoulders, body straight from head to heels. Lower your chest, push up.", "When your hips sag, stop or put your knees down."],
-    ["heavy-floor-press", "Slow press on the floor", "push", 3, "dumbbell", "shoulders", "reps", false, "Like the press lying on the floor: 3 seconds down, 1 second stop, push up.", "Somebody nearby is good when you use more weight."],
+    ["heavy-floor-press", "Slow press on the floor", "push", 3, "dumbbell", "shoulders", "reps", false, "Like the press lying on the floor: 3 seconds down, 1 second stop, push up.", "Use a weight you can put down at any moment, and have somebody nearby."],
 
     ["towel-pull", "Towel pull, sitting", "pull", 1, "", "", "seconds", false, "Sit with long legs, towel around your feet. Pull your elbows back and hold the pull, chest up.", "Pull only as hard as you can keep breathing."],
     ["floor-angel", "Lying arm raise", "pull", 1, "", "", "reps", false, "Lie on your stomach, forehead on a towel. Lift your arms a little, move them back to your hips and forward again.", "Your neck stays long. Small movements are enough."],
-    ["band-row", "Row with a band", "pull", 1, "band", "", "reps", false, "Band around your feet or a solid post. Pull your elbows back past your ribs, come back slowly.", "Check the band and the post before you pull."],
+    ["band-row", "Row with a band", "pull", 1, "band", "", "reps", false, "Sit down, band around your feet. Pull your elbows back past your ribs, come back slowly.", "Check the band for cracks first. Wear shoes so it can't slip off, and turn your face a little away from it."],
     ["pulldown", "Pulldown machine", "pull", 1, "gym", "", "reps", false, "Sit with your legs under the pad. Pull the bar to your upper chest, let it up slowly.", "Never pull it behind your neck."],
     ["row", "Row with one arm", "pull", 2, "dumbbell pack gym", "", "reps", true, "One hand on a chair, back flat. Pull the weight to your hip, lower it slowly.", "Don't twist your body to get it up."],
     ["towel-door", "Slow lying pull with a stop", "pull", 2, "", "", "reps", false, "Lie on your stomach, arms forward. Pull your elbows to your ribs, hold for 3 seconds, reach forward again.", "Look at the floor so your neck stays long."],
-    ["slow-down", "Pull-up, only the way down", "pull", 2, "bar", "shoulders", "reps", false, "Step up with a chair until your chin is over the bar. Lower yourself as slowly as you can, 3 to 5 seconds.", "Test the bar first. 3 to 5 repetitions are plenty."],
+    ["slow-down", "Pull-up, only the way down", "pull", 2, "bar", "shoulders", "reps", false, "Step up from a steady step until your chin is over the bar. Lower yourself as slowly as you can, 3 to 5 seconds.", "Only on a bar that is firmly fixed, with somebody beside you. Test it first with your feet on the floor. 3 to 5 repetitions are plenty."],
     ["row-heavy", "Row with one arm, with a stop", "pull", 3, "dumbbell pack gym", "", "reps", true, "Pull the weight to your hip, hold it for 2 seconds, lower it slowly.", "Use a weight you can really hold at the top."],
-    ["pull-up", "Pull-up", "pull", 3, "bar", "shoulders", "reps", false, "Hang from the bar, pull your chest toward it, lower all the way.", "Test the bar first. Step down instead of dropping."],
+    ["pull-up", "Pull-up", "pull", 3, "bar", "shoulders", "reps", false, "Hang from the bar, pull your chest toward it, lower all the way.", "Only on a bar that is firmly fixed. Test it first with your feet on the floor. Step down instead of dropping."],
     ["angel-slow", "Slow lying arm raise with a stop", "pull", 3, "", "", "reps", false, "Like the lying arm raise. Take 5 seconds for each direction and stop for 2 seconds at your hips.", "Stop when your lower back starts to work harder than your shoulders."],
 
     ["dead-bug", "Dead bug", "core", 1, "", "", "reps", true, "Lie on your back, arms up, knees over your hips. Lower one arm and the other leg, come back, change.", "Your lower back stays on the floor. Smaller movements if it lifts."],
@@ -200,7 +200,7 @@ window.MB = window.MB || {};
     ["plank", "Plank", "core", 2, "", "shoulders", "seconds", false, "Elbows under your shoulders, legs long, body straight.", "Stop when your form goes. Longer than a minute isn't needed."],
     ["slow-bug", "Slow dead bug", "core", 2, "", "", "reps", true, "Like the dead bug, with 4 seconds down and a long breath out.", "Your lower back stays on the floor."],
     ["side-plank", "Side plank", "core", 2, "", "shoulders", "seconds", true, "On one elbow, body in a straight line. Knees on the floor make it easier.", "Your elbow is right under your shoulder."],
-    ["band-hold", "Band press to the front", "core", 2, "band", "", "reps", true, "Fix the band beside you at chest height. Press your hands forward and don't let it turn you.", "Check that the band can't slip off."],
+    ["band-hold", "Band press to the front", "core", 2, "band", "", "reps", true, "Close the band in a shut door beside you, at chest height, with a door anchor made for it. Press your hands forward and don't let it turn you.", "Use the side where the door can't open toward you, and tell others not to open it. No door anchor? Choose another exercise."],
     ["reach-plank", "Plank with shoulder taps", "core", 3, "", "wrists shoulders", "reps", true, "In a push-up position, tap one shoulder with the other hand, then change.", "Hips stay quiet. Wider feet make it easier."],
     ["long-bug", "Dead bug with long legs", "core", 3, "", "", "reps", true, "Both legs long toward the ceiling. Lower one leg slowly, bring it back, change.", "Only as low as your lower back stays on the floor."],
 
@@ -211,6 +211,17 @@ window.MB = window.MB || {};
     ["heel-toe", "Heel-to-toe walk", "balance", 1, "", "", "steps", false, "Walk along a line, heel right in front of your toes.", "Walk beside a wall you can touch."],
     ["leg-reach", "One-leg stand with a reach", "balance", 2, "", "", "reps", true, "Stand on one leg and tap the floor with the other foot in front, beside and behind you.", "Bend the standing leg only a little."]
   ].map(([id, name, group, level, gear, loads, unit, sides, how, care]) => ({ id, name, group, level, gear: need(gear), loads: need(loads), unit, sides, how, care }));
+
+  // ---------- the safety list ----------
+  // Shown above the week plan AND above the exercise library, so nobody can miss it. Change it here and both places change.
+  const safety = [
+    "Clear the floor around you: no rugs that slide, no toys, no cables, no pets. Wear shoes that don't slip.",
+    "Only use chairs, stairs and tables that can't move, tip or break. Never hang from a door, a shelf or furniture.",
+    "Warm up first, and start easier than you think you need.",
+    "Stop at once if something hurts, or if you feel dizzy, sick or short of breath.",
+    "Every exercise is your choice. Skip any that feels unsafe. The site never asks you to prove that you did it.",
+    "Under 18? Ask a parent first, and use weights or a pull-up bar only while an adult who knows them is with you."
+  ];
 
   // ---------- moving for heart and lungs ----------
   // [id, name, things you need, body parts it loads, how]
@@ -283,5 +294,5 @@ window.MB = window.MB || {};
     ["Dietary Guidelines for Americans 2025 to 2030, a summary", "https://www.aafp.org/pubs/afp/issues/2026/0700/practice-guidelines-dietary-guidelines.html"]
   ];
 
-  MB.fitnessData = { goals, goalGroups, foodGoals, honest, health, exercises, cardio, agility, mobility, warmups, kids, sources };
+  MB.fitnessData = { goals, goalGroups, foodGoals, honest, health, exercises, safety, cardio, agility, mobility, warmups, kids, sources };
 })();

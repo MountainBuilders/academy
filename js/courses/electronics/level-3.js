@@ -6,8 +6,8 @@
 
   MB.addLevel("electronics", {
     title: "Circuit Design",
-    text: "Now you put parts together on purpose. You learn the rules that every circuit obeys, move a diagram onto a breadboard, measure like a professional, simulate, and design a reading light from a list of requirements.",
-    skills: ["Calculating any circuit with Ohm and Kirchhoff", "Building on a breadboard from a diagram", "Measuring and finding faults with a multimeter", "Simulating before building", "Designing for the worst case"],
+    text: "Now you put parts together on purpose. You learn the rules that every circuit obeys, plan a breadboard, measure like a professional, simulate, and design a reading light from a list of requirements.",
+    skills: ["Calculating any circuit with Ohm and Kirchhoff", "Planning a breadboard from a diagram", "Measuring and finding faults with a multimeter", "Simulating like an engineer", "Designing for the worst case"],
     project: "design-a-circuit",
     lessons: [
       // ------------------------------------------------------------ LESSON 3.1
@@ -41,7 +41,7 @@
           "**In real devices**, everything that should work on its own is in parallel. That's why you can switch off one lamp at home and the others stay on. Everything that controls or protects is in series: a switch, a fuse, the resistor of an LED."
         ],
         why: "Once you see what's in series and what's in parallel, you can predict what a circuit does before you calculate anything.",
-        safety: "Never connect batteries in parallel unless they're the same type, the same age and equally full. A full one pushes a strong current into an empty one, and both get hot.",
+        safety: "Batteries in parallel are dangerous if they aren't the same type, the same age and equally full. A full one pushes a strong current into an empty one, and both get hot.",
         demo: {
           text: "Four identical lamps on one battery. L1 and L2 are in series, L3 and L4 are in parallel. Open the switches one after the other, as if a lamp had burned out.",
           bench: {
@@ -72,7 +72,7 @@
             { task: "What's 100 Ω in series with 100 kΩ, about?", answer: "About 100 kΩ. The exact value is 100.1 kΩ, but no resistor from your box is that accurate." },
             { task: "And what's 100 Ω in parallel with 100 kΩ?", answer: "About 100 Ω. Nearly all the current takes the easy way." },
             { task: "Three resistors of 330 Ω are in parallel, and 90 Ω are in series with all of them. What's the total?", answer: "Collapse the group first: `330 / 3 = 110 Ω`. Then add: `110 + 90 = 200 Ω`." },
-            { task: "A battery string light with 20 lamps goes completely dark. What do you know about how it's connected, and how do you find the bad lamp?", answer: "They're in series, because one fault stops all of them. Take out the batteries and test each lamp with the beeper of your multimeter. The one that doesn't conduct is the bad one. If only a few lamps go dark, it's a mix of both: groups in series, connected in parallel." }
+            { task: "A battery string light with 20 lamps goes completely dark. What do you know about how it's connected, and how do you find the bad lamp?", answer: "They're in series, because one fault stops all of them. A technician takes out the batteries and tests each lamp with the beeper of a multimeter. The one that doesn't conduct is the bad one. If only a few lamps go dark, it's a mix of both: groups in series, connected in parallel." }
           ]
         },
         exercise: {
@@ -122,16 +122,15 @@
         ],
         project: {
           title: "Two strings of lights",
-          brief: ["Build two tiny strings of lights, one in series and one in parallel, and find out which one you'd sell."],
-          parts: ["Four LEDs of the same color", "Two resistors of 680 Ω, one of 470 Ω", "9 V battery, breadboard, wires", "Multimeter"],
-          simulate: "Tinkercad has everything. To test a broken lamp, delete one LED.",
+          brief: ["Build two tiny strings of lights in the [Circuit Lab](#/lab/electronics/series-parallel), one in series and one in parallel, and find out which one you'd sell."],
+          lab: "",
           steps: [
-            "Series: 9 V, one resistor of 470 Ω and two red LEDs, one after the other. Calculate the current first.",
-            "Parallel: two branches, each with its own resistor of 680 Ω and one LED. Calculate the current of each branch and the sum.",
-            "Measure the voltage at each resistor and work out the real currents.",
-            "Pull out one LED in each string. What happens?",
+            "Series: 9 V, one resistor of 470 Ω and two red LEDs, one after the other. Calculate the current first, then build it.",
+            "Parallel: two branches from the same battery, each with its own resistor of 680 Ω and one LED. Calculate the current of each branch and the sum.",
+            "Measure the voltage at each resistor with the probes and work out the currents.",
+            "Delete one LED in each string. What happens? *Undo* brings it back.",
             "Make a table: number of parts, current from the battery, what happens if one LED fails.",
-            "Decide which one you'd build with 30 LEDs, and write down why."
+            "Decide which one you'd choose for 30 LEDs, and write down why."
           ]
         }
       },
@@ -249,17 +248,24 @@
           ] }
         ],
         project: {
-          title: "Check Kirchhoff, then hide a fault",
-          brief: ["First you prove both rules with your own meter. Then you use them to find a fault that somebody else has hidden."],
-          parts: ["9 V battery, breadboard, wires", "Three different resistors between 330 Ω and 2 kΩ, one LED", "A resistor of 47 Ω as the hidden fault", "Multimeter"],
-          simulate: "Build it in Tinkercad and ask a friend to put a small resistor somewhere in a wire.",
+          title: "Check Kirchhoff, then track a fault",
+          brief: ["First you check both rules with the meter of the [Circuit Lab](#/lab/electronics/kirchhoff). Then you use them to find out what a hidden fault does to the numbers."],
+          lab: code`
+            battery 1,1 1,9 B1 9V
+            wire 1,1 6,1
+            wire 6,1 12,1
+            resistor 6,1 6,9 R1 1k
+            resistor 12,1 12,5 R2 680
+            led 12,5 12,9 D1 red
+            wire 1,9 12,9
+          `,
           steps: [
-            "Build a circuit with two branches: one resistor in the first, a resistor and an LED in the second.",
-            "Measure all voltages of both loops, write them into a table and add them up.",
-            "Work out all currents from the volts at the resistors, and check the junction.",
-            "How far off are your sums? One or two percent is normal. Where could it come from?",
-            "Ask somebody to replace one wire by the 47 Ω resistor and to cover it with paper.",
-            "Find it, only by measuring volts. Write down which measurement gave it away."
+            "Measure all voltages of both loops, write them into a table and add them up. Does each loop give 9 V?",
+            "Work out all currents from the volts at the resistors.",
+            "Put a current meter next to the battery and check the junction: is the current from the battery the sum of both branches?",
+            "Now build in a fault: replace the wire between the two branches by a resistor of 100 Ω. A bad contact behaves like that.",
+            "Measure everything again. Which numbers changed, and which didn't?",
+            "Imagine you couldn't see the 100 Ω. Which single measurement gives it away? Write it down as a rule."
           ]
         }
       },
@@ -294,7 +300,7 @@
           "**The rule of ten:** if your load has at least ten times as many ohms as the hidden resistor, the voltage falls by less than 10 %. Usually that's good enough."
         ],
         why: "It explains things that otherwise look like magic: why a motor doesn't start on a battery that measures 8.5 V, and why your sensor shows less as soon as you connect it.",
-        safety: "The hidden resistor makes heat too, inside the battery. That's why a shorted battery gets hot. The smaller the hidden resistor, the stronger the current. Lithium cells have a very small one, so a short circuit there is really dangerous.",
+        safety: "The hidden resistor makes heat too, inside the battery. That's why a shorted battery gets hot. The smaller the hidden resistor, the stronger the current. Lithium cells have a very small one, so a short circuit there can start a fire.",
         demo: {
           text: "Three batteries, and all of them measure 9 V when nothing is connected. Give them something to do.",
           bench: {
@@ -397,18 +403,25 @@
           ] }
         ],
         project: {
-          title: "Find the hidden resistor of your batteries",
-          brief: ["Build a battery tester from two resistors and find out which of your old batteries still work."],
-          parts: ["Several 9 V blocks, new and old", "Two resistors of 470 Ω (in parallel, they share the heat)", "Breadboard, multimeter"],
-          simulate: "In the [Falstad simulator](https://www.falstad.com/circuit/), draw a battery with a small resistor in series and pretend you don't know it.",
-          safety: "Connect the load only for a few seconds. The resistors get warm. Don't test lithium cells this way.",
+          title: "Find the hidden resistor of a battery",
+          brief: ["Every battery has a small resistor inside that nobody can see. The older it is, the bigger it gets. In the [Circuit Lab](#/lab/electronics/circuit-analysis), R9 plays this hidden resistor. Find its value as if you didn't know it."],
+          lab: code`
+            battery 2,1 2,9 B1 9V
+            resistor 2,1 6,1 R9 47
+            wire 6,1 12,1
+            switch 9,1 9,3 S1 open
+            resistor 9,3 9,9 R1 470
+            resistor 12,3 12,9 R2 470
+            wire 9,3 12,3
+            wire 2,9 12,9
+          `,
           steps: [
-            "Measure the voltage of a battery without a load and write it down.",
-            "Connect both 470 Ω resistors in parallel to it (235 Ω). Measure again while they're connected, then disconnect them.",
+            "Leave S1 open. Measure the volts between the end of R9 and minus. That's the battery without a load.",
+            "Close S1. Both 470 Ω resistors share the load, so together they are 235 Ω. Measure the same place again.",
             "Work out the current: volts under load, divided by 235 Ω.",
-            "Work out the hidden resistor: the volts that got lost, divided by the current.",
-            "Repeat it with the other batteries and sort them by the hidden resistor.",
-            "Decide on a limit for *good*, *still okay for LEDs* and *recycle*. Put a label on each one."
+            "Work out the hidden resistor: the volts that got lost, divided by the current. Does it fit R9?",
+            "Change R9 to 100 Ω and to 220 Ω. That's an old battery and a very old one. Repeat the measurement.",
+            "Decide on a limit for *good*, *still okay for LEDs* and *recycle*, and give a reason for each number."
           ]
         }
       },
@@ -420,7 +433,7 @@
         minutes: 55,
         words: ["breadboard", "prototype", "prototyping", "layout", "rails", "columns", "wiring", "jumper", "darlington", "touch switch"],
         explain: [
-          "A **breadboard** lets you build a circuit without soldering. Its holes are connected inside: five in a column, and the long lines at the edge. The two halves aren't connected with each other, and that's why chips fit across the gap.",
+          "A **breadboard** is a board with holes. Engineers use it to try out a circuit without soldering, and you'll see it in every video and manual. Here you learn to read and plan one on the screen. Its holes are connected inside: five in a column, and the long lines at the edge. The two halves aren't connected with each other, and that's why chips fit across the gap.",
           "Beginners copy the *look* of a diagram onto the board. That gets messy after five parts. Engineers copy the *connections*. **Every node of the diagram gets its own column.** Here's how that works with a button, a transistor and an LED:",
           circuit`
             title Six nodes: plus, A, B, C, D and minus
@@ -455,12 +468,12 @@
             resistor i17 i22 470
             wire j22 +22 red
           `,
-          "**The order that works:** chips, transistors and buttons first, because they need fixed places. Then the other parts between the columns. Wires come last. Take a colored pen and mark each connection in the diagram as soon as it exists on the board.",
-          "**Habits that save hours:** red for plus, black for minus, other colors for signals. Keep wires short and flat, not as a jungle you can't look through. Next to each chip, put 100 nF between plus and minus.",
+          "**The order that works:** chips, transistors and buttons first, because they need fixed places. Then the other parts between the columns. Wires come last. In a plan, you mark each connection in the diagram as soon as it exists on the board.",
+          "**What a good plan looks like:** red for plus, black for minus, other colors for signals. Wires are short and flat, and not a jungle you can't look through. Next to each chip, there are 100 nF between plus and minus.",
           "**What a breadboard can't do:** its contacts are made for about 1 A at most, they get loose with time, and very fast signals suffer. It's for trying things out. What should last gets soldered."
         ],
-        why: "Most circuits that don't work are correct on paper. The fault is in the wiring. With one column per node, you can check your board in two minutes.",
-        safety: "Never put wall power on a breadboard. Its holes are open and close together. In this course, everything stays at 12 V or less.",
+        why: "Most circuits that don't work are correct on paper. The fault is in the wiring. With one column per node, you can check any board in two minutes, also on a picture.",
+        safety: "Wall power never belongs on a breadboard. Its holes are open and close together. You plan boards here on the screen, so nobody gets near a voltage.",
         demo: {
           text: "Here's the same circuit on the bench. Press S1 (click it), and compare each value with its place on the board above.",
           bench: {
@@ -487,7 +500,7 @@
           },
           notes: [
             "Every letter in the diagram is one column on the board. If you measure column 11 against the blue line, you measure B against G.",
-            "While S1 is pressed, B stays near 0.7 V and D near 0 V. If your real board shows something else, you know where to look.",
+            "While S1 is pressed, B stays near 0.7 V and D near 0 V. If a board shows something else, you know where to look.",
             "The button connects column 4 with column 6 only while you press it. The two legs of the same column are always connected."
           ]
         },
@@ -595,7 +608,7 @@
         project: {
           title: "Touch lamp",
           brief: [
-            "Build a lamp that goes on when you touch two bare wires. Your skin has about a million ohms, so only a tiny current gets through. Two transistors, one after the other, make it more than 10,000 times stronger. This pair is called a Darlington.",
+            "Plan and simulate a lamp that goes on at a touch. Skin has about a million ohms, so only a tiny current gets through. Two transistors, one after the other, make it more than 10,000 times stronger. This pair is called a Darlington.",
             circuit`
               title Touch A and B with one finger
               battery 0,0 0,9 B1 9V left
@@ -616,19 +629,17 @@
               wire 10,8 10,9
               wire 0,9 10,9
             `,
-            "This time there's no picture of the board. Planning it is your job."
+            "Two plans come out of this: the working circuit in the [Circuit Lab](#/lab/electronics/breadboard), and a table that says which breadboard column each node would get. The table is a thinking exercise. Nobody has to build it."
           ],
-          parts: ["Two NPN transistors (2N2222 or BC547)", "One LED, resistors of 470 Ω and 100 kΩ", "Two short wires with bare ends", "9 V battery and breadboard"],
-          simulate: "In Tinkercad, replace your finger by a resistor of 1 MΩ and a push button.",
-          safety: "Use a battery, and nothing else. Your finger is part of this circuit. From 9 V, about 7 millionths of an ampere go through it, and you can't feel that. Never touch parts of a circuit that gets its power from a wall outlet.",
+          lab: "",
           steps: [
-            "Name all nodes in the diagram and make a table: node, parts, column.",
-            "Look up the pinout of your transistor. Which leg is the base?",
-            "Build it: transistors first, then the other parts, then the wires.",
-            "Check every connection against the diagram with a colored pen.",
-            "Touch both wires. Then try a wet finger, two people holding hands, a leaf and a piece of paper.",
-            "Measure the voltage at both bases while you touch. What do you expect, and why?",
-            "Write down one thing it could be used for, for example a water alarm."
+            "Name all nodes in the diagram and make a table: node, parts, column. Every node gets a column of its own.",
+            "Check your table: do both legs of any part stand in the same column? Then the part would do nothing.",
+            "Now build the circuit in the lab **from your table**, without looking at the diagram. A button and a resistor of 1 MΩ in a row play the finger.",
+            "Compare the result with the diagram. Every difference is a mistake in the table. Correct it there.",
+            "Press the button. Measure the voltage at both bases. What do you expect, and why?",
+            "Replace the 1 MΩ by 100 kΩ. Why does the brightness hardly change?",
+            "Write down one thing such a circuit could be used for, for example a water alarm."
           ]
         }
       },
@@ -640,16 +651,16 @@
         minutes: 55,
         words: ["multimeter", "voltmeter", "ammeter", "ohmmeter", "continuity", "beep", "probe", "range", "accuracy", "troubleshoot", "fault"],
         explain: [
-          "A **multimeter** is your sixth sense. You can't see voltage, but the meter can. It has three jobs, and for each one you connect it differently.",
+          "A **multimeter** is an engineer's sixth sense. Nobody can see voltage, but the meter can. It has three jobs, and for each one it's connected differently. You use one on every workbench of this site, and in the [Circuit Lab](#/lab): scroll down to **Multimeter** under the board.",
           "| You want | Power | How to connect it | What to know |\n|---|---|---|---|\n| **Volts** (V⎓) | on | in parallel, the probes touch both ends of the part | the safest measurement, use it most |\n| **Ohms** (Ω), beeper | **off** | at both ends of the part | take one leg out of the circuit, or you measure the neighbors too |\n| **Amperes** (A) | on | in series: open the circuit, the meter closes the gap | the meter is like a wire here |",
-          "The black probe always stays in the socket **COM**. The red one goes into **VΩ**. Only for amperes it moves to **mA** or **10 A**.",
-          "**How meters die:** somebody measures a current and leaves the red probe in the ampere socket. The next day they measure the voltage of a battery. In that socket the meter is a piece of wire, so it shorts the battery. Put the red probe back after every current measurement.",
+          "On a real meter, the black probe always stays in the socket **COM**. The red one goes into **VΩ**. Only for amperes it moves to **mA** or **10 A**. In the lab you don't need sockets: with the power on it shows volts, with the power off ohms, and for amperes there's a *Current meter* among the parts.",
+          "**How meters die:** somebody measures a current and leaves the red probe in the ampere socket. The next day they measure the voltage of a battery. In that socket the meter is a piece of wire, so it shorts the battery. That's why professionals put the red probe back after every current measurement.",
           "**The trick:** you rarely need the ampere socket. Measure the volts at a resistor you know, and divide. 3.3 V at 330 Ω are 10 mA. You don't have to open the circuit for that.",
           "**How exact is it?** A datasheet says something like *±(0.5 % + 2 digits)*. If the display shows 5.00 V, that's `0.025 + 0.02 = 0.045 V` in each direction. So the real voltage is between 4.95 and 5.05 V. Don't lose sleep over the last digit.",
           "**Finding a fault with volts.** Put the black probe on minus and leave it there. Then move the red one along the path, from plus on. Where the voltage suddenly isn't what you expected, you've just passed the fault. In a long chain, start in the middle. Each measurement then cuts the search in half."
         ],
         why: "Without a meter, you can only guess. With it, a fault that would cost you an evening takes five minutes.",
-        safety: ["Only measure circuits with batteries or low-voltage power supplies. Your meter may have a range for wall power, but one slip with the probe can be deadly there. That's a job for trained people with the right equipment.", "Look at the probes before you start. If their plastic is cracked, throw them away. Hold them behind the ring."],
+        safety: ["You measure only on the screen in this course. A real meter often has a range for wall power, but one slip with the probe can be deadly there. That's a job for trained people with the right equipment.", "Even professionals look at their probes first. If the plastic is cracked, the probe is thrown away."],
         demo: {
           text: "A working circuit, and your multimeter. First measure volts: red on A, B and C, black always on G. Then open S1 and switch to ohms.",
           bench: {
@@ -674,9 +685,9 @@
           ]
         },
         practice: {
-          text: "Before you touch anything with a probe, decide on the setting, the sockets and the value you expect.",
+          text: "Think it through, as if you had a meter in your hand. Decide on the setting, the place and the value you expect.",
           steps: [
-            { task: "You want to know whether a cable is broken inside.", answer: "Take the cable out of the circuit, choose the beeper and touch both ends. A beep means it's connected. Then bend the cable while you measure. Some breaks only show when it moves." },
+            { task: "A technician wants to know whether a cable is broken inside. How?", answer: "Take the cable out of the circuit, choose the beeper and measure from end to end. A beep means it's connected. Bending the cable during the test finds the breaks that only show when it moves." },
             { task: "You want to know how much current an LED gets. It has a 470 Ω resistor.", answer: "Measure the volts at the resistor and divide by 470. With 7 V, that's 15 mA. You also could open the circuit and put the meter in the gap, but why bother?" },
             { task: "You measure a resistor that's still in the circuit. It should have 10 kΩ, and the meter says 4.2 kΩ.", answer: "Other parts are in parallel, and the current of the meter goes through them too. Take one leg out and measure again. In a circuit, you can only measure less than the real value, never more. (Unless a capacitor is still charged and disturbs you.)" },
             { task: "The display shows −8.94 V. What happened?", answer: "The probes are swapped. The value is right, only the sign tells you that red touches the lower voltage. Nothing gets damaged." },
@@ -746,29 +757,40 @@
         ],
         project: {
           title: "Meter training",
-          brief: ["Ten measurements, and for each one a guess first. After this, the meter feels like a normal tool."],
-          parts: ["Multimeter", "Batteries of different ages", "Five resistors, a cable, a switch, an LED circuit from an earlier lesson, such as the [LED pocket light](#/lesson/electronics/engineering-loop/6)"],
-          simulate: "Tinkercad has a multimeter for volts, amperes and ohms. Use it on your night light.",
+          brief: ["Ten measurements in the [Circuit Lab](#/lab/electronics/multimeter), and for each one a guess first. After this, the meter feels like a normal tool."],
+          lab: code`
+            battery 1,1 1,9 B1 9V
+            switch 1,1 4,1 S1 closed
+            wire 4,1 14,1
+            resistor 6,1 6,5 R1 1k
+            resistor 6,5 6,9 R2 2.2k
+            resistor 10,1 10,5 R3 470
+            led 10,5 10,9 D1 red
+            resistor 14,1 14,9 R4 10k
+            wire 1,9 14,9
+          `,
           steps: [
-            "Make a table with four columns: what, setting, expected, measured.",
-            "Measure three batteries and five resistors. Which resistors are outside of their tolerance?",
-            "Measure your own hand from thumb to thumb, dry and with wet fingers. That's why water and electricity don't mix.",
-            "Find out which legs of a push button are connected, with the beeper.",
-            "In a running LED circuit, find the current in two ways: with the volts at the resistor, and with the meter in the gap.",
-            "Put the red probe back into VΩ. Write a small label for your meter that reminds you."
+            "Make a table with four columns: what, setting (volts or ohms), expected, measured.",
+            "**Volts, power on:** the battery, R1, R2, R3 and the LED. Guess each one first.",
+            "Swap the red and the black probe once. What does the minus sign tell you?",
+            "Work out the current through the LED from the volts at R3. Then put a current meter into that branch and compare.",
+            "**Ohms, power off:** measure R4 with S1 closed. Why does the meter show less than 10 kΩ?",
+            "Find a way to measure the true value of R4. Which connection do you have to open?",
+            "Measure across the open and the closed switch in ohms. What would a beeper do each time?",
+            "Write a rule for each of the two settings: what has to be true before you touch the circuit?"
           ]
         }
       },
       // ------------------------------------------------------------ LESSON 3.6
       {
         id: "simulation",
-        title: "Simulate before you build",
+        title: "Simulate like an engineer",
         goal: "Use a simulator the right way, and know what it can't tell you.",
         minutes: 60,
-        words: ["simulation", "simulator", "spice", "ltspice", "falstad", "tinkercad", "wokwi", "model", "python", "step"],
+        words: ["simulation", "simulator", "spice", "ltspice", "model", "python", "step", "circuit lab"],
         explain: [
-          "A **simulator** calculates your circuit before it exists. You can try ten versions in ten minutes, and nothing burns. The workbench on this site is a small simulator too.",
-          "| Tool | Good for |\n|---|---|\n| [Tinkercad Circuits](https://www.tinkercad.com/circuits) | breadboards, Arduino, your first projects |\n| [Falstad](https://www.falstad.com/circuit/) | seeing how current moves, quick ideas |\n| [Wokwi](https://wokwi.com) | programs for Arduino, Pico and other boards |\n| LTspice, or the one in KiCad | serious analysis with real part models |",
+          "A **simulator** calculates your circuit before it exists. You can try ten versions in ten minutes, and nothing burns. The [Circuit Lab](#/lab) on this site is one, and so is every workbench in these lessons.",
+          "| Tool | Good for |\n|---|---|\n| The [Circuit Lab](#/lab) | your own circuits, measuring, quick ideas |\n| The [Coding Workspace](#/code) with its pretend boards | programs for Arduino and Pico |\n| A small program of your own | one question, answered exactly the way you want |\n| Big programs such as LTspice | what companies use: serious analysis with exact models of real parts |",
           "**How does it work inside?** It cuts time into tiny steps. In each step it asks: what are the voltages now, which currents do they cause, and what does that change until the next step? Let's do it by hand for a capacitor of 100 µF that's charged from 5 V through 10 kΩ, with steps of 0.1 seconds:",
           "| Time | Voltage at C | Left for R | Current | Rise in 0.1 s |\n|---|---|---|---|---|\n| 0.0 s | 0 V | 5 V | 0.5 mA | 0.5 V |\n| 0.1 s | 0.5 V | 4.5 V | 0.45 mA | 0.45 V |\n| 0.2 s | 0.95 V | 4.05 V | 0.405 mA | 0.405 V |\n| 0.3 s | 1.355 V | ... | ... | ... |",
           "The rise is `current / farads × step`. That's the whole secret. A real simulator does the same thing with thousands of nodes and much smaller steps.",
@@ -805,7 +827,7 @@
             { task: "The simulator shows 12 mA through the LED, and you calculated 12.3 mA. Which one is right?", answer: "Both. The simulator uses a slightly different voltage for the LED. If two ways of looking at it differ by a few percent, that's a good sign." },
             { task: "It shows 0 mA. What do you check first?", answer: "Your drawing: a missing ground, a wire that only seems to touch, a part the wrong way round. Beginners blame the simulator, and it's the drawing in 9 of 10 cases." },
             { task: "Everything works. Which three extreme cases do you try?", answer: "For example: a battery that's down to 7 V, a room that's never completely dark, and a transistor with the smallest gain from the datasheet." },
-            { task: "It works in all three cases. Is your night light finished?", answer: "No. The simulator doesn't know that the LED shines on the LDR. You'll only find that on the table. Now it's worth building." }
+            { task: "It works in all three cases. Is it a finished product?", answer: "No. The simulator doesn't know that the LED shines on the LDR, that a wire can get loose, or that a room is damp. A company would now build prototypes and test them. For this course, the simulated and well-tested design is the goal." }
           ]
         },
         exercise: {
@@ -892,17 +914,23 @@
         ],
         project: {
           title: "Three ways to the same number",
-          brief: ["Calculate, simulate and measure the same circuit. Then explain every difference. It's the best way to find out how much you can trust each of them."],
-          parts: ["A circuit from an earlier project, for example the night light", "A simulator", "The real circuit and a multimeter, if you have them"],
-          simulate: "Without real parts, use two different simulators and compare them with your calculation.",
+          brief: ["Get the same number in three ways: calculate it, read it in the [Circuit Lab](#/lab/electronics/simulation), and let your own small simulator work it out in the Coding Workspace. Then explain every difference. It's the best way to find out how much you can trust each of them."],
+          kind: "python",
+          lab: code`
+            battery 2,1 2,9 B1 5V
+            switch 2,1 6,1 S1 open
+            resistor 6,1 10,1 R1 10k
+            ecap 10,1 10,9 C1 220u
+            wire 2,9 10,9
+          `,
           steps: [
-            "Choose three values, for example a voltage, a current and a time.",
-            "Calculate all three and write them down.",
-            "Build the circuit in the simulator and read the same three values.",
-            "Measure them in the real circuit.",
-            "Make a table with three columns and work out the differences in percent.",
-            "Explain each difference above 5 %: tolerance, battery, meter, or a mistake?",
-            "Try one extreme case in the simulator that you couldn't or wouldn't try in reality."
+            "The board charges a capacitor. Calculate its time constant. Which voltage should C1 have after exactly one time constant?",
+            "Close S1 in the lab and watch C1. Count how many seconds it takes to reach that voltage.",
+            "Press *Open code* and write your simulator: start with `volts = 0`, and repeat *current, then new voltage* in small steps. The exercise of this lesson shows how.",
+            "Print the voltage once per second, for 10 seconds.",
+            "Make a table with three columns: calculated, lab, your program. Work out the differences in percent.",
+            "Explain each difference above 5 %: step size, your counting, or a mistake?",
+            "Make the steps of your program ten times bigger, and ten times smaller. What happens to the result?"
           ]
         }
       },
@@ -923,8 +951,8 @@
           "Is that okay? 19 mA is still below the limit of 20 mA, and 10 mA is still bright enough. The design survives its worst case. If it didn't, you'd change it now, on paper, for free.",
           "**5. Decide and write down why.** Not only *133 Ω*, but *133 Ω, because the LED stays below 20 mA even at 5.25 V*. In half a year you'll have forgotten it, and the next person never knew."
         ],
-        why: "Anybody can build one device that works on their own table. A design is good when the hundredth one works too, with other parts, on another day, for another person.",
-        safety: "USB power supplies can deliver 2 A or more. That's enough to make a thin wire glow. Put a small fuse (500 mA) or a resettable one right behind the plug, and check for short circuits with the beeper before you plug it in.",
+        why: "Anybody can make one device work once. A design is good when the hundredth one works too, with other parts, on another day, for another person.",
+        safety: "Real USB power supplies can deliver 2 A or more. That's enough to make a thin wire glow. That's why engineers put a small fuse right behind the plug, and why you test the short circuit here in the lab, where it's only a message.",
         demo: {
           text: "How much do your LEDs differ in brightness, just because no two are the same? The resistor is always chosen for 15 mA with a typical LED (3.1 V). Only the supply changes.",
           explorer: {
@@ -1014,22 +1042,20 @@
         project: {
           title: "Reading light for a power bank",
           brief: [
-            "Design and build a reading light that runs from USB. You start with a wish, not with a circuit. The numbers from the exercise are a good beginning, but the light has to fit a real person.",
-            "It isn't finished when it lights up. It's finished when it meets your requirements in the worst case, and when somebody else could build it from your documents."
+            "Design a reading light that runs from USB. You start with a wish, not with a circuit. The numbers from the exercise are a good beginning, but the light has to fit a person: somebody who reads in bed and doesn't want to wake anyone.",
+            "It isn't finished when it lights up in the [Circuit Lab](#/lab/electronics/design-a-circuit). It's finished when it meets your requirements in the worst case, and when somebody else could copy it from your notes."
           ],
-          parts: ["USB plug with screw terminals, or an old USB cable (test which wires are plus and minus)", "White LEDs, and the resistors you calculated", "Switch, and a 500 mA fuse or resettable fuse", "Breadboard first, then a perforated board if you can already solder", "A case or a clip", "Without USB: three AA cells work with the same method"],
-          simulate: "Build it in Tinkercad with a power supply set to 4.75, 5 and 5.25 V. For the case, make a drawing with measurements.",
-          safety: "Check for a short circuit between plus and minus with the beeper before you plug it in. Use a power bank or a USB charger from a known brand, and don't open either of them. If the plug gets warm, pull it out and look for the reason.",
+          lab: "",
           steps: [
-            "Ask a person who reads at night. Write at least four requirements with numbers.",
-            "Draw the blocks, then the circuit diagram.",
-            "Calculate the resistor, the number of LEDs, the total current and the heat. Do it three times: typical, brightest and darkest case.",
-            "Simulate the three cases, or check them on a bench like the one in this lesson.",
-            "Build one branch and test it. Then add the others.",
+            "Write at least four requirements with numbers: how bright (how many LEDs with how much current), how long, how hot, how safe.",
+            "Write down the blocks and how they're connected: power, protection, switch, light.",
+            "Calculate the resistor, the number of LEDs, the total current and the heat. Do it three times: typical (5 V), brightest (5.25 V) and darkest case (4.75 V).",
+            "Build one branch in the lab with a 5 V battery, a fuse, a switch, a resistor and a white LED. Test it, then add the others.",
+            "Check the edges: set the battery to 4.5 V, a bit worse than your darkest case. Is there still enough light?",
             "Test it systematically: every requirement gets at least one measurement.",
-            "Find out whether your power bank stays on. Some switch off if the current is too small. If yours does, what are your options?",
-            "Let the person use it for an evening, then improve one thing.",
-            "Write down each decision with its reason, so somebody else could build it."
+            "Create a short circuit behind the fuse on purpose. Does the fuse melt? Repair it with *Undo*.",
+            "Some power banks switch off when less than about 50 mA flows. How much does your light take? What are your options?",
+            "Write down each decision with its reason, so somebody else could copy it in the lab."
           ]
         }
       }
